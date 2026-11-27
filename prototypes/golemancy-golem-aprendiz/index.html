@@ -1,0 +1,1104 @@
+<!doctype html>
+<!-- PROTOTYPE - NOT FOR PRODUCTION -->
+<!-- Question: Ver o golem aprender me seguindo dá a sensação de mágica, e ele chega a uma competência útil em tempo razoável? -->
+<!-- Date: 2026-11-27 -->
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Golemancy — Golem Aprendiz</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #1b140e; overflow: hidden; }
+  body { font-variant-numeric: tabular-nums; }
+  canvas { display: block; margin: 0 auto; }
+</style>
+</head>
+<body>
+<canvas id="game"></canvas>
+<script src="config.js"></script>
+<script>
+'use strict';
+
+// ---- Built to be checked ----------------------------------------------------------------
+const params = new URLSearchParams(location.search);
+const tune = new Proxy({}, { get: (_, k) => CONFIG[k].value });
+const STEP = 1 / 60;
+const W = 1280, H = 720;
+const PIXEL = false;
+const FONT = '"Trebuchet MS", Verdana, sans-serif';
+const TITLE = 'Golemancy — Golem Aprendiz';
+const CONTROLS = [
+  'WASD / setas: andar      Espaço: agir no tile marcado (plantar, regar, colher, entregar)',
+  'F: chamar o golem para seguir / soltá-lo para trabalhar sozinho',
+  'Na área proposta: clique ajusta tiles, Enter confirma      N: dormir      B: cérebro',
+  'P: pausa      M: som',
+];
+const clock = window.GAME_CLOCK || { now: () => performance.now() / 1000 };
+const CHEAP = params.get('render') === 'cheap';
+let seed;
+function rng() {
+  seed = (seed + 0x6D2B79F5) | 0;
+  let t = Math.imul(seed ^ (seed >>> 15), seed | 1);
+  t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+  return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+}
+const events = [];
+
+// ---- Screen ---------------------------------------------------------------------------
+const canvas = document.getElementById('game');
+const ctx = canvas.getContext('2d');
+function fit() {
+  const k = Math.min(innerWidth / W, innerHeight / H);
+  const s = PIXEL ? Math.max(1, Math.floor(k)) : k;
+  const r = PIXEL ? 1 : s * (devicePixelRatio || 1);
+  canvas.width = Math.round(W * r); canvas.height = Math.round(H * r);
+  canvas.style.width = Math.round(W * s) + 'px'; canvas.style.height = Math.round(H * s) + 'px';
+  canvas.style.marginTop = Math.max(0, Math.floor((innerHeight - H * s) / 2)) + 'px';
+  canvas.style.imageRendering = PIXEL ? 'pixelated' : 'auto';
+  ctx.setTransform(r, 0, 0, r, 0, 0); ctx.imageSmoothingEnabled = !PIXEL;
+}
+addEventListener('resize', fit); fit();
+function clear(c) { ctx.fillStyle = c; ctx.fillRect(0, 0, W, H); }
+function text(s, x, y, size, c, align = 'center', bold = false) {
+  ctx.fillStyle = c; ctx.font = `${bold ? 'bold ' : ''}${size}px ${FONT}`; ctx.textAlign = align;
+  ctx.textBaseline = 'middle'; ctx.fillText(s, x, y);
+}
+function panel(x, y, w, h, fill = 'rgba(40,26,14,0.88)', edge = '#e8c35a') {
+  ctx.fillStyle = fill; ctx.fillRect(x, y, w, h);
+  ctx.strokeStyle = edge; ctx.lineWidth = 3; ctx.strokeRect(x + 1.5, y + 1.5, w - 3, h - 3);
+}
+
+// ---- Input ------------------------------------------------------------------------------
+const down = new Set(), hit = new Set();
+const pressed = code => hit.has(code);
+addEventListener('keydown', e => {
+  startAudio();
+  if (!e.repeat) { down.add(e.code); hit.add(e.code); }
+  if (e.code === 'Space' || e.code.startsWith('Arrow')) e.preventDefault();
+});
+addEventListener('keyup', e => down.delete(e.code));
+let clicks = [];
+canvas.addEventListener('pointerdown', e => {
+  startAudio();
+  const r = canvas.getBoundingClientRect();
+  clicks.push({ x: (e.clientX - r.left) * W / r.width, y: (e.clientY - r.top) * H / r.height });
+});
+addEventListener('blur', () => down.clear());
+
+// ---- Audio ------------------------------------------------------------------------------
+let audio = null, muted = false;
+function startAudio() {
+  if (!audio) {
+    const ac = window.GAME_AUDIO || new (window.AudioContext || window.webkitAudioContext)();
+    const out = ac.createGain(); out.gain.value = muted ? 0 : tune.volume;
+    out.connect(ac.destination); audio = { ac, out };
+  }
+  if (audio.ac.state === 'suspended') audio.ac.resume();
+}
+function setMuted(m) { muted = m; if (audio) audio.out.gain.value = m ? 0 : tune.volume; }
+addEventListener('tune', () => setMuted(muted));
+function tone(freq, dur, type = 'square', vol = 0.3) {
+  if (!audio || muted) return;
+  const t = audio.ac.currentTime, o = audio.ac.createOscillator(), g = audio.ac.createGain();
+  o.type = type; o.frequency.value = freq;
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+  o.connect(g).connect(audio.out); o.start(t); o.stop(t + dur);
+}
+const sfx = {
+  water() { tone(620, 0.12, 'sine', 0.15); tone(780, 0.1, 'sine', 0.1); },
+  harvest() { tone(520, 0.08, 'triangle', 0.25); setTimeout(() => tone(880, 0.12, 'triangle', 0.2), 60); },
+  ship() { tone(660, 0.1, 'triangle', 0.2); setTimeout(() => tone(990, 0.16, 'triangle', 0.2), 90); },
+  plant() { tone(300, 0.08, 'triangle', 0.2); },
+  hmm() { tone(240, 0.18, 'sine', 0.15); },
+  aha() { tone(700, 0.08, 'square', 0.12); setTimeout(() => tone(1050, 0.14, 'square', 0.12), 80); },
+  see() { tone(440, 0.06, 'sine', 0.1); },
+  night() { tone(330, 0.4, 'sine', 0.2); setTimeout(() => tone(247, 0.6, 'sine', 0.2), 250); },
+  no() { tone(150, 0.12, 'square', 0.12); },
+};
+
+// ---- World geometry ---------------------------------------------------------------------
+const TS = 48, U = 3;                 // tile size in px; one art pixel = 3 px (16x16 art)
+const COLS = 26, ROWS = 14;
+const OX = 16, OY = 48;               // map origin (HUD bar above)
+const FIELD_A = { x0: 3, y0: 5, x1: 10, y1: 10 };
+const FIELD_B = { x0: 14, y0: 4, x1: 22, y1: 11 };
+const ROCKS_B = [[16, 6], [19, 5], [20, 8], [15, 10], [18, 9], [21, 11], [17, 8], [22, 6]];
+const BIN = { x: 6, y: 2 };
+const HOUSE = { x: 1, y: 0, w: 4, h: 3 };
+const DECOR_TREES = [[12, 1], [23, 1], [12, 12], [1, 12], [24, 12], [13, 7], [8, 12]];
+const key = (x, y) => y * COLS + x;
+const inMap = (x, y) => x >= 0 && y >= 0 && x < COLS && y < ROWS;
+const hash = (x, y) => { let h = Math.imul(x * 374761393 + y * 668265263, 1274126177); h ^= h >>> 13; return (h >>> 0) % 1000; };
+
+let scene, state, brainChoice = 'pre';
+
+// ---- The brain: a small decision network over candidate actions ----------------------------
+// Each candidate action becomes a feature vector; the network scores each one and a softmax
+// picks. It learns by imitation (your demonstrations) and by practice (rewards).
+const FEATS = 14;
+const ACT = { water: 0, harvest: 1, deliver: 2, wait: 3 };
+const ACT_NAMES = ['regar', 'colher', 'entregar', 'esperar'];
+function newBrain(hidden) {
+  const b = { H: hidden, W1: [], b1: new Array(hidden).fill(0), w2: [], b2: 0 };
+  for (let h = 0; h < hidden; h++) {
+    b.W1.push(Array.from({ length: FEATS }, () => (rng() - 0.5) * 0.6));
+    b.w2.push((rng() - 0.5) * 0.6);
+  }
+  return b;
+}
+function forward(b, f) {
+  const hs = new Array(b.H);
+  let s = b.b2;
+  for (let h = 0; h < b.H; h++) {
+    let z = b.b1[h]; const row = b.W1[h];
+    for (let i = 0; i < FEATS; i++) z += row[i] * f[i];
+    hs[h] = Math.tanh(z); s += b.w2[h] * hs[h];
+  }
+  return { s, hs };
+}
+function softmax(scores, temp) {
+  const m = Math.max(...scores);
+  const e = scores.map(s => Math.exp((s - m) / temp));
+  const z = e.reduce((a, c) => a + c, 0);
+  return e.map(v => v / z);
+}
+// One gradient step on the loss  weight * (-log p[chosen]).  weight 1 = imitation; weight = advantage = practice.
+function trainStep(b, feats, chosen, weight, lr) {
+  const fw = feats.map(f => forward(b, f));
+  const p = softmax(fw.map(o => o.s), 1);
+  const gW1 = b.W1.map(r => new Array(FEATS).fill(0)), gb1 = new Array(b.H).fill(0), gw2 = new Array(b.H).fill(0);
+  let gb2 = 0;
+  for (let c = 0; c < feats.length; c++) {
+    const ds = (p[c] - (c === chosen ? 1 : 0)) * weight;
+    if (ds === 0) continue;
+    gb2 += ds;
+    const hs = fw[c].hs, f = feats[c];
+    for (let h = 0; h < b.H; h++) {
+      gw2[h] += ds * hs[h];
+      const dz = ds * b.w2[h] * (1 - hs[h] * hs[h]);
+      gb1[h] += dz;
+      for (let i = 0; i < FEATS; i++) gW1[h][i] += dz * f[i];
+    }
+  }
+  const clip = v => Math.max(-2, Math.min(2, v));
+  for (let h = 0; h < b.H; h++) {
+    b.w2[h] -= lr * clip(gw2[h]); b.b1[h] -= lr * clip(gb1[h]);
+    for (let i = 0; i < FEATS; i++) b.W1[h][i] -= lr * clip(gW1[h][i]);
+  }
+  b.b2 -= lr * clip(gb2);
+  return p[chosen];
+}
+function argmax(a) { let bi = 0; for (let i = 1; i < a.length; i++) if (a[i] > a[bi]) bi = i; return bi; }
+function sample(p) { let r = rng(), acc = 0; for (let i = 0; i < p.length; i++) { acc += p[i]; if (r <= acc) return i; } return p.length - 1; }
+
+// Features of one candidate. ctx: { dist(x,y), last:{x,y}, carry (0..1), role[4], density(x,y), deliverKnown }
+function featurize(c, cx) {
+  const f = new Array(FEATS).fill(0);
+  f[0] = 1;
+  f[1 + c.a] = 1;                                              // 1..4 action type
+  const d = c.a === ACT.wait ? 0 : Math.min(1, cx.dist(c.x, c.y) / 12);
+  f[5] = c.a === ACT.water ? (c.needs ? 1 : 0) : 0;            // the crop is dry
+  f[6] = c.a === ACT.water ? (c.needs ? 0 : 1) : 0;            // the crop is already wet
+  f[7] = d;                                                    // how far
+  f[8] = c.a === ACT.deliver ? (cx.deliverKnown ? 1 : 0) : (c.a === ACT.wait ? 0 : cx.density(c.x, c.y)); // the master worked here
+  f[9] = c.a === ACT.wait ? 0 : Math.min(1, Math.max(Math.abs(c.x - cx.last.x), Math.abs(c.y - cx.last.y)) / 6);
+  f[10] = cx.carry;                                            // how full the bag is
+  f[11] = cx.role[c.a];                                        // how much the master does this kind of task
+  f[12] = (c.a === ACT.water || c.a === ACT.harvest) && c.y === cx.last.y ? 1 : 0; // same row as the last task
+  f[13] = (c.a === ACT.water || c.a === ACT.harvest) && Math.sign(c.x - cx.last.x) === cx.lastDir && c.x !== cx.last.x ? 1 : 0; // keeps the sweep direction
+  return f;
+}
+
+// The starter brain: a few hundred examples from a scripted expert on imagined fields, trained briefly.
+function pretrain(b) {
+  const n = tune.pretrain_examples, epochs = tune.pretrain_epochs;
+  const data = [];
+  for (let e = 0; e < n; e++) {
+    const role = [rng(), rng() * 0.8, rng() * 0.5, 0];
+    const rs = role[0] + role[1] + role[2] || 1; role[0] /= rs; role[1] /= rs; role[2] /= rs;
+    const carry = rng() < 0.25 ? 1 : rng() * 0.8;
+    const feats = [], scores = [];
+    const k = 5 + Math.floor(rng() * 10);
+    const allDone = rng() < 0.3; // a field already cared for: nothing useful left
+    for (let i = 0; i < k; i++) {
+      const r = rng();
+      const a = allDone || r < 0.55 ? ACT.water : ACT.harvest;
+      const c = { a, x: 0, y: 0, needs: !allDone && a === ACT.water && rng() < 0.6 };
+      const dist = rng(), dens = rng() < 0.6 ? 0.5 + rng() * 0.5 : rng() * 0.3;
+      const f = new Array(FEATS).fill(0);
+      f[0] = 1; f[1 + a] = 1; f[5] = c.a === ACT.water && c.needs ? 1 : 0; f[6] = c.a === ACT.water && !c.needs ? 1 : 0;
+      f[7] = dist; f[8] = dens; f[9] = rng(); f[10] = carry; f[11] = role[a]; f[12] = rng() < 0.2 ? 1 : 0; f[13] = rng() < 0.3 ? 1 : 0;
+      let s = 2.2 * role[a] + 1.6 * dens - 1.4 * dist - 0.3 * f[9];
+      if (a === ACT.water) s += c.needs ? 1.2 : -2.5;
+      if (a === ACT.harvest) s += carry >= 1 ? -6 : 0.8;
+      feats.push(f); scores.push(s);
+    }
+    const fd = new Array(FEATS).fill(0); fd[0] = 1; fd[3] = 1; fd[7] = rng() * 0.6; fd[8] = role[2] > 0.05 ? 1 : 0; fd[10] = carry; fd[11] = role[2];
+    feats.push(fd); scores.push(carry >= 1 ? 6 : carry * 2.4 * (0.4 + role[2]) - 0.6);
+    const fwt = new Array(FEATS).fill(0); fwt[0] = 1; fwt[4] = 1; fwt[10] = carry;
+    feats.push(fwt); scores.push(allDone && carry < 0.5 ? 2 : -0.8);
+    data.push({ feats, chosen: argmax(scores) });
+  }
+  for (let ep = 0; ep < epochs; ep++) for (const d of data) trainStep(b, d.feats, d.chosen, 1, 0.05);
+}
+
+// ---- World state --------------------------------------------------------------------------
+function tileAt(x, y) { return inMap(x, y) ? state.tiles[key(x, y)] : 's'; }
+function walkable(x, y) { const t = tileAt(x, y); return t !== 's' && t !== 'r'; }
+function crop(x, y) { return state.crops.get(key(x, y)); }
+function inRect(x, y, r) { return x >= r.x0 && x <= r.x1 && y >= r.y0 && y <= r.y1; }
+
+function buildWorld() {
+  const tiles = new Array(COLS * ROWS).fill('g');
+  for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++) {
+    if (x === 0 || x === COLS - 1) tiles[key(x, y)] = 's';
+  }
+  for (let y = HOUSE.y; y < HOUSE.y + HOUSE.h; y++) for (let x = HOUSE.x; x < HOUSE.x + HOUSE.w; x++) tiles[key(x, y)] = 's';
+  tiles[key(BIN.x, BIN.y)] = 's';
+  for (const [x, y] of DECOR_TREES) tiles[key(x, y)] = 's';
+  for (let y = 3; y <= 4; y++) tiles[key(3, y)] = 'p';
+  for (let x = 3; x <= 12; x++) tiles[key(x, 3)] = 'p';
+  for (const [x, y] of ROCKS_B) tiles[key(x, y)] = 'r';
+  const crops = new Map();
+  for (let y = FIELD_A.y0; y <= FIELD_A.y1; y++) for (let x = FIELD_A.x0; x <= FIELD_A.x1; x++) {
+    tiles[key(x, y)] = 't';
+    const r = rng();
+    crops.set(key(x, y), { stage: r < 0.3 ? 3 : r < 0.65 ? 2 : 1, wet: false });
+  }
+  return { tiles, crops };
+}
+function openFieldB() {
+  for (let y = FIELD_B.y0; y <= FIELD_B.y1; y++) for (let x = FIELD_B.x0; x <= FIELD_B.x1; x++) {
+    if (state.tiles[key(x, y)] === 'r') continue;
+    state.tiles[key(x, y)] = 't';
+    const r = rng();
+    state.crops.set(key(x, y), { stage: r < 0.35 ? 3 : r < 0.7 ? 2 : 1, wet: false });
+  }
+  state.fieldBOpen = true;
+  state.banner = { text: 'Um novo canteiro abriu a leste — com pedras no meio', t: 5 };
+}
+
+function reset() {
+  seed = Number(params.get('seed')) || CONFIG.seed;
+  const w = buildWorld();
+  const brain = newBrain(tune.hidden);
+  if (brainChoice === 'pre') pretrain(brain);
+  state = {
+    t: 0, score: 0, gained: '',
+    day: 1, time: 0, energy: tune.energy_max,
+    tiles: w.tiles, crops: w.crops, fieldBOpen: false,
+    shippedYou: 0, shippedGolem: 0, todayYou: 0, todayGolem: 0,
+    player: { x: 3.5, y: 4.0, dir: { x: 0, y: 1 }, walk: 0, bag: 0, lastAct: { x: 3, y: 4 }, lastDir: 1 },
+    golem: {
+      x: 5, y: 3, mode: 'idle', path: [], task: null, bag: 0, walk: 0, face: 1,
+      emote: null, sparkle: 0, cooldown: 0, last: { x: 5, y: 3 }, lastDir: 1,
+      history: [], skillShown: 0, best: 0, ahaDone: false, lastP: null, lastCands: null,
+      goodToday: 0, wasteToday: 0, actsToday: 0,
+    },
+    brain, brainKind: brainChoice,
+    demos: [],                  // {feats, chosen, a, x, y}
+    demoTiles: new Map(),       // tile key -> count (water/harvest demonstrations)
+    roleCount: [0, 0, 0, 0],
+    area: new Set(), proposal: null,
+    baseline: 0,
+    banner: { text: 'Dia 1 — aperte F para chamar o golem', t: 4 },
+    showBrain: false, nightReport: null, flash: [],
+  };
+}
+
+// ---- Pathfinding (BFS on the tile grid) -----------------------------------------------------
+function bfs(sx, sy) {
+  const dist = new Int16Array(COLS * ROWS).fill(-1), prev = new Int32Array(COLS * ROWS).fill(-1);
+  const q = [key(sx, sy)]; dist[q[0]] = 0;
+  for (let i = 0; i < q.length; i++) {
+    const k = q[i], x = k % COLS, y = (k / COLS) | 0;
+    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+      const nx = x + dx, ny = y + dy;
+      if (!inMap(nx, ny) || !walkable(nx, ny)) continue;
+      const nk = key(nx, ny);
+      if (dist[nk] >= 0) continue;
+      dist[nk] = dist[k] + 1; prev[nk] = k; q.push(nk);
+    }
+  }
+  return { dist, prev };
+}
+function pathTo(g, tx, ty) {
+  const k = key(tx, ty);
+  if (g.dist[k] < 0) return null;
+  const out = []; let c = k;
+  while (g.prev[c] >= 0) { out.push({ x: c % COLS, y: (c / COLS) | 0 }); c = g.prev[c]; }
+  return out.reverse();
+}
+// distance to stand next to a solid target (the shipping box)
+function distNextTo(g, tx, ty) {
+  let best = -1, bk = -1;
+  for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+    const nx = tx + dx, ny = ty + dy; if (!inMap(nx, ny)) continue;
+    const d = g.dist[key(nx, ny)];
+    if (d >= 0 && (best < 0 || d < best)) { best = d; bk = key(nx, ny); }
+  }
+  return { d: best, k: bk };
+}
+
+// ---- Candidates and the decision context -----------------------------------------------------
+function roleVector() {
+  const tot = state.roleCount[0] + state.roleCount[1] + state.roleCount[2];
+  if (tot === 0) return [0.34, 0.33, 0.33, 0];
+  return [state.roleCount[0] / tot, state.roleCount[1] / tot, state.roleCount[2] / tot, 0];
+}
+function density(x, y) {
+  let n = 0;
+  for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) n += state.demoTiles.get(key(x + dx, y + dy)) || 0;
+  return Math.min(1, n / 3);
+}
+// legal candidates around (cx, cy). scope: a Set of allowed tile keys, or a radius.
+function candidates(cx, cy, scope, carry, capacity) {
+  const out = [];
+  const consider = (x, y) => {
+    const c = crop(x, y); if (!c) return;
+    out.push({ a: ACT.water, x, y, needs: !c.wet });
+    if (c.stage >= 3 && carry < capacity) out.push({ a: ACT.harvest, x, y });
+  };
+  if (scope instanceof Set) { for (const k of scope) consider(k % COLS, (k / COLS) | 0); }
+  else for (let y = cy - scope; y <= cy + scope; y++) for (let x = cx - scope; x <= cx + scope; x++) if (inMap(x, y)) consider(x, y);
+  if (carry > 0) out.push({ a: ACT.deliver, x: BIN.x, y: BIN.y });
+  out.push({ a: ACT.wait, x: cx, y: cy });
+  return out;
+}
+function makeCtx(g, last, lastDir, carryFrac) {
+  return {
+    dist: (x, y) => {
+      if (x === BIN.x && y === BIN.y) { const n = distNextTo(g, x, y); return n.d < 0 ? 12 : n.d; }
+      const d = g.dist[key(x, y)]; return d < 0 ? 12 : d;
+    },
+    last, lastDir, carry: carryFrac, role: roleVector(), density,
+    deliverKnown: state.roleCount[ACT.deliver] > 0 || state.brainKind === 'pre',
+  };
+}
+
+// ---- Demonstrations: every action you do while the golem follows becomes an example ------------
+function recordDemo(a, x, y) {
+  const G = state.golem;
+  if (G.mode !== 'follow') return;
+  const P = state.player;
+  const px = Math.floor(P.x), py = Math.floor(P.y);
+  if (Math.max(Math.abs(px - Math.round(G.x)), Math.abs(py - Math.round(G.y))) > 7) return; // too far to see
+  // the scene as it looked just before your action, from where you stood
+  const g = bfs(px, py);
+  const cap = tune.golem_capacity, carryFrac = Math.min(1, P.bag / cap);
+  let cands = candidates(px, py, 5, Math.min(P.bag, cap), cap + 1);
+  let chosen = cands.findIndex(c => c.a === a && c.x === x && c.y === y);
+  if (chosen < 0) { cands.push({ a, x, y, needs: true }); chosen = cands.length - 1; }
+  state.roleCount[a]++;
+  if (a !== ACT.deliver) state.demoTiles.set(key(x, y), (state.demoTiles.get(key(x, y)) || 0) + 1);
+  const cx = makeCtx(g, P.lastAct, P.lastDir, carryFrac);
+  const feats = cands.map(c => featurize(c, cx));
+  state.demos.push({ feats, chosen, a });
+  if (state.demos.length > 400) state.demos.shift();
+  for (let i = 0; i < 4; i++) trainStep(state.brain, feats, chosen, 1, tune.lr_bc); // learns a little right away
+  G.emote = { kind: state.demos.length <= 3 ? 'dots' : 'see', t: 0.9 };
+  G.face = Math.sign(x - G.x) || G.face;
+  sfx.see();
+  events.push({ type: 'demo', a, n: state.demos.length });
+}
+
+// ---- Golem decisions --------------------------------------------------------------------------
+function golemDecide(scope) {
+  const G = state.golem;
+  const gx = Math.round(G.x), gy = Math.round(G.y);
+  const g = bfs(gx, gy);
+  const cap = tune.golem_capacity;
+  let cands = candidates(gx, gy, scope, G.bag, cap);
+  // hard rules: only what it can reach
+  cands = cands.filter(c => c.a === ACT.wait || (c.a === ACT.deliver ? distNextTo(g, c.x, c.y).d >= 0 : g.dist[key(c.x, c.y)] >= 0));
+  if (G.bag >= cap) cands = cands.filter(c => c.a === ACT.deliver);
+  if (!cands.length) cands = [{ a: ACT.wait, x: gx, y: gy }];
+  const cx = makeCtx(g, G.last, G.lastDir, Math.min(1, G.bag / cap));
+  const feats = cands.map(c => featurize(c, cx));
+  const scores = feats.map(f => forward(state.brain, f).s);
+  const p = softmax(scores, tune.temperature);
+  const i = sample(p);
+  const pmax = Math.max(...p);
+  // doubt: how little the brain separates its best option from the typical one.
+  // A trained brain gives clear, spread-out scores; an untrained one scores everything alike.
+  const sorted = scores.slice().sort((a, b) => a - b);
+  const spread = sorted[sorted.length - 1] - sorted[Math.floor(sorted.length / 2)];
+  const ent = cands.length < 2 ? 0 : Math.max(0, Math.min(1, 1 - spread / tune.doubt_spread));
+  const order = p.map((v, k) => k).sort((a, b) => p[b] - p[a]).slice(0, 4);
+  G.lastCands = order.map(k => ({ c: cands[k], p: p[k] }));
+  G.lastP = { pmax, ent };
+  const c = cands[i];
+  let path = [];
+  if (c.a === ACT.deliver) { const n = distNextTo(g, c.x, c.y); path = pathTo(g, n.k % COLS, (n.k / COLS) | 0) || []; }
+  else if (c.a !== ACT.wait) path = pathTo(g, c.x, c.y) || [];
+  const think = tune.hesitate_max * Math.min(1, Math.max(0, (ent - 0.15) / 0.85));
+  if (ent > 0.55) G.emote = { kind: 'q', t: Math.max(0.6, think) };
+  const hadWork = cands.some(o => (o.a === ACT.water && o.needs) || o.a === ACT.harvest || o.a === ACT.deliver);
+  G.task = { c, feats, chosen: i, phase: 'think', timer: think, path, steps: path.length, hadWork };
+}
+function finishTask() {
+  const G = state.golem, T = G.task, c = T.c;
+  let r = -tune.step_cost * T.steps;
+  let good = false;
+  if (c.a === ACT.water) {
+    const cr = crop(c.x, c.y);
+    if (cr && !cr.wet) { cr.wet = true; r += tune.reward_good; good = true; sfx.water(); state.flash.push({ x: c.x, y: c.y, t: 0.5, kind: 'water' }); }
+    else { r += tune.reward_waste; G.emote = { kind: 'dots', t: 1 }; G.wasteToday++; sfx.hmm(); }
+  } else if (c.a === ACT.harvest) {
+    const cr = crop(c.x, c.y);
+    if (cr && cr.stage >= 3 && G.bag < tune.golem_capacity) { cr.stage = 1; cr.wet = false; G.bag++; r += tune.reward_good; good = true; sfx.harvest(); state.flash.push({ x: c.x, y: c.y, t: 0.6, kind: 'pop' }); }
+    else { r += tune.reward_waste; G.wasteToday++; }
+  } else if (c.a === ACT.deliver) {
+    if (G.bag > 0) { r += tune.reward_deliver * G.bag; good = true; state.shippedGolem += G.bag; state.todayGolem += G.bag; G.bag = 0; sfx.ship(); state.flash.push({ x: BIN.x, y: BIN.y, t: 0.7, kind: 'ship' }); }
+  } else {
+    // waiting is only a waste when there was real work on offer
+    if (T.hadWork) r += tune.reward_wait;
+    if (!T.hadWork && rng() < 0.25) G.emote = { kind: 'dots', t: 0.8 };
+  }
+  if (c.a !== ACT.wait) {
+    G.history.push(good ? 1 : 0);
+    while (G.history.length > tune.skill_window) G.history.shift();
+    G.actsToday++; if (good) G.goodToday++;
+    if (c.a === ACT.water || c.a === ACT.harvest) { G.lastDir = Math.sign(c.x - G.last.x) || G.lastDir; G.last = { x: c.x, y: c.y }; }
+  }
+  // practice: reinforce what worked, weaken what did not
+  const adv = Math.max(-2, Math.min(2, r - state.baseline));
+  state.baseline = state.baseline * 0.9 + r * 0.1;
+  trainStep(state.brain, T.feats, T.chosen, adv, tune.lr_rl);
+  G.task = null;
+  events.push({ type: 'golem', a: c.a, good });
+}
+function skill() {
+  const h = state.golem.history;
+  if (!h.length) return state.brainKind === 'pre' ? 0.25 : 0.05;
+  return (h.reduce((a, v) => a + v, 0) + 0.5) / (h.length + 1);
+}
+
+function updateGolem(dt) {
+  const G = state.golem, P = state.player;
+  G.cooldown = Math.max(0, G.cooldown - dt);
+  if (G.emote) { G.emote.t -= dt; if (G.emote.t <= 0) G.emote = null; }
+  G.sparkle = Math.max(0, G.sparkle - dt);
+  const s = skill();
+  G.skillShown += (s - G.skillShown) * Math.min(1, dt * 1.5);
+  if (!G.ahaDone && G.history.length >= 6 && s > 0.75) { G.ahaDone = true; G.emote = { kind: 'bang', t: 1.4 }; G.sparkle = 1.6; sfx.aha(); }
+
+  if (G.mode === 'area') return;
+  if (G.task) { runTask(dt); return; }
+
+  if (G.mode === 'follow') {
+    const px = Math.floor(P.x), py = Math.floor(P.y);
+    const gx = Math.round(G.x), gy = Math.round(G.y);
+    const far = Math.max(Math.abs(px - gx), Math.abs(py - gy));
+    if (far > 2) {
+      if (!G.path.length || G.pathGoal !== key(px, py)) {
+        const g = bfs(gx, gy);
+        // stand one tile behind you
+        let goal = null, best = 1e9;
+        for (const [dx, dy] of [[-P.dir.x, -P.dir.y], [1, 0], [-1, 0], [0, 1], [0, -1]]) {
+          const tx = px + dx, ty = py + dy;
+          if (!inMap(tx, ty) || !walkable(tx, ty)) continue;
+          const d = g.dist[key(tx, ty)]; if (d >= 0 && d < best) { best = d; goal = { x: tx, y: ty }; }
+        }
+        G.path = goal ? (pathTo(g, goal.x, goal.y) || []) : [];
+        G.pathGoal = key(px, py);
+      }
+      moveAlong(dt, G.path);
+    } else {
+      G.path = [];
+      // tries to imitate at your side once it has seen enough
+      if (state.demos.length >= tune.imitate_after && G.cooldown <= 0) {
+        golemDecide(tune.follow_radius);
+        if (G.task.c.a === ACT.wait || G.task.c.a === ACT.deliver && G.bag === 0) { G.task = null; G.cooldown = 0.6; }
+        G.cooldown = tune.imitate_cooldown;
+      }
+    }
+  } else if (G.mode === 'work') {
+    golemDecide(state.area);
+  }
+}
+function runTask(dt) {
+  const G = state.golem, T = G.task;
+  if (T.phase === 'think') { T.timer -= dt; if (T.timer <= 0) T.phase = 'walk'; return; }
+  if (T.phase === 'walk') {
+    if (T.c.a === ACT.wait) { T.phase = 'act'; T.timer = 0.9; return; }
+    if (moveAlong(dt, T.path)) { T.phase = 'act'; T.timer = tune.act_time; G.face = Math.sign(T.c.x - G.x) || G.face; }
+    return;
+  }
+  T.timer -= dt; if (T.timer <= 0) finishTask();
+}
+function moveAlong(dt, path) {
+  const G = state.golem;
+  if (!path.length) return true;
+  const n = path[0], dx = n.x - G.x, dy = n.y - G.y, d = Math.hypot(dx, dy);
+  const stepLen = tune.golem_speed * dt * (0.75 + 0.25 * G.skillShown);
+  G.walk += dt * 8;
+  if (Math.abs(dx) > 0.01) G.face = Math.sign(dx);
+  if (d <= stepLen) { G.x = n.x; G.y = n.y; path.shift(); return !path.length; }
+  G.x += dx / d * stepLen; G.y += dy / d * stepLen;
+  return false;
+}
+
+// ---- Area proposal ----------------------------------------------------------------------------
+function proposeArea() {
+  const set = new Set();
+  const grow = tune.area_dilate;
+  for (const k of state.demoTiles.keys()) {
+    const x = k % COLS, y = (k / COLS) | 0;
+    for (let dy = -grow; dy <= grow; dy++) for (let dx = -grow; dx <= grow; dx++) {
+      if (crop(x + dx, y + dy)) set.add(key(x + dx, y + dy));
+    }
+  }
+  for (let pass = 0; pass < 2; pass++) {
+    for (const [k, c] of state.crops) {
+      if (set.has(k)) continue;
+      const x = k % COLS, y = (k / COLS) | 0;
+      let n = 0; for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) if (set.has(key(x + dx, y + dy))) n++;
+      if (n >= 3) set.add(k);
+    }
+  }
+  return set;
+}
+
+// ---- Farmer -----------------------------------------------------------------------------------
+function targetTile() {
+  const P = state.player;
+  return { x: Math.floor(P.x + P.dir.x * 0.75), y: Math.floor(P.y + P.dir.y * 0.75) };
+}
+function blockedAt(x, y) {
+  const r = 0.28;
+  for (const [ox, oy] of [[-r, -r * 0.4], [r, -r * 0.4], [-r, r], [r, r]]) {
+    const tx = Math.floor(x + ox), ty = Math.floor(y + oy);
+    if (!walkable(tx, ty)) return true;
+  }
+  return false;
+}
+function updatePlayer(dt) {
+  const P = state.player;
+  let mx = 0, my = 0;
+  if (down.has('ArrowLeft') || down.has('KeyA')) mx -= 1;
+  if (down.has('ArrowRight') || down.has('KeyD')) mx += 1;
+  if (down.has('ArrowUp') || down.has('KeyW')) my -= 1;
+  if (down.has('ArrowDown') || down.has('KeyS')) my += 1;
+  if (mx || my) {
+    const l = Math.hypot(mx, my), sp = tune.player_speed * dt;
+    const nx = P.x + mx / l * sp, ny = P.y + my / l * sp;
+    if (!blockedAt(nx, P.y)) P.x = nx;
+    if (!blockedAt(P.x, ny)) P.y = ny;
+    P.dir = Math.abs(mx) >= Math.abs(my) && mx ? { x: Math.sign(mx), y: 0 } : { x: 0, y: Math.sign(my) };
+    P.walk += dt * 10;
+  }
+  if (pressed('Space')) act();
+}
+function act() {
+  const P = state.player, t = targetTile();
+  const isBin = (t.x === BIN.x && t.y === BIN.y) || (Math.abs(Math.floor(P.x) - BIN.x) + Math.abs(Math.floor(P.y) - BIN.y) <= 1 && P.bag > 0 && !crop(t.x, t.y));
+  if (isBin) {
+    if (P.bag > 0) {
+      recordDemo(ACT.deliver, BIN.x, BIN.y);
+      state.shippedYou += P.bag; state.todayYou += P.bag; P.bag = 0; sfx.ship();
+      state.flash.push({ x: BIN.x, y: BIN.y, t: 0.7, kind: 'ship' });
+    }
+    return;
+  }
+  const c = crop(t.x, t.y);
+  if (state.energy <= 0) { sfx.no(); state.banner = { text: 'Sem energia: deixe o golem trabalhar ou durma (N)', t: 3 }; return; }
+  if (c && c.stage >= 3) {
+    recordDemo(ACT.harvest, t.x, t.y);
+    c.stage = 1; c.wet = false; P.bag++; state.energy--; sfx.harvest();
+    state.flash.push({ x: t.x, y: t.y, t: 0.6, kind: 'pop' });
+  } else if (c && !c.wet) {
+    recordDemo(ACT.water, t.x, t.y);
+    c.wet = true; state.energy--; sfx.water();
+    state.flash.push({ x: t.x, y: t.y, t: 0.5, kind: 'water' });
+  } else if (!c && tileAt(t.x, t.y) === 't') {
+    state.crops.set(key(t.x, t.y), { stage: 0, wet: false }); state.energy--; sfx.plant();
+  } else return;
+  P.lastDir = Math.sign(t.x - P.lastAct.x) || P.lastDir;
+  P.lastAct = { x: t.x, y: t.y };
+}
+
+// ---- Day and night ----------------------------------------------------------------------------
+function demoAccuracy() {
+  if (!state.demos.length) return null;
+  let ok = 0;
+  for (const d of state.demos) { const s = d.feats.map(f => forward(state.brain, f).s); if (argmax(s) === d.chosen) ok++; }
+  return ok / state.demos.length;
+}
+function endDay() {
+  const G = state.golem;
+  const before = demoAccuracy();
+  // the golem "dreams" over what it saw today
+  for (let ep = 0; ep < tune.night_epochs; ep++) for (const d of state.demos) trainStep(state.brain, d.feats, d.chosen, 1, tune.lr_bc * 0.5);
+  const after = demoAccuracy();
+  for (const c of state.crops.values()) { if (c.wet && c.stage < 3) c.stage++; c.wet = false; }
+  state.nightReport = {
+    day: state.day, you: state.todayYou, golem: state.todayGolem,
+    acts: G.actsToday, good: G.goodToday, waste: G.wasteToday,
+    before, after, demos: state.demos.length, skill: skill(),
+  };
+  state.todayYou = 0; state.todayGolem = 0; G.actsToday = 0; G.goodToday = 0; G.wasteToday = 0;
+  sfx.night();
+  events.push({ type: 'night', day: state.day });
+  scene = 'night';
+}
+function nextDay() {
+  const G = state.golem, P = state.player;
+  state.day++;
+  if (state.day > tune.days) { finishRun(); return; }
+  state.time = 0; state.energy = tune.energy_max;
+  P.x = 3.5; P.y = 4.0; P.dir = { x: 0, y: 1 };
+  G.task = null; G.path = [];
+  if (G.mode !== 'work') { G.x = 5; G.y = 3; }
+  if (G.mode === 'area') G.mode = 'follow';
+  state.banner = { text: `Dia ${state.day}`, t: 2.5 };
+  if (state.day >= tune.fieldB_day && !state.fieldBOpen) openFieldB();
+  scene = 'play';
+}
+function finishRun() {
+  const tot = state.shippedYou + state.shippedGolem;
+  state.score = tot;
+  state.gained = tot >= tune.target ? 'Meta alcançada!' : `Faltaram ${tune.target - tot} culturas`;
+  scene = 'results';
+  events.push({ type: 'end', shipped: tot });
+}
+
+// ---- Drawing: pixel art in code ------------------------------------------------------------
+function px(ox, oy, x, y, w, h, c) { ctx.fillStyle = c; ctx.fillRect(Math.round(ox + x * U), Math.round(oy + y * U), Math.ceil(w * U), Math.ceil(h * U)); }
+const tx0 = x => OX + x * TS, ty0 = y => OY + y * TS;
+const PAL = {
+  g1: '#7cc24e', g2: '#6fb443', blade: '#5a9a37', flower: '#f5e17a',
+  dirt: '#a06d3d', furrow: '#86562f', wet: '#5f3c20', wetF: '#4b2e17', shine: '#8a6a4a',
+  path: '#d9b97c', pathD: '#c6a466',
+  stone: '#9a9e94', stoneD: '#6e736a', stoneL: '#c3c7bb', moss: '#5f9a3c', crack: '#4a4e48',
+  leaf: '#4caf50', leafD: '#2f7d32', leafL: '#7bd36f', bulb: '#b8324f', bulbL: '#e0577a',
+  trunk: '#6b4423', canopy: '#2e7d32', canopyL: '#45a04a', canopyD: '#1d5e22',
+  wood: '#b07a42', woodD: '#7a5230', woodL: '#d39a5c', roof: '#b0413e', roofD: '#8a2f2c', glass: '#a9dcff',
+  skin: '#f1c27d', hair: '#8d5524', hat: '#e8c35a', hatD: '#c9a23f', shirt: '#3f7fbf', shirtD: '#2f5f92', pants: '#6d4c41', boot: '#3e2723',
+  ink: '#2b1d12', paper: '#fff8e6', amber: '#ffb84d',
+};
+function drawGrass(x, y) {
+  const ox = tx0(x), oy = ty0(y), h = hash(x, y);
+  px(ox, oy, 0, 0, 16, 16, h % 3 ? PAL.g1 : PAL.g2);
+  px(ox, oy, h % 13, (h >> 3) % 13, 1, 2, PAL.blade);
+  px(ox, oy, (h >> 2) % 14, (h >> 5) % 12 + 2, 1, 2, PAL.blade);
+  if (h % 17 === 0) { px(ox, oy, (h >> 4) % 12 + 2, (h >> 1) % 10 + 3, 1, 1, PAL.flower); }
+}
+function drawPath(x, y) {
+  const ox = tx0(x), oy = ty0(y), h = hash(x, y);
+  px(ox, oy, 0, 0, 16, 16, PAL.path);
+  px(ox, oy, h % 12 + 1, (h >> 3) % 12 + 1, 2, 1, PAL.pathD);
+  px(ox, oy, (h >> 2) % 12 + 2, (h >> 6) % 10 + 4, 1, 1, PAL.pathD);
+}
+function drawTilled(x, y, wet) {
+  const ox = tx0(x), oy = ty0(y);
+  px(ox, oy, 0, 0, 16, 16, wet ? PAL.wet : PAL.dirt);
+  for (const fy of [3, 8, 13]) px(ox, oy, 1, fy, 14, 1, wet ? PAL.wetF : PAL.furrow);
+  if (wet) { px(ox, oy, 3, 5, 1, 1, PAL.shine); px(ox, oy, 11, 10, 1, 1, PAL.shine); }
+}
+function drawCrop(ox, oy, stage) {
+  if (stage === 0) { px(ox, oy, 6, 10, 1, 1, PAL.leafD); px(ox, oy, 9, 11, 1, 1, PAL.leafD); return; }
+  if (stage === 1) { px(ox, oy, 7, 9, 2, 4, PAL.leafD); px(ox, oy, 4, 8, 3, 2, PAL.leaf); px(ox, oy, 9, 7, 3, 2, PAL.leaf); return; }
+  if (stage === 2) {
+    px(ox, oy, 7, 5, 2, 8, PAL.leafD); px(ox, oy, 3, 7, 4, 3, PAL.leaf); px(ox, oy, 9, 4, 4, 3, PAL.leaf);
+    px(ox, oy, 5, 3, 3, 2, PAL.leafL); px(ox, oy, 4, 8, 2, 1, PAL.leafL); return;
+  }
+  px(ox, oy, 4, 9, 8, 5, PAL.bulb); px(ox, oy, 5, 8, 6, 1, PAL.bulb); px(ox, oy, 5, 14, 6, 1, PAL.bulb);
+  px(ox, oy, 5, 9, 2, 2, PAL.bulbL);
+  px(ox, oy, 7, 3, 2, 6, PAL.leafD); px(ox, oy, 3, 4, 4, 3, PAL.leaf); px(ox, oy, 9, 2, 4, 3, PAL.leaf); px(ox, oy, 6, 1, 2, 2, PAL.leafL);
+}
+function drawRock(ox, oy) {
+  px(ox, oy, 2, 8, 12, 6, PAL.stoneD); px(ox, oy, 3, 6, 10, 7, PAL.stone); px(ox, oy, 4, 5, 6, 2, PAL.stone);
+  px(ox, oy, 4, 6, 3, 2, PAL.stoneL); px(ox, oy, 10, 9, 1, 3, PAL.crack); px(ox, oy, 3, 13, 10, 1, 'rgba(0,0,0,0.25)');
+}
+function drawTree(x, y) {
+  const ox = tx0(x), oy = ty0(y) - TS * 0.6;
+  px(ox, oy, 7, 15, 2, 9, PAL.trunk);
+  px(ox, oy, 2, 3, 12, 11, PAL.canopy); px(ox, oy, 1, 6, 14, 6, PAL.canopy); px(ox, oy, 4, 1, 8, 3, PAL.canopy);
+  px(ox, oy, 4, 3, 4, 3, PAL.canopyL); px(ox, oy, 9, 5, 3, 2, PAL.canopyL); px(ox, oy, 3, 12, 10, 2, PAL.canopyD);
+}
+function drawEdge(x, y) { // the dense hedge along the farm sides
+  const ox = tx0(x), oy = ty0(y), h = hash(x, y);
+  px(ox, oy, 0, 0, 16, 16, PAL.canopyD); px(ox, oy, 1, 1, 14, 12, PAL.canopy);
+  px(ox, oy, 2 + h % 6, 2 + (h >> 3) % 6, 4, 3, PAL.canopyL);
+}
+function drawHouse() {
+  const ox = tx0(HOUSE.x), oy = ty0(HOUSE.y);
+  const w = HOUSE.w * 16;
+  px(ox, oy, 2, 18, w - 4, 29, PAL.wood);
+  for (let r = 22; r < 46; r += 5) px(ox, oy, 2, r, w - 4, 1, PAL.woodD);
+  px(ox, oy, 0, 4, w, 15, PAL.roof); px(ox, oy, 4, 0, w - 8, 5, PAL.roof);
+  for (let r = 7; r < 19; r += 4) px(ox, oy, 0, r, w, 1, PAL.roofD);
+  px(ox, oy, 26, 33, 12, 15, PAL.woodD); px(ox, oy, 27, 34, 10, 14, PAL.trunk); px(ox, oy, 35, 41, 1, 2, PAL.hat);
+  px(ox, oy, 8, 26, 10, 8, PAL.woodD); px(ox, oy, 9, 27, 8, 6, PAL.glass); px(ox, oy, 13, 27, 1, 6, PAL.woodD);
+  px(ox, oy, 46, 26, 10, 8, PAL.woodD); px(ox, oy, 47, 27, 8, 6, PAL.glass); px(ox, oy, 51, 27, 1, 6, PAL.woodD);
+}
+function drawBin(ox, oy) {
+  px(ox, oy, 2, 6, 12, 9, PAL.wood); px(ox, oy, 1, 3, 14, 4, PAL.woodD); px(ox, oy, 2, 4, 12, 1, PAL.woodL);
+  px(ox, oy, 2, 10, 12, 1, PAL.woodD); px(ox, oy, 4, 7, 1, 7, PAL.woodD); px(ox, oy, 11, 7, 1, 7, PAL.woodD);
+  px(ox, oy, 6, 1, 4, 2, PAL.hat);
+}
+function drawSign(ox, oy) {
+  px(ox, oy, 7, 8, 2, 7, PAL.trunk); px(ox, oy, 3, 3, 10, 6, PAL.woodL); px(ox, oy, 3, 8, 10, 1, PAL.woodD);
+  px(ox, oy, 5, 5, 6, 1, PAL.woodD);
+}
+function drawFarmer(fx, fy, dir, walk) {
+  const ox = fx - 8 * U, oy = fy - 22 * U;
+  const b = Math.sin(walk) > 0 ? 1 : 0;
+  px(ox, oy, 4, 21, 8, 1.5, 'rgba(0,0,0,0.22)');
+  px(ox, oy, 5, 18, 2, 3 - b, PAL.boot); px(ox, oy, 9, 18, 2, 2 + b, PAL.boot);
+  px(ox, oy, 4, 15, 8, 4, PAL.pants);
+  px(ox, oy, 4, 9, 8, 7, PAL.shirt); px(ox, oy, 4, 13, 8, 1, PAL.shirtD);
+  px(ox, oy, 3, 10 + b, 1, 5, PAL.skin); px(ox, oy, 12, 11 - b, 1, 5, PAL.skin);
+  px(ox, oy, 5, 3, 6, 7, PAL.skin); px(ox, oy, 5, 3, 6, 2, PAL.hair);
+  if (dir.y < 0) px(ox, oy, 5, 3, 6, 6, PAL.hair);
+  px(ox, oy, 2, 2, 12, 2, PAL.hat); px(ox, oy, 5, 0, 6, 2, PAL.hat); px(ox, oy, 5, 1, 6, 1, PAL.hatD);
+  if (dir.y > 0) { px(ox, oy, 6, 6, 1, 1, PAL.ink); px(ox, oy, 9, 6, 1, 1, PAL.ink); }
+  else if (dir.x < 0) px(ox, oy, 5, 6, 1, 1, PAL.ink);
+  else if (dir.x > 0) px(ox, oy, 10, 6, 1, 1, PAL.ink);
+}
+// The stone golem. hunch 1 = novice (curved, lopsided), 0 = master (upright, even). core 0..1.
+function drawGolem(gx, gy, face, hunch, core, walk, carrying, glow) {
+  ctx.save(); ctx.translate(gx, gy); ctx.scale(tune.golem_scale, tune.golem_scale);
+  drawGolemBody(face, hunch, core, walk, carrying, glow);
+  ctx.restore();
+}
+function drawGolemBody(face, hunch, core, walk, carrying, glow) {
+  const ox = -8 * U + hunch * U * face, oy = -22 * U;
+  const b = Math.sin(walk) > 0 ? 1 : 0;
+  const hx = Math.round(hunch * 3) * face, hy = Math.round(hunch * 5);
+  px(ox, oy, 2, 21, 12, 1.5, 'rgba(0,0,0,0.25)');
+  px(ox, oy, 4, 18, 3, 3 + b, PAL.stoneD); px(ox, oy, 9, 18, 3, 4 - b, PAL.stoneD);
+  // lower body
+  px(ox, oy, 3, 13, 10, 6, PAL.stone); px(ox, oy, 4, 19, 8, 0.5, PAL.stoneD);
+  // upper body leans with the hunch
+  const ux = Math.round(hunch * 2 * face), uy = Math.round(hunch * 3);
+  px(ox, oy, 3 + ux, 8 + uy, 10, 6, PAL.stone); px(ox, oy, 4 + ux, 7 + uy, 8, 1, PAL.stone);
+  px(ox, oy, 4 + ux, 8 + uy, 3, 2, PAL.moss); px(ox, oy, 10, 16, 2, 2, PAL.moss); px(ox, oy, 11 + ux, 10 + uy, 1, 3, PAL.crack);
+  // core
+  const lerp = (a, c, t) => Math.round(a + (c - a) * t);
+  const cr = lerp(61, 255, core), cg = lerp(58, 184, core), cb = lerp(54, 77, core);
+  if (core > 0.35) {
+    ctx.fillStyle = `rgba(255,184,77,${0.18 * core + glow * 0.3})`;
+    ctx.beginPath(); ctx.arc(ox + (8 + ux) * U, oy + (12 + uy) * U, (5 + 3 * glow) * U, 0, 7); ctx.fill();
+  }
+  px(ox, oy, 7 + ux, 11 + uy, 2, 2, `rgb(${cr},${cg},${cb})`); px(ox, oy, 6 + ux, 11.5 + uy, 4, 1, `rgba(${cr},${cg},${cb},0.6)`);
+  // arms: lopsided and stiff when unsure, even when skilled
+  const lift = Math.round(hunch * 5);
+  px(ox, oy, 1 + ux, 9 + uy - lift, 2, 7, PAL.stoneD);              // one arm frozen mid-gesture
+  px(ox, oy, 13 + ux, 10 + uy + Math.round(hunch * 2), 2, 7, PAL.stoneD);  // head: round, friendly
+  px(ox, oy, 5 + hx, 2 + hy, 6, 6, PAL.stone); px(ox, oy, 4 + hx, 3 + hy, 8, 4, PAL.stone);
+  px(ox, oy, 5 + hx, 2 + hy, 4, 1, PAL.stoneL); px(ox, oy, 4 + hx, 3 + hy, 2, 1, PAL.stoneL);
+  px(ox, oy, 9 + hx, 2 + hy, 2, 1, PAL.moss);
+  const eye = core > 0.45 ? '#ffe08a' : PAL.ink;
+  const look = face > 0 ? 1 : 0;
+  px(ox, oy, 5 + hx + look, 5 + hy, 1, 1, eye); px(ox, oy, 8 + hx + look, 5 + hy, 1, 1, eye);
+  if (carrying > 0) { // a little sack of crops on its back
+    px(ox, oy, 11 - 9 * (face > 0 ? 1 : 0), 13, 4, 4, PAL.woodL); px(ox, oy, 12 - 9 * (face > 0 ? 1 : 0), 12, 2, 1, PAL.bulb);
+  }
+}
+const GLYPH = {
+  q: [' ### ', '#   #', '    #', '   # ', '  #  ', '     ', '  #  '],
+  bang: ['  #  ', '  #  ', '  #  ', '  #  ', '  #  ', '     ', '  #  '],
+  dots: ['     ', '     ', '     ', '     ', '     ', '     ', '# # #'],
+  see: ['     ', ' ### ', '#   #', '# # #', '#   #', ' ### ', '     '],
+};
+function drawEmote(cx, cy, kind) {
+  const ox = cx - 6 * U, oy = cy - 12 * U;
+  px(ox, oy, 0, 1, 12, 9, PAL.ink); px(ox, oy, 1, 0, 10, 11, PAL.ink);
+  px(ox, oy, 1, 1, 10, 9, PAL.paper); px(ox, oy, 5, 11, 2, 2, PAL.ink); px(ox, oy, 5, 10, 2, 1, PAL.paper);
+  const g = GLYPH[kind], col = kind === 'bang' ? '#d9822b' : kind === 'see' ? '#3f7fbf' : PAL.ink;
+  for (let r = 0; r < 7; r++) for (let c = 0; c < 5; c++) if (g[r][c] === '#') px(ox, oy, 3.5 + c, 2 + r, 1, 1, col);
+}
+function drawSparkle(cx, cy, t) {
+  for (let i = 0; i < 6; i++) {
+    const a = i / 6 * Math.PI * 2 + t * 3, r = (10 + 6 * Math.sin(t * 5 + i)) * U;
+    const x = cx + Math.cos(a) * r, y = cy + Math.sin(a) * r;
+    ctx.fillStyle = i % 2 ? '#fff3b0' : PAL.amber; ctx.fillRect(x - U, y - 3 * U, 2 * U, 6 * U); ctx.fillRect(x - 3 * U, y - U, 6 * U, 2 * U);
+  }
+}
+
+function drawWorld() {
+  clear('#2a4a1e');
+  for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++) {
+    const t = state.tiles[key(x, y)];
+    if (t === 'p') drawPath(x, y);
+    else if (t === 't') drawTilled(x, y, crop(x, y) ? crop(x, y).wet : false);
+    else if (x === 0 || x === COLS - 1) drawEdge(x, y);
+    else drawGrass(x, y);
+  }
+  // the confirmed work area: a soft golden frame per tile
+  const G = state.golem;
+  const showSet = G.mode === 'area' ? state.proposal : state.area;
+  if (showSet && showSet.size) {
+    const proposing = G.mode === 'area';
+    for (const k of showSet) {
+      const x = k % COLS, y = (k / COLS) | 0;
+      ctx.fillStyle = proposing ? 'rgba(255,214,90,0.32)' : 'rgba(255,214,90,0.10)';
+      ctx.fillRect(tx0(x), ty0(y), TS, TS);
+      ctx.strokeStyle = proposing ? 'rgba(255,224,120,0.95)' : 'rgba(255,214,90,0.35)';
+      ctx.lineWidth = 2;
+      for (const [dx, dy, x1, y1, x2, y2] of [[0, -1, 0, 0, 1, 0], [0, 1, 0, 1, 1, 1], [-1, 0, 0, 0, 0, 1], [1, 0, 1, 0, 1, 1]]) {
+        if (!showSet.has(key(x + dx, y + dy))) { ctx.beginPath(); ctx.moveTo(tx0(x) + x1 * TS, ty0(y) + y1 * TS); ctx.lineTo(tx0(x) + x2 * TS, ty0(y) + y2 * TS); ctx.stroke(); }
+      }
+    }
+  }
+  for (const [k, c] of state.crops) drawCrop(tx0(k % COLS), ty0((k / COLS) | 0), c.stage);
+  for (const f of state.flash) {
+    const a = f.t / 0.7;
+    if (f.kind === 'water') { ctx.fillStyle = `rgba(150,210,255,${a})`; for (let i = 0; i < 4; i++) ctx.fillRect(tx0(f.x) + 8 + i * 9, ty0(f.y) + 6 + ((i * 7) % 12) + (1 - a) * 20, 4, 8); }
+    if (f.kind === 'pop') { drawCrop(tx0(f.x), ty0(f.y) - (1 - a) * 30, 3); }
+    if (f.kind === 'ship') { ctx.fillStyle = `rgba(255,224,120,${a})`; ctx.fillRect(tx0(f.x) + 18, ty0(f.y) - (1 - a) * 28, 12, 12); }
+  }
+  if (!state.fieldBOpen) drawSign(tx0(FIELD_B.x0 + 3), ty0(FIELD_B.y0 + 3));
+  // y-sorted solid things and characters
+  const items = [];
+  for (const [x, y] of ROCKS_B) items.push({ y: y + 0.9, d: () => drawRock(tx0(x), ty0(y)) });
+  for (const [x, y] of DECOR_TREES) items.push({ y: y + 0.95, d: () => drawTree(x, y) });
+  items.push({ y: HOUSE.y + HOUSE.h - 0.05, d: drawHouse });
+  items.push({ y: BIN.y + 0.9, d: () => drawBin(tx0(BIN.x), ty0(BIN.y)) });
+  const P = state.player;
+  items.push({ y: P.y, d: () => drawFarmer(OX + P.x * TS, OY + P.y * TS + 6, P.dir, P.walk) });
+  const hunch = 1 - Math.min(1, Math.max(0, (G.skillShown - 0.15) / 0.7));
+  const gxp = OX + (G.x + 0.5) * TS, gyp = OY + (G.y + 0.5) * TS + 14;
+  items.push({ y: G.y + 0.5, d: () => drawGolem(gxp, gyp, G.face, hunch, G.skillShown, G.walk, G.bag, G.sparkle > 0 ? 1 : 0) });
+  items.sort((a, b) => a.y - b.y).forEach(i => i.d());
+  if (G.sparkle > 0) drawSparkle(gxp, gyp - 40, G.sparkle);
+  if (G.emote) drawEmote(gxp, gyp - 70 * tune.golem_scale, G.emote.kind);
+  // the tile your tool will hit
+  if (scene === 'play' && G.mode !== 'area') {
+    const t = targetTile();
+    ctx.strokeStyle = 'rgba(255,255,255,0.85)'; ctx.lineWidth = 3;
+    ctx.strokeRect(tx0(t.x) + 3, ty0(t.y) + 3, TS - 6, TS - 6);
+  }
+  // golem's current target, a faint amber mark, so you can read its intent
+  if (G.task && G.task.c.a !== ACT.wait) {
+    ctx.strokeStyle = 'rgba(255,184,77,0.7)'; ctx.setLineDash([6, 5]); ctx.lineWidth = 2;
+    ctx.strokeRect(tx0(G.task.c.x) + 8, ty0(G.task.c.y) + 8, TS - 16, TS - 16); ctx.setLineDash([]);
+  }
+}
+function clockText() {
+  const mins = 6 * 60 + Math.floor(state.time / tune.day_seconds * 16 * 60);
+  const h = Math.floor(mins / 60), m = Math.floor(mins % 60 / 10) * 10;
+  return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+}
+function drawHUD() {
+  ctx.fillStyle = '#3b2615'; ctx.fillRect(0, 0, W, OY);
+  ctx.fillStyle = '#5c3b1f'; ctx.fillRect(0, OY - 4, W, 4);
+  text(`Dia ${state.day}/${tune.days}`, 24, 24, 22, PAL.paper, 'left', true);
+  text(clockText(), 150, 24, 22, PAL.hat, 'left', true);
+  text('Energia', 250, 24, 18, PAL.paper, 'left');
+  ctx.fillStyle = '#1e130a'; ctx.fillRect(325, 14, 160, 20);
+  ctx.fillStyle = state.energy > 6 ? '#7cc24e' : '#e0577a'; ctx.fillRect(327, 16, 156 * state.energy / tune.energy_max, 16);
+  const tot = state.shippedYou + state.shippedGolem;
+  text(`Entregues ${tot}/${tune.target}`, 510, 24, 22, PAL.paper, 'left', true);
+  text(`você ${state.shippedYou} · golem ${state.shippedGolem}`, 730, 24, 18, '#d9c7a0', 'left');
+  const G = state.golem;
+  const modeName = { idle: 'parado', follow: 'seguindo e observando', area: 'mostrando a área', work: 'trabalhando sozinho' }[G.mode];
+  text(`Golem: ${modeName}${G.bag ? ` (leva ${G.bag})` : ''}`, W - 24, 24, 18, PAL.amber, 'right', true);
+}
+function hintText() {
+  const G = state.golem;
+  if (state.energy <= 0 && G.mode !== 'area') return 'Sem energia: deixe o golem trabalhar ou durma (N)';
+  if (G.mode === 'idle') return 'F: chame o golem para te seguir';
+  if (G.mode === 'follow' && state.demos.length < tune.imitate_after) return 'Trabalhe perto dele: Espaço rega, colhe e entrega na caixa. Ele está observando.';
+  if (G.mode === 'follow') return 'Ele já tenta imitar ao seu lado. Quando achar que entendeu, aperte F para soltá-lo.';
+  if (G.mode === 'area') return 'A área que ele entendeu: clique nos tiles para ajustar · Enter confirma · Esc cancela';
+  return 'Ele trabalha sozinho na área. F chama de volta para ensinar mais · N dorme';
+}
+function drawBrainPanel() {
+  const G = state.golem, x = W - 360, y = OY + 12;
+  panel(x, y, 344, 300);
+  text('Cérebro do golem', x + 16, y + 22, 20, PAL.hat, 'left', true);
+  text(`${state.brainKind === 'pre' ? 'pré-treinado' : 'do zero'} · ${state.demos.length} demonstrações`, x + 16, y + 48, 16, PAL.paper, 'left');
+  const role = roleVector();
+  ['regar', 'colher', 'entregar'].forEach((n, i) => {
+    text(n, x + 16, y + 76 + i * 22, 15, PAL.paper, 'left');
+    ctx.fillStyle = '#1e130a'; ctx.fillRect(x + 100, y + 68 + i * 22, 200, 14);
+    ctx.fillStyle = PAL.amber; ctx.fillRect(x + 100, y + 68 + i * 22, 200 * role[i], 14);
+  });
+  text(`acerto recente ${Math.round(skill() * 100)}%`, x + 16, y + 150, 16, PAL.paper, 'left');
+  if (G.lastP) text(`confiança ${Math.round(G.lastP.pmax * 100)}% · dúvida ${Math.round(G.lastP.ent * 100)}%`, x + 16, y + 174, 16, PAL.paper, 'left');
+  text('Última escolha:', x + 16, y + 202, 15, PAL.hat, 'left');
+  (G.lastCands || []).forEach((o, i) => {
+    const c = o.c;
+    text(`${ACT_NAMES[c.a]} ${c.a === ACT.wait ? '' : `(${c.x},${c.y})`}${c.a === ACT.water && !c.needs ? ' já molhado' : ''}`, x + 24, y + 226 + i * 18, 14, PAL.paper, 'left');
+    text(`${Math.round(o.p * 100)}%`, x + 320, y + 226 + i * 18, 14, PAL.amber, 'right');
+  });
+}
+
+// ---- Scenes ---------------------------------------------------------------------------------
+const scenes = {
+  figures: {
+    update(dt) { state.t += dt; },
+    draw() {
+      clear('#6fb443');
+      for (let x = 0; x < COLS; x++) for (let y = 0; y < ROWS; y++) drawGrass(x, y);
+      panel(40, 60, W - 80, H - 120, 'rgba(40,26,14,0.55)');
+      const row = 330;
+      const items = [
+        ['Fazendeiro', x => drawFarmer(x, row, { x: 0, y: 1 }, 0)],
+        ['Golem novato', x => drawGolem(x, row, 1, 1, 0.05, 0, 0, 0)],
+        ['Golem aprendendo', x => drawGolem(x, row, 1, 0.5, 0.5, 0, 0, 0)],
+        ['Golem mestre', x => drawGolem(x, row, 1, 0, 1, 0, 2, 0)],
+        ['Caixa de entrega', x => drawBin(x - 24, row - 48)],
+        ['Pedra', x => drawRock(x - 24, row - 48)],
+      ];
+      items.forEach(([n, d], i) => { const x = 140 + i * 200; ctx.save(); d(x); ctx.restore(); text(n, x, row + 40, 18, PAL.paper); });
+      const row2 = 560;
+      ['Semente', 'Broto', 'Crescendo', 'Madura'].forEach((n, i) => {
+        const x = 200 + i * 160;
+        ctx.fillStyle = PAL.dirt; ctx.fillRect(x - 24, row2 - 48, 48, 48);
+        drawCrop(x - 24, row2 - 48, i); text(n, x, row2 + 24, 18, PAL.paper);
+      });
+      drawEmote(880, row2 - 10, 'q'); text('dúvida', 880, row2 + 24, 16, PAL.paper);
+      drawEmote(990, row2 - 10, 'dots'); text('errou', 990, row2 + 24, 16, PAL.paper);
+      drawEmote(1090, row2 - 10, 'see'); text('viu você', 1090, row2 + 24, 16, PAL.paper);
+      drawEmote(1190, row2 - 10, 'bang'); text('pegou o jeito', 1190, row2 + 24, 16, PAL.paper);
+    },
+  },
+  title: {
+    update() {
+      if (pressed('Digit1')) brainChoice = 'pre';
+      if (pressed('Digit2')) brainChoice = 'zero';
+      if (pressed('Enter') || pressed('Space')) { reset(); scene = 'play'; }
+    },
+    draw() {
+      clear('#2a4a1e');
+      for (let x = 0; x < COLS; x++) for (let y = 0; y < ROWS; y++) drawGrass(x, y);
+      ctx.fillStyle = 'rgba(30,18,8,0.55)'; ctx.fillRect(0, 0, W, H);
+      text('Golemancy', W / 2, 110, 76, PAL.hat, 'center', true);
+      text('Golem Aprendiz — ensine um golem deixando-o te seguir', W / 2, 172, 26, PAL.paper);
+      drawGolem(W / 2 - 90, 330, 1, 1, 0.08, 0, 0, 0);
+      drawGolem(W / 2 + 90, 330, -1, 0, 1, 0, 0, 0);
+      text('novato', W / 2 - 90, 352, 16, '#d9c7a0'); text('mestre', W / 2 + 90, 352, 16, '#d9c7a0');
+      panel(W / 2 - 300, 384, 600, 64);
+      text('Cérebro inicial:', W / 2 - 280, 416, 20, PAL.paper, 'left');
+      text('1  levemente pré-treinado', W / 2 - 100, 404, 18, brainChoice === 'pre' ? PAL.amber : '#9c8a6a', 'left', brainChoice === 'pre');
+      text('2  do zero', W / 2 - 100, 430, 18, brainChoice === 'zero' ? PAL.amber : '#9c8a6a', 'left', brainChoice === 'zero');
+      CONTROLS.forEach((c, i) => text(c, W / 2, 492 + i * 30, 17, '#e8dcc0'));
+      text(`Meta: entregar ${tune.target} culturas em ${tune.days} dias`, W / 2, 630, 20, PAL.paper, 'center', true);
+      text('Enter para começar', W / 2, 672, 26, PAL.hat, 'center', true);
+    },
+  },
+  play: {
+    update(dt) {
+      if (pressed('KeyP') || pressed('Escape') && state.golem.mode !== 'area') { scene = 'pause'; return; }
+      state.t += dt;
+      state.time += dt;
+      if (state.banner) { state.banner.t -= dt; if (state.banner.t <= 0) state.banner = null; }
+      state.flash = state.flash.filter(f => (f.t -= dt) > 0);
+      if (pressed('KeyB')) state.showBrain = !state.showBrain;
+      const G = state.golem;
+      if (G.mode === 'area') {
+        for (const c of clicks) {
+          const x = Math.floor((c.x - OX) / TS), y = Math.floor((c.y - OY) / TS);
+          if (crop(x, y)) { const k = key(x, y); state.proposal.has(k) ? state.proposal.delete(k) : state.proposal.add(k); }
+        }
+        if (pressed('Enter')) { state.area = state.proposal; state.proposal = null; G.mode = 'work'; G.task = null; G.path = []; sfx.aha(); state.banner = { text: 'Área confirmada: ele vai sozinho', t: 2.5 }; }
+        else if (pressed('Escape') || pressed('KeyF')) { state.proposal = null; G.mode = 'follow'; }
+      } else if (pressed('KeyF')) {
+        if (G.mode === 'idle' || G.mode === 'work') { G.mode = 'follow'; G.task = null; G.path = []; sfx.see(); state.banner = null; }
+        else if (G.mode === 'follow') {
+          if (!state.demoTiles.size) { state.banner = { text: 'Mostre algo a ele primeiro: regue ou colha com ele por perto', t: 3 }; sfx.no(); }
+          else { state.proposal = proposeArea(); G.mode = 'area'; G.task = null; G.path = []; G.emote = { kind: 'see', t: 1 }; }
+        }
+      }
+      clicks = [];
+      if (G.mode !== 'area') updatePlayer(dt);
+      updateGolem(dt);
+      if (pressed('KeyN') || state.time >= tune.day_seconds) endDay();
+    },
+    draw() {
+      drawWorld();
+      drawHUD();
+      ctx.fillStyle = 'rgba(30,18,8,0.72)'; ctx.fillRect(0, H - 40, W, 40);
+      text(hintText(), W / 2, H - 20, 19, PAL.paper);
+      if (state.banner) { panel(W / 2 - 330, OY + 18, 660, 50); text(state.banner.text, W / 2, OY + 43, 22, PAL.hat, 'center', true); }
+      if (state.showBrain) drawBrainPanel();
+      // dusk tint as the day ends
+      const k = state.time / tune.day_seconds;
+      if (k > 0.75) { ctx.fillStyle = `rgba(40,30,90,${(k - 0.75) * 1.2})`; ctx.fillRect(0, OY, W, H - OY - 40); }
+    },
+  },
+  pause: {
+    update() { if (pressed('KeyP') || pressed('Escape')) scene = 'play'; },
+    draw() { scenes.play.draw(); panel(W / 2 - 160, H / 2 - 40, 320, 80); text('Pausado — P continua', W / 2, H / 2, 26, PAL.paper); },
+  },
+  night: {
+    update() { if (pressed('Enter') || pressed('Space')) nextDay(); },
+    draw() {
+      drawWorld();
+      ctx.fillStyle = 'rgba(16,14,48,0.78)'; ctx.fillRect(0, 0, W, H);
+      const R = state.nightReport, x = W / 2 - 330, y = 110;
+      panel(x, y, 660, 470, 'rgba(28,22,52,0.94)', '#8fa8ff');
+      text(`Noite do dia ${R.day}`, W / 2, y + 40, 32, '#cfd9ff', 'center', true);
+      text(`Entregue hoje: você ${R.you} · golem ${R.golem}`, W / 2, y + 92, 22, PAL.paper);
+      text(R.acts ? `O golem fez ${R.acts} tarefas: ${R.good} certas, ${R.waste} desperdiçadas` : 'O golem não trabalhou sozinho hoje', W / 2, y + 132, 20, PAL.paper);
+      if (R.before !== null) {
+        text('Enquanto dorme, ele revê o que viu você fazer:', W / 2, y + 186, 20, '#cfd9ff');
+        text(`imita você em ${Math.round(R.before * 100)}% das escolhas → ${Math.round(R.after * 100)}%`, W / 2, y + 220, 24, PAL.amber, 'center', true);
+        text(`(${R.demos} demonstrações guardadas)`, W / 2, y + 252, 16, '#a9b4dd');
+      } else text('Ele ainda não viu você trabalhar: chame-o com F amanhã.', W / 2, y + 200, 20, '#cfd9ff');
+      text(`Acerto recente: ${Math.round(R.skill * 100)}%`, W / 2, y + 300, 22, PAL.paper);
+      const tot = state.shippedYou + state.shippedGolem;
+      text(`Total: ${tot}/${tune.target} em ${R.day} de ${tune.days} dias`, W / 2, y + 344, 22, PAL.hat, 'center', true);
+      if (R.day + 1 === tune.fieldB_day && !state.fieldBOpen) text('Amanhã um novo canteiro abre a leste.', W / 2, y + 384, 18, '#cfd9ff');
+      text(R.day >= tune.days ? 'Enter: ver o resultado' : 'Enter: acordar', W / 2, y + 430, 22, PAL.paper, 'center', true);
+    },
+  },
+  results: {
+    update() { if (pressed('Enter')) { scene = 'title'; } },
+    draw() {
+      drawWorld();
+      ctx.fillStyle = 'rgba(30,18,8,0.7)'; ctx.fillRect(0, 0, W, H);
+      panel(W / 2 - 320, 140, 640, 420);
+      text(state.gained, W / 2, 200, 44, PAL.hat, 'center', true);
+      text(`Entregues: ${state.score}/${tune.target}`, W / 2, 266, 26, PAL.paper);
+      text(`você ${state.shippedYou} · golem ${state.shippedGolem}`, W / 2, 306, 22, '#d9c7a0');
+      const acc = demoAccuracy();
+      text(`Cérebro ${state.brainKind === 'pre' ? 'pré-treinado' : 'do zero'} · ${state.demos.length} demonstrações`, W / 2, 360, 20, PAL.paper);
+      if (acc !== null) text(`imita você em ${Math.round(acc * 100)}% das escolhas`, W / 2, 392, 20, PAL.amber);
+      text(`acerto recente trabalhando sozinho: ${Math.round(skill() * 100)}%`, W / 2, 424, 20, PAL.paper);
+      text('Enter: voltar ao início (tente o outro cérebro)', W / 2, 500, 22, PAL.hat, 'center', true);
+    },
+  },
+};
+
+// ---- Loop --------------------------------------------------------------------------------------
+function step() {
+  if (pressed('KeyM')) { setMuted(!muted); hit.delete('KeyM'); }
+  scenes[scene].update(STEP); hit.clear();
+}
+let last, acc = 0, ALPHA = 1;
+function tick() {
+  const now = clock.now();
+  acc += Math.min(now - last, 0.25); last = now;
+  while (acc >= STEP) { step(); acc -= STEP; }
+  ALPHA = acc / STEP;
+  drawFrame();
+}
+function drawFrame() { scenes[scene].draw(); }
+function frame() { tick(); requestAnimationFrame(frame); }
+function timer() { if (document.visibilityState === 'visible' && clock.now() - last > 0.1) tick(); }
+
+window.game = {
+  get scene() { return scene; },
+  get state() { return state; },
+  press(code) { hit.add(code); },
+  hold(code, on) { on ? down.add(code) : down.delete(code); },
+  get events() { return events; },
+  step(n = 1, draw = true, alpha = 1) {
+    for (let i = 0; i < n; i++) step();
+    if (draw) { ALPHA = alpha; drawFrame(); }
+  },
+};
+
+reset();
+scene = params.get('scene') || 'title';
+last = clock.now();
+if (params.get('manual') === '1') drawFrame();
+else { requestAnimationFrame(frame); setInterval(timer, 50); }
+</script>
+</body>
+</html>

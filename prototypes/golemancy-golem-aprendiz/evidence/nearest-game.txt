@@ -1,0 +1,1 @@
+Nearest game: Stardew Valley (Junimo huts); this one differs in that the worker learns where and what to do by following you, with a neural decision network whose learning shows in posture, hesitation and core glow.

@@ -1,0 +1,135 @@
+# The one-shot's small check (check-run/1).
+# Written by one-shot-check.sh --record: the results are /prototype's reading of
+# evidence/self-check.tsv; never edited by hand.
+kind: check-run/1
+engine: web
+browser: "HeadlessChrome/158.0.0.0"
+time: "2026-11-27 06:34:09"
+checks:
+  - id: boots
+    result: pass
+    evidence:
+      - "evidence/self-check.tsv"
+  - id: shot
+    result: pass
+    evidence:
+      - "evidence/play.png"
+  - id: outlines
+    result: pass
+    evidence:
+      - "evidence/figures.png"
+  - id: brief-words
+    result: pass
+    evidence:
+      - "evidence/brief-words.tsv"
+  - id: emoji
+    result: pass
+    evidence:
+      - "evidence/self-check.tsv"
+  - id: nearest-game
+    result: pass
+    evidence:
+      - "evidence/nearest-game.txt"
+brief_checklist:
+  - id: L1
+    result: pass
+    evidence: "evidence/play.png"
+    item: "Look: pixel art quente de fazenda vista de cima, tiles de 16 px desenhados em escala 3x, grama verde em dois tons, terra arada marrom que escurece quando regada, culturas com 4 estágios legíveis; o golem de pedra é cinza-musgo, cabeça redonda e amigável, com um núcleo no peito que vai de apagado a âmbar firme; novato curvado e torto, mestre ereto; emotes em balão (\"?\", \"...\", \"!\"); every figure drawn, no emoji, no plain circles. *(inferred (strong) — concept doc Visual Identity Anchor)*"
+  - id: L2
+    result: pass
+    evidence: "evidence/play.png"
+    item: "References: Stardew Valley (a escala, o ritmo do dia e a terra que escurece ao regar — sem copiar arte, nomes ou UI); Satisfactory (automação legível de relance)."
+  - id: L3
+    result: pass
+    evidence: "evidence/play.png"
+    item: "View: 2D · Camera: top-down fixa mostrando a fazenda inteira *(guessed)*"
+  - id: F1
+    result: pass
+    evidence: "index.html:593"
+    item: "Fazenda top-down com dia, energia do jogador, plantar/regar/colher/entregar no tile marcado"
+  - id: F2
+    result: pass
+    evidence: "index.html:380"
+    item: "Golem de pedra com Modo Seguir (F) que captura cada ação como exemplo de treino"
+  - id: F3
+    result: pass
+    evidence: "index.html:166"
+    item: "Cérebro neural de decisão (rede pequena dando nota a ações candidatas) com imitação + prática por recompensa; escolha entre cérebro levemente pré-treinado e do zero"
+  - id: F4
+    result: pass
+    evidence: "index.html:543"
+    item: "Área proposta a partir das demonstrações, editável e confirmada; ações fora dela nunca acontecem"
+  - id: F5
+    result: pass
+    evidence: "evidence/figures.png"
+    item: "Aprendizado visível: postura novato→mestre, núcleo, hesitação e emotes"
+  - id: F6
+    result: pass
+    evidence: "index.html:628"
+    item: "Noite: treino do cérebro, crescimento, resumo do dia"
+  - id: F7
+    result: pass
+    evidence: "index.html:270"
+    item: "Meta de 90 culturas em 7 dias, segundo canteiro com pedras no dia 3"
+  - id: S1
+    result: pass
+    evidence: "index.html:380"
+    item: "Modo Seguir · in the slice"
+  - id: S2
+    result: pass
+    evidence: "index.html:166"
+    item: "Cérebro neural (imitação + prática) · in the slice"
+  - id: S3
+    result: pass
+    evidence: "index.html:213"
+    item: "Cérebro pré-treinado vs do zero · in the slice"
+  - id: S4
+    result: pass
+    evidence: "index.html:543"
+    item: "Área e papel aprendidos · in the slice"
+  - id: M1
+    result: pass
+    evidence: "evidence/play.png"
+    item: "Você acorda na frente de casa com um canteiro já plantado e um golem de pedra parado ao lado, núcleo apagado."
+  - id: M2
+    result: pass
+    evidence: "evidence/play.png"
+    item: "Uma dica no chão diz \"F: chame o golem\"."
+  - id: M3
+    result: pass
+    evidence: "index.html:761"
+    item: "Ele vem atrás de você, cambaleando."
+  - id: M4
+    result: pass
+    evidence: "index.html:380"
+    item: "Você rega três culturas secas (a terra escurece) — o golem para, olha, e um \"...\" aparece."
+  - id: M5
+    result: pass
+    evidence: "index.html:434"
+    item: "Na quarta, ele mesmo vai até um tile seco, hesita com \"?\", e rega."
+  - id: M6
+    result: pass
+    evidence: "index.html:593"
+    item: "Você colhe uma cultura madura e a coloca na caixa; ele observa."
+  - id: M7
+    result: pass
+    evidence: "index.html:998"
+    item: "Aperta F de novo: ele mostra em amarelo \"a área que entendi\"; Enter confirma, e ele sai sozinho regando e colhendo, ainda curvado, errando um tile vez ou outra — o primeiro momento em que o gancho paga."
+  - id: C1
+    result: pass
+    evidence: "index.html:270"
+    item: "Sua energia acaba antes de cuidar de tudo a partir do dia 2, e um segundo canteiro abre no dia 3 com pedras no meio — o golem precisa aprender a nova área e contornar obstáculos."
+  - id: C2
+    result: pass
+    evidence: "index.html:658"
+    item: "A meta é entregar 90 culturas na caixa até o fim do dia 7; não alcançar mostra o resultado e permite recomeçar (com cérebro pré-treinado ou do zero)."
+  - id: C3
+    result: pass
+    evidence: "index.html:634"
+    item: "Uma cultura sem água espera um dia, nunca morre *(provisional)*."
+measures:
+  - id: step-time
+    value: 18.600
+    unit: ms
+    by: browser
+    detail: "mean 0.145 ms, slowest 18.600 ms, 212 steps"

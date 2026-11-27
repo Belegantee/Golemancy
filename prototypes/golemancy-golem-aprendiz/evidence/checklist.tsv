@@ -1,0 +1,24 @@
+L1	pass	evidence/play.png	top-down pixel farm in 16-unit art at 3x, two-tone grass, tilled soil darkens when wet, 4 crop stages, mossy stone golem with chest core, novice hunched vs master upright, balloon emotes; all drawn in code
+L2	pass	evidence/play.png	Stardew-scale farm rhythm (day clock, watered soil darkens) with original art and UI; golem intent shown at a glance by an amber target mark (index.html drawWorld)
+L3	pass	evidence/play.png	2D fixed top-down camera showing the whole farm
+F1	pass	index.html:593	act(): plant, water, harvest, deliver on the marked tile; energy and day clock in HUD (play.png)
+F2	pass	index.html:380	recordDemo(): every action near the following golem becomes a training example; F toggles follow
+F3	pass	index.html:166	MLP scores candidate actions, softmax picks; trainStep used for imitation and REINFORCE practice; title choice 1 pre-trained / 2 from scratch (index.html:963)
+F4	pass	index.html:543	proposeArea() from demonstrated tiles; click toggles tiles, Enter confirms (index.html:998); work candidates only from the confirmed area set
+F5	pass	evidence/figures.png	posture novice/learning/master, core dim to amber, ? ... ! emotes; hesitation pause from doubt (index.html:434)
+F6	pass	index.html:628	endDay(): night replay training with before/after imitation accuracy, crop growth, summary scene
+F7	pass	index.html:270	target 90 in 7 days (config.js), east plot with rocks opens on day 3
+S1	pass	index.html:380	follow mode with path to the tile behind the farmer and capture of demonstrations
+S2	pass	index.html:166	imitation on each demo + night replay; practice rewards in finishTask
+S3	pass	index.html:213	pretrain() from a scripted expert on imagined fields; 'do zero' keeps random weights
+S4	pass	index.html:543	area proposed from demonstrations; role from the action histogram fed as a feature (roleVector)
+M1	pass	evidence/play.png	start by the house, planted plot, golem beside it with dim core
+M2	pass	evidence/play.png	the hint shows "F: chame o golem" (top banner and bottom hint bar rather than a sign on the ground)
+M3	pass	index.html:761	it follows with the hunched novice posture
+M4	pass	index.html:380	first three demonstrations show the "..." emote and a blip as it watches
+M5	pass	index.html:434	after imitate_after (3) demos it tries alongside; doubt over 0.55 shows "?" and a pause
+M6	pass	index.html:593	harvest and delivery to the box are captured as demonstrations
+M7	pass	index.html:998	F shows the proposed area in yellow, Enter confirms and it works alone, still hunched until its record improves
+C1	pass	index.html:270	energy_max 24 runs out within a day of chores; east plot with rocks on day 3 needs re-teaching the area
+C2	pass	index.html:658	finishRun shows the result after day 7; Enter returns to the title to pick the other brain
+C3	pass	index.html:634	a dry crop just does not grow that night; crops never die

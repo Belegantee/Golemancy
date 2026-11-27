@@ -1,0 +1,46 @@
+time	2026-11-27 06:34:09
+keep	lines	0	pinned	0
+checklist	L1	unlisted	-	Look: pixel art quente de fazenda vista de cima, tiles de 16 px desenhados em escala 3x, grama verde em dois tons, terra arada marrom que escurece quando regada, culturas com 4 estágios legíveis; o golem de pedra é cinza-musgo, cabeça redonda e amigável, com um núcleo no peito que vai de apagado a âmbar firme; novato curvado e torto, mestre ereto; emotes em balão ("?", "...", "!"); every figure drawn, no emoji, no plain circles. *(inferred (strong) — concept doc Visual Identity Anchor)*	
+checklist	L2	unlisted	-	References: Stardew Valley (a escala, o ritmo do dia e a terra que escurece ao regar — sem copiar arte, nomes ou UI); Satisfactory (automação legível de relance).	
+checklist	L3	unlisted	-	View: 2D · Camera: top-down fixa mostrando a fazenda inteira *(guessed)*	
+checklist	F1	unlisted	-	Fazenda top-down com dia, energia do jogador, plantar/regar/colher/entregar no tile marcado	
+checklist	F2	unlisted	-	Golem de pedra com Modo Seguir (F) que captura cada ação como exemplo de treino	
+checklist	F3	unlisted	-	Cérebro neural de decisão (rede pequena dando nota a ações candidatas) com imitação + prática por recompensa; escolha entre cérebro levemente pré-treinado e do zero	
+checklist	F4	unlisted	-	Área proposta a partir das demonstrações, editável e confirmada; ações fora dela nunca acontecem	
+checklist	F5	unlisted	-	Aprendizado visível: postura novato→mestre, núcleo, hesitação e emotes	
+checklist	F6	unlisted	-	Noite: treino do cérebro, crescimento, resumo do dia	
+checklist	F7	unlisted	-	Meta de 90 culturas em 7 dias, segundo canteiro com pedras no dia 3	
+checklist	S1	unlisted	-	Modo Seguir · in the slice	
+checklist	S2	unlisted	-	Cérebro neural (imitação + prática) · in the slice	
+checklist	S3	unlisted	-	Cérebro pré-treinado vs do zero · in the slice	
+checklist	S4	unlisted	-	Área e papel aprendidos · in the slice	
+checklist	M1	unlisted	-	Você acorda na frente de casa com um canteiro já plantado e um golem de pedra parado ao lado, núcleo apagado.	
+checklist	M2	unlisted	-	Uma dica no chão diz "F: chame o golem".	
+checklist	M3	unlisted	-	Ele vem atrás de você, cambaleando.	
+checklist	M4	unlisted	-	Você rega três culturas secas (a terra escurece) — o golem para, olha, e um "..." aparece.	
+checklist	M5	unlisted	-	Na quarta, ele mesmo vai até um tile seco, hesita com "?", e rega.	
+checklist	M6	unlisted	-	Você colhe uma cultura madura e a coloca na caixa; ele observa.	
+checklist	M7	unlisted	-	Aperta F de novo: ele mostra em amarelo "a área que entendi"; Enter confirma, e ele sai sozinho regando e colhendo, ainda curvado, errando um tile vez ou outra — o primeiro momento em que o gancho paga.	
+checklist	C1	unlisted	-	Sua energia acaba antes de cuidar de tudo a partir do dia 2, e um segundo canteiro abre no dia 3 com pedras no meio — o golem precisa aprender a nova área e contornar obstáculos.	
+checklist	C2	unlisted	-	A meta é entregar 90 culturas na caixa até o fim do dia 7; não alcançar mostra o resultado e permite recomeçar (com cérebro pré-treinado ou do zero).	
+checklist	C3	unlisted	-	Uma cultura sem água espera um dia, nunca morre *(provisional)*.	
+browser	HeadlessChrome/158.0.0.0
+scene	play	0	title
+scene	play	1	play
+digits	log	bold 18px "Trebuchet MS", Verdana, sans-serif	tabular	0
+digits	log	18px "Trebuchet MS", Verdana, sans-serif	tabular	0
+digits	log	bold 20px "Trebuchet MS", Verdana, sans-serif	tabular	0
+digits	log	bold 22px "Trebuchet MS", Verdana, sans-serif	tabular	0
+measure	step-time	play	0.145	18.600	212
+lane	play	stop	3.5	203
+uncaught	play	0
+text	play	canvas	25,13,98,30	31.5	13.45	inside	Dia 1/7
+text	play	canvas	150,14,210,30	31.5	8.40	inside	06:10
+text	play	canvas	251,16,310,33	25.5	13.45	inside	Energia
+text	play	canvas	511,14,666,35	31.5	13.45	inside	Entregues 0/90
+text	play	canvas	729,15,864,33	25.5	8.57	inside	você 0 · golem 0
+text	play	canvas	998,16,1256,33	25.5	8.29	inside	Golem: seguindo e observando
+text	play	canvas	292,690,985,710	27.0	9.98	inside	Trabalhe perto dele: Espaço rega, colhe e entrega na caixa. 
+screen	play	drawn
+shot	play	prototypes/golemancy-golem-aprendiz/evidence/play.png
+responds	changed	4
