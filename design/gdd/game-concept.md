@@ -328,6 +328,7 @@ Golens usam recursos, arte, ritmo e economia do Stardew. Na ficção é **magia 
 
 ## Decision Log (modo autônomo)
 
+- **Escopo de atividades (usuário, 2026-11-27):** o golem faz praticamente tudo o que o jogador faz, exceto combate — regar, colher, entregar e vender, limpar ervas e galhos, arar, plantar, forragear, transportar, quebrar pedras e obstáculos, árvores, cuidar de animais, máquinas, pescar, minerar seguindo o jogador e expedições. Lista e proposta de tiers em `design/quick-specs/golem-activities-and-tiers.md`.
 - **Creative Brief** registrado sem confirmação explícita (modo `autonomous`).
 - **Pilares** travados pelo usuário com as revisões do CD-PILLARS; regra do Modo Seguir incluída no Pilar 1 por decisão do usuário.
 - **Pergunta de engine (Fase 6)** pulada: o projeto é um mod de Stardew com stack fixa no CLAUDE.md.

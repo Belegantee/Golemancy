@@ -12,7 +12,7 @@
 
 Golemancy é um mod de Stardew Valley 1.6 (SMAPI, C#) em que o jogador ensina golens deixando que eles o sigam (Modo Seguir). Um cérebro neural pequeno escolhe entre ações legais e aprende por imitação e prática, e o aprendizado aparece no corpo do golem. O mecanismo central é uma cadeia: **observar o jogador → rotular exemplos → decidir entre candidatos legais → agir com o corpo-ferramenta → aprender com o resultado → mostrar o aprendizado**. Quase todos os sistemas existem para alimentar, restringir ou exibir essa cadeia. Os pilares que governam as prioridades: *Ensinado por Mim* (toda decisão vem de demonstração; primitivas motoras são honestas), *Mentes Visíveis* (o aprendizado aparece no comportamento), *Tiers que Importam* (o material muda o que o golem *pode* aprender) e *Pertence ao Vale* (economia, arte e ritmo vanilla; magia, não tecnologia).
 
-**Sistema não é documento.** Este índice lista **41 sistemas** com as fronteiras pedidas pelo gate TD-SYSTEM-BOUNDARY (contratos pequenos, sem ciclos, testáveis fora do jogo). A coluna *Design Doc* agrupa vários sistemas num mesmo documento, como pediu o gate PR-SCOPE: **13 GDDs, 6 quick-specs, 2 specs de UX e ADRs para a infraestrutura**. Decisão do usuário (2026-11-27): manter o rigor `full`, agrupar os documentos, tratar a infraestrutura só com ADR, especificar as tarefas futuras como quick-specs sobre o contrato comum de tarefa, e **escrever cada documento na hora em que for usado**.
+**Sistema não é documento.** Este índice lista **45 sistemas** com as fronteiras pedidas pelo gate TD-SYSTEM-BOUNDARY (contratos pequenos, sem ciclos, testáveis fora do jogo). A coluna *Design Doc* agrupa vários sistemas num mesmo documento, como pediu o gate PR-SCOPE: **13 GDDs, 10 quick-specs (mais o esboço de atividades e tiers), 2 specs de UX e ADRs para a infraestrutura**. Decisão do usuário (2026-11-27): manter o rigor `full`, agrupar os documentos, tratar a infraestrutura só com ADR, especificar as tarefas futuras como quick-specs sobre o contrato comum de tarefa, e **escrever cada documento na hora em que for usado**.
 
 **Ritmo e estimativa (referência, não compromisso):** o usuário dedica de 5 a 10 horas por semana e não tem prazo (hobby). Pela estimativa do produtor, o MVP custa de 13 a 20 semanas de trabalho em tempo integral, e as fusões de documentos cortam parte disso. Nesse ritmo, o MVP leva **algo entre 1 e 2 anos de calendário**. A primeira medida real de velocidade vai substituir este número.
 
@@ -93,6 +93,10 @@ Golemancy é um mod de Stardew Valley 1.6 (SMAPI, C#) em que o jogador ensina go
 | 39 | Mine Expeditions (abstratas) | Gameplay | Alpha | Not Started | design/gdd/mines.md | 6, 17, 38 |
 | 40 | Audio Cues (SFX vanilla) | Audio | Alpha | Not Started | design/quick-specs/audio-cues.md | 22 |
 | 41 | Brain Ownership: manias elaboradas, copiar cérebros e posse do cérebro | Progression | Full Vision | Not Started | design/gdd/brain-ownership.md | 6, 18, 19, 29 |
+| 42 | Task: Debris Clearing (ervas e galhos) | Gameplay | Vertical Slice | Not Started | design/quick-specs/task-debris.md | 9, 14, 17 |
+| 43 | Task: Foraging | Gameplay | Vertical Slice | Not Started | design/quick-specs/task-foraging.md | 9, 14, 17 |
+| 44 | Task: Animal Care | Gameplay | Alpha | Not Started | design/quick-specs/task-animal-care.md | 9, 17, 27 |
+| 45 | Task: Machines (coletar e reabastecer) | Gameplay | Alpha | Not Started | design/quick-specs/task-machines.md | 9, 13, 17, 27 |
 
 ---
 
@@ -121,7 +125,9 @@ Golemancy é um mod de Stardew Valley 1.6 (SMAPI, C#) em que o jogador ensina go
 | **Alpha** | All features present in rough form. Complete mechanical scope, placeholder content OK. | Alpha milestone | Design THIRD |
 | **Full Vision** | Polish, edge cases, nice-to-haves, and content-complete features. | Beta / Release | Design as needed |
 
-Contagem por tier: **MVP 26** (em 8 GDDs, 2 ADRs, 1 quick-spec) · **Vertical Slice 9** · **Alpha 5** · **Full Vision 1**.
+Contagem por tier: **MVP 26** (em 8 GDDs, 2 ADRs, 1 quick-spec) · **Vertical Slice 11** · **Alpha 7** · **Full Vision 1**.
+
+**Princípio de escopo (decisão do usuário, 2026-11-27):** o golem faz praticamente tudo o que o jogador faz, exceto combate. A lista de atividades e a proposta de qual tier libera cada família estão em `design/quick-specs/golem-activities-and-tiers.md`. **Tier não é marco de construção:** limpar ervas é do golem de pedra, mas só é construído no Vertical Slice.
 
 **Por que cada coisa está onde está:**
 - **MVP:** é a cadeia inteira de "seguir → aprender → trabalhar sozinho → mostrar", para regar e colher com o golem de pedra. Sem o contrato de decisão (3, 14, 15, 16) o golem não tem escolha a aprender (*Ensinado por Mim*); sem a expressão (22) a hipótese da mágica não pode ser testada (*Mentes Visíveis*); sem a demarcação manual (8) uma inferência ruim deixaria o MVP injogável.
@@ -189,6 +195,10 @@ Contagem por tier: **MVP 26** (em 8 GDDs, 2 ADRs, 1 quick-spec) · **Vertical Sl
 18. **Task: Planting & Tilling** (VS) — depends on: 9, 14, 17
 19. **Task: Transport & Hauling** (VS) — depends on: 9, 13, 17
 20. **Task: Trees & Obstacle Clearing** (Alpha) — depends on: 9, 17, 27
+    - **Task: Debris Clearing** (VS) — depends on: 9, 14, 17
+    - **Task: Foraging** (VS) — depends on: 9, 14, 17
+    - **Task: Animal Care** (Alpha) — depends on: 9, 17, 27
+    - **Task: Machines** (Alpha) — depends on: 9, 13, 17, 27
 21. **Task: Fishing** (Alpha) — depends on: 17, 27
 22. **Mine Follow** (Alpha) — depends on: 5, 9, 10 (locais temporários e warp ficam com a entidade)
 23. **Mine Expeditions** (Alpha) — depends on: 6, 17, 38
@@ -220,7 +230,7 @@ Escrever cada documento **na hora em que for usado**. O ponto de decisão real �
 | 0 | Spikes 1-3 + mini-spike do corpo-ferramenta (captura de regar, colher e vender; entidade, warp e sync; rede aprendendo a regar no harness com IWorldView; colher e regar sem `Farmer`) | MVP | — | technical-director, gameplay-programmer, ai-programmer | M |
 | 1 | ADR: Mod Foundation (1), incl. ordem do DayEnding e registro de conteúdo | MVP | Foundation | technical-director, lead-programmer | S |
 | 2 | ADR: Neural Brain Library (2) | MVP | Foundation | technical-director, ai-programmer | S |
-| 2b | Esboço de capacidades por tier (uma página; CD C7) | MVP | — | systems-designer, game-designer | S |
+| 2b | Esboço de atividades e capacidades por tier (CD C7): `design/quick-specs/golem-activities-and-tiers.md` (aprovado em 2026-11-27) | MVP | — | systems-designer, game-designer | S |
 | 3 | Brain Decision Contract (3, 4, 13, 14, 15, 16), com as features de estilo (CD C3) | MVP | Foundation/Feature | game-designer, ai-programmer, lead-programmer | L |
 | 4 | Follow & Capture (10, 11, 12) | MVP | Feature | game-designer, gameplay-programmer | M |
 | 5 | Farm Tasks — rega primeiro (9, 17) | MVP | Feature | game-designer, gameplay-programmer | M |
@@ -236,10 +246,10 @@ Escrever cada documento **na hora em que for usado**. O ponto de decisão real �
 | 13 | Golem Economy (28, 29) | Vertical Slice | Feature | economy-designer | M |
 | 14 | ADR: Active Golem Budget & Global Scheduler (30) | Vertical Slice | Feature | technical-director, performance-analyst | S |
 | 15 | Multiplayer Sync (31) | Vertical Slice | Feature | network-programmer | M |
-| 16 | Quick-specs: Planting & Tilling (32), Transport (33) | Vertical Slice | Feature | game-designer | S |
+| 16 | Quick-specs: Planting & Tilling (32), Transport (33), Debris (42), Foraging (43) | Vertical Slice | Feature | game-designer | S |
 | 17 | UX: Accessibility (34), Onboarding (35) | Vertical Slice | Presentation/Polish | ux-designer, accessibility-specialist, writer | S |
 | 18 | Mines (38, 39) | Alpha | Feature | game-designer, level-designer | M |
-| 19 | Quick-specs: Trees & Obstacles (36), Fishing (37), Audio Cues (40) | Alpha | Feature/Presentation | game-designer, sound-designer | S |
+| 19 | Quick-specs: Trees & Obstacles (36), Fishing (37), Animal Care (44), Machines (45), Audio Cues (40) | Alpha | Feature/Presentation | game-designer, sound-designer | S |
 | 20 | Brain Ownership (41) | Full Vision | Polish | game-designer, systems-designer | M |
 
 ### First Playable Criteria
@@ -286,12 +296,12 @@ Dois ciclos encontrados pelo gate TD-SYSTEM-BOUNDARY, **ambos desfeitos** neste 
 
 | Metric | Count |
 |--------|-------|
-| Total systems identified | 41 |
+| Total systems identified | 45 |
 | Design docs started | 0 |
 | Design docs reviewed | 0 |
 | Design docs approved | 0 |
 | MVP systems designed | 0/26 |
-| Vertical Slice systems designed | 0/9 |
+| Vertical Slice systems designed | 0/11 |
 
 ---
 
