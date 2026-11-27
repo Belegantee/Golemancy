@@ -1,0 +1,9 @@
+{
+  "Name": "Golemancy Entity Spike",
+  "Author": "Golemancy",
+  "Version": "%ProjectVersion%",
+  "Description": "PROTOTYPE - NOT FOR PRODUCTION. A placeholder golem that walks, pathfinds and follows the player, to test a mod-owned entity without NPCs or Harmony.",
+  "UniqueID": "Golemancy.EntitySpike",
+  "EntryDll": "GolemancyEntitySpike.dll",
+  "MinimumApiVersion": "4.0.0"
+}

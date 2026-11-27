@@ -1,0 +1,20 @@
+<!-- PROTOTYPE - NOT FOR PRODUCTION -->
+<!-- Question: Can a mod-owned golem (not an NPC, never saved) be drawn in the world, pathfind around obstacles, follow the player across locations and leave no trace in the save, at negligible cost? -->
+<!-- Date: 2026-11-27 -->
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>GolemancyEntitySpike</AssemblyName>
+    <RootNamespace>GolemancyEntitySpike</RootNamespace>
+    <Version>0.0.1</Version>
+    <TargetFramework>net6.0</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <GamePath>D:\SteamLibrary\steamapps\common\Stardew Valley</GamePath>
+    <EnableModZip>false</EnableModZip>
+    <EnableHarmony>false</EnableHarmony>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Pathoschild.Stardew.ModBuildConfig" Version="4.4.0" />
+  </ItemGroup>
+</Project>
