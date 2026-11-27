@@ -13,6 +13,8 @@ estava pensando, em ter um modo de seguir, onde o golem vai seguir o jogador e a
 
 Brainstorm picks: Conceito 1 — Golem Aprendiz · Sensação: mestre e aprendiz · Aprendizado: observa e pratica · Área: proposta editável · Visual: O Corpo Pensa + Matéria é Mente
 
+After play: joguei, aprendeu extremamente rapido, mas já chegou jogando para vender os itens antes de eu ensinar ele a vender, temos que cuidar com a parte da venda, para ele vender somente o que eu ensinar ele a vender, então precisa ter isso anotado
+
 **Pitch:** Deixe um golem de pedra te seguir pela lavoura, veja-o aprender a regar e colher do seu jeito com uma rede neural de verdade, e solte-o para tocar a fazenda sozinho.
 
 **Genre:** farming sim + automação por aprendizado (criatura aprendiz)
@@ -54,6 +56,7 @@ Sua energia acaba antes de cuidar de tudo a partir do dia 2, e um segundo cantei
 - [x] Aprendizado visível: postura novato→mestre, núcleo, hesitação e emotes
 - [x] Noite: treino do cérebro, crescimento, resumo do dia
 - [x] Meta de 90 culturas em 7 dias, segundo canteiro com pedras no dia 3
+- [x] Vender é permissão ensinada: o golem só entrega na caixa os itens que viu você entregar; antes disso guarda o que colhe e, de bolsa cheia, para e mostra dúvida
 
 ## Your systems
 - Modo Seguir · in the slice
@@ -70,6 +73,7 @@ Sua energia acaba antes de cuidar de tudo a partir do dia 2, e um segundo cantei
 ## Avoid
 - comportamento roteirizado disfarçado de aprendizado
 - golens de combate
+- o golem vender itens que eu não ensinei ele a vender
 - editor de nós, scripts ou programação visual para ensinar
 - arte, nomes ou UI do Stardew Valley copiados
 - texto de jogador falando em "rede neural" fora do painel do cérebro *(guessed)*

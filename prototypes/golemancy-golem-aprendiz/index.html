@@ -300,6 +300,7 @@ function reset() {
     demoTiles: new Map(),       // tile key -> count (water/harvest demonstrations)
     roleCount: [0, 0, 0, 0],
     area: new Set(), proposal: null,
+    sellTaught: new Set(),      // item kinds it has seen you deliver: the only ones it may sell
     baseline: 0,
     banner: { text: 'Dia 1 — aperte F para chamar o golem', t: 4 },
     showBrain: false, nightReport: null, flash: [],
@@ -351,8 +352,12 @@ function density(x, y) {
   for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) n += state.demoTiles.get(key(x + dx, y + dy)) || 0;
   return Math.min(1, n / 3);
 }
+// What the golem may sell is a permission it learns from you: an item kind goes in this set only
+// when it has watched you deliver that item to the box. Until then "deliver" is never offered to its brain.
+function maySell(kind = 'crop') { return state.sellTaught.has(kind); }
 // legal candidates around (cx, cy). scope: a Set of allowed tile keys, or a radius.
-function candidates(cx, cy, scope, carry, capacity) {
+// canDeliver: whether delivering is on offer (always for you; only when taught for the golem).
+function candidates(cx, cy, scope, carry, capacity, canDeliver = maySell()) {
   const out = [];
   const consider = (x, y) => {
     const c = crop(x, y); if (!c) return;
@@ -361,7 +366,7 @@ function candidates(cx, cy, scope, carry, capacity) {
   };
   if (scope instanceof Set) { for (const k of scope) consider(k % COLS, (k / COLS) | 0); }
   else for (let y = cy - scope; y <= cy + scope; y++) for (let x = cx - scope; x <= cx + scope; x++) if (inMap(x, y)) consider(x, y);
-  if (carry > 0) out.push({ a: ACT.deliver, x: BIN.x, y: BIN.y });
+  if (carry > 0 && canDeliver) out.push({ a: ACT.deliver, x: BIN.x, y: BIN.y });
   out.push({ a: ACT.wait, x: cx, y: cy });
   return out;
 }
@@ -372,7 +377,7 @@ function makeCtx(g, last, lastDir, carryFrac) {
       const d = g.dist[key(x, y)]; return d < 0 ? 12 : d;
     },
     last, lastDir, carry: carryFrac, role: roleVector(), density,
-    deliverKnown: state.roleCount[ACT.deliver] > 0 || state.brainKind === 'pre',
+    deliverKnown: maySell(),
   };
 }
 
@@ -386,7 +391,11 @@ function recordDemo(a, x, y) {
   // the scene as it looked just before your action, from where you stood
   const g = bfs(px, py);
   const cap = tune.golem_capacity, carryFrac = Math.min(1, P.bag / cap);
-  let cands = candidates(px, py, 5, Math.min(P.bag, cap), cap + 1);
+  if (a === ACT.deliver && !maySell('crop')) {
+    state.sellTaught.add('crop');
+    state.banner = { text: 'Ele viu você entregar as culturas: agora pode vendê-las também', t: 3.5 };
+  }
+  let cands = candidates(px, py, 5, Math.min(P.bag, cap), cap + 1, true);
   let chosen = cands.findIndex(c => c.a === a && c.x === x && c.y === y);
   if (chosen < 0) { cands.push({ a, x, y, needs: true }); chosen = cands.length - 1; }
   state.roleCount[a]++;
@@ -412,6 +421,7 @@ function golemDecide(scope) {
   // hard rules: only what it can reach
   cands = cands.filter(c => c.a === ACT.wait || (c.a === ACT.deliver ? distNextTo(g, c.x, c.y).d >= 0 : g.dist[key(c.x, c.y)] >= 0));
   if (G.bag >= cap) cands = cands.filter(c => c.a === ACT.deliver);
+  G.stuckFull = G.bag >= cap && !maySell();   // full bag, never taught what to do with it
   if (!cands.length) cands = [{ a: ACT.wait, x: gx, y: gy }];
   const cx = makeCtx(g, G.last, G.lastDir, Math.min(1, G.bag / cap));
   const feats = cands.map(c => featurize(c, cx));
@@ -453,7 +463,8 @@ function finishTask() {
   } else {
     // waiting is only a waste when there was real work on offer
     if (T.hadWork) r += tune.reward_wait;
-    if (!T.hadWork && rng() < 0.25) G.emote = { kind: 'dots', t: 0.8 };
+    if (G.stuckFull) G.emote = { kind: 'q', t: 0.9 };
+    else if (!T.hadWork && rng() < 0.25) G.emote = { kind: 'dots', t: 0.8 };
   }
   if (c.a !== ACT.wait) {
     G.history.push(good ? 1 : 0);
@@ -901,6 +912,7 @@ function hintText() {
   const G = state.golem;
   if (state.energy <= 0 && G.mode !== 'area') return 'Sem energia: deixe o golem trabalhar ou durma (N)';
   if (G.mode === 'idle') return 'F: chame o golem para te seguir';
+  if (G.stuckFull && G.mode === 'work') return 'A bolsa dele encheu e ninguém o ensinou a vender: chame-o (F) e entregue algo na caixa com ele olhando';
   if (G.mode === 'follow' && state.demos.length < tune.imitate_after) return 'Trabalhe perto dele: Espaço rega, colhe e entrega na caixa. Ele está observando.';
   if (G.mode === 'follow') return 'Ele já tenta imitar ao seu lado. Quando achar que entendeu, aperte F para soltá-lo.';
   if (G.mode === 'area') return 'A área que ele entendeu: clique nos tiles para ajustar · Enter confirma · Esc cancela';
@@ -917,13 +929,14 @@ function drawBrainPanel() {
     ctx.fillStyle = '#1e130a'; ctx.fillRect(x + 100, y + 68 + i * 22, 200, 14);
     ctx.fillStyle = PAL.amber; ctx.fillRect(x + 100, y + 68 + i * 22, 200 * role[i], 14);
   });
-  text(`acerto recente ${Math.round(skill() * 100)}%`, x + 16, y + 150, 16, PAL.paper, 'left');
-  if (G.lastP) text(`confiança ${Math.round(G.lastP.pmax * 100)}% · dúvida ${Math.round(G.lastP.ent * 100)}%`, x + 16, y + 174, 16, PAL.paper, 'left');
-  text('Última escolha:', x + 16, y + 202, 15, PAL.hat, 'left');
+  text(`pode vender: ${maySell() ? 'culturas' : 'nada ainda (não ensinado)'}`, x + 16, y + 146, 16, maySell() ? '#9fe08a' : '#f0a0a0', 'left');
+  text(`acerto recente ${Math.round(skill() * 100)}%`, x + 16, y + 168, 16, PAL.paper, 'left');
+  if (G.lastP) text(`confiança ${Math.round(G.lastP.pmax * 100)}% · dúvida ${Math.round(G.lastP.ent * 100)}%`, x + 16, y + 190, 16, PAL.paper, 'left');
+  text('Última escolha:', x + 16, y + 214, 15, PAL.hat, 'left');
   (G.lastCands || []).forEach((o, i) => {
     const c = o.c;
-    text(`${ACT_NAMES[c.a]} ${c.a === ACT.wait ? '' : `(${c.x},${c.y})`}${c.a === ACT.water && !c.needs ? ' já molhado' : ''}`, x + 24, y + 226 + i * 18, 14, PAL.paper, 'left');
-    text(`${Math.round(o.p * 100)}%`, x + 320, y + 226 + i * 18, 14, PAL.amber, 'right');
+    text(`${ACT_NAMES[c.a]} ${c.a === ACT.wait ? '' : `(${c.x},${c.y})`}${c.a === ACT.water && !c.needs ? ' já molhado' : ''}`, x + 24, y + 236 + i * 17, 14, PAL.paper, 'left');
+    text(`${Math.round(o.p * 100)}%`, x + 320, y + 236 + i * 17, 14, PAL.amber, 'right');
   });
 }
 
