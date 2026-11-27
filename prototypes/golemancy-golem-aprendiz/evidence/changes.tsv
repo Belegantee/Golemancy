@@ -1,1 +1,2 @@
 iteration 1	selling is a taught permission: the golem only delivers item kinds it watched you deliver; full bag untaught -> stops with "?" and a hint	errors: none	evidence/iteration-1-play.png, evidence/iteration-1-brain.png
+iteration 2	physical water: pond west of plot A, limited can (20) and golem reserve (8), refill as a learned decision taught by filling at the pond while followed; harvest no longer dries the soil	errors: none (one syntax slip found and fixed before the check)	evidence/iteration-2-play.png

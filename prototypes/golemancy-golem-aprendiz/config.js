@@ -16,10 +16,12 @@ window.CONFIG = {
   // ---- Farmer ----
   player_speed:   { value: 4.2, min: 2, max: 8, step: 0.1 },    // tiles per second
   energy_max:     { value: 24, min: 6, max: 80, step: 1 },      // actions per day (plant, water, harvest)
+  player_water:   { value: 20, min: 1, max: 100, step: 1 },     // pours your watering can holds
 
   // ---- Golem body ----
   golem_scale:    { value: 1.4, min: 0.8, max: 2.5, step: 0.1 },  // drawn size relative to the farmer
   golem_speed:    { value: 2.6, min: 1, max: 6, step: 0.1 },    // tiles per second
+  golem_water:    { value: 8, min: 1, max: 60, step: 1 },       // pours its reserve holds (stone tier: small)
   golem_capacity: { value: 6, min: 1, max: 20, step: 1 },       // crops carried before it must deliver
   act_time:       { value: 0.45, min: 0.1, max: 2, step: 0.05 },// seconds per watering / harvest
   hesitate_max:   { value: 1.3, min: 0, max: 4, step: 0.1 },    // pause when the brain is unsure (seconds)
@@ -43,6 +45,7 @@ window.CONFIG = {
   reward_waste:   { value: -0.6, min: -3, max: 0, step: 0.1 },  // watering an already wet tile
   reward_wait:    { value: -0.15, min: -2, max: 0, step: 0.05 },// standing idle
   reward_deliver: { value: 0.25, min: 0, max: 2, step: 0.05 },  // per crop shipped
+  reward_refill:  { value: 1.2, min: 0, max: 4, step: 0.1 },    // refilling an empty reserve while dry crops wait (scaled by how empty)
   step_cost:      { value: 0.03, min: 0, max: 0.3, step: 0.01 },// per tile walked
 
   // ---- Area proposal ----

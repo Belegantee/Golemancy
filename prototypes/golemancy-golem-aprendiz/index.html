@@ -28,7 +28,7 @@ const PIXEL = false;
 const FONT = '"Trebuchet MS", Verdana, sans-serif';
 const TITLE = 'Golemancy — Golem Aprendiz';
 const CONTROLS = [
-  'WASD / setas: andar      Espaço: agir no tile marcado (plantar, regar, colher, entregar)',
+  'WASD / setas: andar      Espaço: agir no tile marcado (plantar, regar, colher, entregar, encher no lago)',
   'F: chamar o golem para seguir / soltá-lo para trabalhar sozinho',
   'Na área proposta: clique ajusta tiles, Enter confirma      N: dormir      B: cérebro',
   'P: pausa      M: som',
@@ -124,6 +124,8 @@ const FIELD_A = { x0: 3, y0: 5, x1: 10, y1: 10 };
 const FIELD_B = { x0: 14, y0: 4, x1: 22, y1: 11 };
 const ROCKS_B = [[16, 6], [19, 5], [20, 8], [15, 10], [18, 9], [21, 11], [17, 8], [22, 6]];
 const BIN = { x: 6, y: 2 };
+const POND = [[1, 6], [2, 6], [1, 7], [2, 7], [1, 8], [2, 8], [1, 9], [2, 9]]; // the water source, west of the first plot
+const WELL = { x: 2, y: 7 };   // where "fetch water" points: any pond tile works for you
 const HOUSE = { x: 1, y: 0, w: 4, h: 3 };
 const DECOR_TREES = [[12, 1], [23, 1], [12, 12], [1, 12], [24, 12], [13, 7], [8, 12]];
 const key = (x, y) => y * COLS + x;
@@ -135,9 +137,9 @@ let scene, state, brainChoice = 'pre';
 // ---- The brain: a small decision network over candidate actions ----------------------------
 // Each candidate action becomes a feature vector; the network scores each one and a softmax
 // picks. It learns by imitation (your demonstrations) and by practice (rewards).
-const FEATS = 14;
-const ACT = { water: 0, harvest: 1, deliver: 2, wait: 3 };
-const ACT_NAMES = ['regar', 'colher', 'entregar', 'esperar'];
+const FEATS = 16;
+const ACT = { water: 0, harvest: 1, deliver: 2, wait: 3, refill: 4 };
+const ACT_NAMES = ['regar', 'colher', 'entregar', 'esperar', 'buscar água'];
 function newBrain(hidden) {
   const b = { H: hidden, W1: [], b1: new Array(hidden).fill(0), w2: [], b2: 0 };
   for (let h = 0; h < hidden; h++) {
@@ -191,22 +193,36 @@ function trainStep(b, feats, chosen, weight, lr) {
 function argmax(a) { let bi = 0; for (let i = 1; i < a.length; i++) if (a[i] > a[bi]) bi = i; return bi; }
 function sample(p) { let r = rng(), acc = 0; for (let i = 0; i < p.length; i++) { acc += p[i]; if (r <= acc) return i; } return p.length - 1; }
 
-// Features of one candidate. ctx: { dist(x,y), last:{x,y}, carry (0..1), role[4], density(x,y), deliverKnown }
-function featurize(c, cx) {
+// Features of one candidate, as named fields first so the starter brain's imagined fields use the same layout.
+function featVec(a, o) {
   const f = new Array(FEATS).fill(0);
   f[0] = 1;
-  f[1 + c.a] = 1;                                              // 1..4 action type
-  const d = c.a === ACT.wait ? 0 : Math.min(1, cx.dist(c.x, c.y) / 12);
-  f[5] = c.a === ACT.water ? (c.needs ? 1 : 0) : 0;            // the crop is dry
-  f[6] = c.a === ACT.water ? (c.needs ? 0 : 1) : 0;            // the crop is already wet
-  f[7] = d;                                                    // how far
-  f[8] = c.a === ACT.deliver ? (cx.deliverKnown ? 1 : 0) : (c.a === ACT.wait ? 0 : cx.density(c.x, c.y)); // the master worked here
-  f[9] = c.a === ACT.wait ? 0 : Math.min(1, Math.max(Math.abs(c.x - cx.last.x), Math.abs(c.y - cx.last.y)) / 6);
-  f[10] = cx.carry;                                            // how full the bag is
-  f[11] = cx.role[c.a];                                        // how much the master does this kind of task
-  f[12] = (c.a === ACT.water || c.a === ACT.harvest) && c.y === cx.last.y ? 1 : 0; // same row as the last task
-  f[13] = (c.a === ACT.water || c.a === ACT.harvest) && Math.sign(c.x - cx.last.x) === cx.lastDir && c.x !== cx.last.x ? 1 : 0; // keeps the sweep direction
+  f[1 + a] = 1;                 // 1..5 action type: water, harvest, deliver, wait, refill
+  f[6] = o.needs || 0;          // the crop is dry
+  f[7] = o.wet || 0;            // the crop is already wet
+  f[8] = o.dist || 0;           // how far
+  f[9] = o.dens || 0;           // the master worked here / showed this
+  f[10] = o.distLast || 0;      // how far from its last task
+  f[11] = o.carry || 0;         // how full the bag is
+  f[12] = o.role || 0;          // how much the master does this kind of task
+  f[13] = o.sameRow || 0;       // same row as the last task
+  f[14] = o.sweep || 0;         // keeps the sweep direction
+  f[15] = o.water || 0;         // how full its water reserve is
   return f;
+}
+// ctx: { dist(x,y), last:{x,y}, lastDir, carry, water, role[5], density(x,y), deliverKnown, refillKnown }
+function featurize(c, cx) {
+  const tile = c.a === ACT.water || c.a === ACT.harvest;
+  return featVec(c.a, {
+    needs: c.a === ACT.water && c.needs ? 1 : 0,
+    wet: c.a === ACT.water && !c.needs ? 1 : 0,
+    dist: c.a === ACT.wait ? 0 : Math.min(1, cx.dist(c.x, c.y) / 12),
+    dens: c.a === ACT.deliver ? (cx.deliverKnown ? 1 : 0) : c.a === ACT.refill ? (cx.refillKnown ? 1 : 0) : tile ? cx.density(c.x, c.y) : 0,
+    distLast: tile ? Math.min(1, Math.max(Math.abs(c.x - cx.last.x), Math.abs(c.y - cx.last.y)) / 6) : 0,
+    carry: cx.carry, role: cx.role[c.a], water: cx.water,
+    sameRow: tile && c.y === cx.last.y ? 1 : 0,
+    sweep: tile && Math.sign(c.x - cx.last.x) === cx.lastDir && c.x !== cx.last.x ? 1 : 0,
+  });
 }
 
 // The starter brain: a few hundred examples from a scripted expert on imagined fields, trained briefly.
@@ -214,29 +230,37 @@ function pretrain(b) {
   const n = tune.pretrain_examples, epochs = tune.pretrain_epochs;
   const data = [];
   for (let e = 0; e < n; e++) {
-    const role = [rng(), rng() * 0.8, rng() * 0.5, 0];
-    const rs = role[0] + role[1] + role[2] || 1; role[0] /= rs; role[1] /= rs; role[2] /= rs;
+    const role = [rng(), rng() * 0.8, rng() * 0.5, 0, rng() * 0.3];
+    const rs = role[0] + role[1] + role[2] + role[4] || 1; for (const i of [0, 1, 2, 4]) role[i] /= rs;
     const carry = rng() < 0.25 ? 1 : rng() * 0.8;
+    const water = rng() < 0.2 ? 0 : rng() < 0.3 ? 1 : rng();   // its reserve: empty, full or in between
     const feats = [], scores = [];
     const k = 5 + Math.floor(rng() * 10);
     const allDone = rng() < 0.3; // a field already cared for: nothing useful left
+    let dryWork = false;
     for (let i = 0; i < k; i++) {
-      const r = rng();
-      const a = allDone || r < 0.55 ? ACT.water : ACT.harvest;
-      const c = { a, x: 0, y: 0, needs: !allDone && a === ACT.water && rng() < 0.6 };
-      const dist = rng(), dens = rng() < 0.6 ? 0.5 + rng() * 0.5 : rng() * 0.3;
-      const f = new Array(FEATS).fill(0);
-      f[0] = 1; f[1 + a] = 1; f[5] = c.a === ACT.water && c.needs ? 1 : 0; f[6] = c.a === ACT.water && !c.needs ? 1 : 0;
-      f[7] = dist; f[8] = dens; f[9] = rng(); f[10] = carry; f[11] = role[a]; f[12] = rng() < 0.2 ? 1 : 0; f[13] = rng() < 0.3 ? 1 : 0;
-      let s = 2.2 * role[a] + 1.6 * dens - 1.4 * dist - 0.3 * f[9];
-      if (a === ACT.water) s += c.needs ? 1.2 : -2.5;
+      const a = allDone || rng() < 0.55 ? ACT.water : ACT.harvest;
+      if (a === ACT.water && water <= 0) continue;              // no water: watering is not on offer
+      const needs = !allDone && a === ACT.water && rng() < 0.6;
+      if (needs) dryWork = true;
+      const o = { needs: needs ? 1 : 0, wet: a === ACT.water && !needs ? 1 : 0, dist: rng(), dens: rng() < 0.6 ? 0.5 + rng() * 0.5 : rng() * 0.3,
+        distLast: rng(), carry, role: role[a], water, sameRow: rng() < 0.2 ? 1 : 0, sweep: rng() < 0.3 ? 1 : 0 };
+      let s = 2.2 * role[a] + 1.6 * o.dens - 1.4 * o.dist - 0.3 * o.distLast;
+      if (a === ACT.water) s += needs ? 1.2 : -2.5;
       if (a === ACT.harvest) s += carry >= 1 ? -6 : 0.8;
-      feats.push(f); scores.push(s);
+      feats.push(featVec(a, o)); scores.push(s);
     }
-    const fd = new Array(FEATS).fill(0); fd[0] = 1; fd[3] = 1; fd[7] = rng() * 0.6; fd[8] = role[2] > 0.05 ? 1 : 0; fd[10] = carry; fd[11] = role[2];
-    feats.push(fd); scores.push(carry >= 1 ? 6 : carry * 2.4 * (0.4 + role[2]) - 0.6);
-    const fwt = new Array(FEATS).fill(0); fwt[0] = 1; fwt[4] = 1; fwt[10] = carry;
-    feats.push(fwt); scores.push(allDone && carry < 0.5 ? 2 : -0.8);
+    if (water <= 0 && !allDone) dryWork = true;                  // dry crops it cannot reach without water
+    const dd = rng() * 0.6;
+    feats.push(featVec(ACT.deliver, { dist: dd, dens: rng() < 0.8 ? 1 : 0, carry, role: role[2], water }));
+    scores.push(carry >= 1 ? 6 : carry * 2.4 * (0.4 + role[2]) - 0.6);
+    if (water < 1) {
+      const rd = rng();
+      feats.push(featVec(ACT.refill, { dist: rd, dens: rng() < 0.7 ? 1 : 0, carry, role: role[4], water }));
+      scores.push(dryWork ? (water < 0.25 ? 3.5 - 1.2 * rd : (1 - water) * 1.5 - 1.2 - rd) : -1.5);
+    }
+    feats.push(featVec(ACT.wait, { carry, water }));
+    scores.push(allDone && carry < 0.5 ? 2 : -0.8);
     data.push({ feats, chosen: argmax(scores) });
   }
   for (let ep = 0; ep < epochs; ep++) for (const d of data) trainStep(b, d.feats, d.chosen, 1, 0.05);
@@ -244,7 +268,8 @@ function pretrain(b) {
 
 // ---- World state --------------------------------------------------------------------------
 function tileAt(x, y) { return inMap(x, y) ? state.tiles[key(x, y)] : 's'; }
-function walkable(x, y) { const t = tileAt(x, y); return t !== 's' && t !== 'r'; }
+function walkable(x, y) { const t = tileAt(x, y); return t !== 's' && t !== 'r' && t !== 'w'; }
+function isWater(x, y) { return tileAt(x, y) === 'w'; }
 function crop(x, y) { return state.crops.get(key(x, y)); }
 function inRect(x, y, r) { return x >= r.x0 && x <= r.x1 && y >= r.y0 && y <= r.y1; }
 
@@ -255,6 +280,7 @@ function buildWorld() {
   }
   for (let y = HOUSE.y; y < HOUSE.y + HOUSE.h; y++) for (let x = HOUSE.x; x < HOUSE.x + HOUSE.w; x++) tiles[key(x, y)] = 's';
   tiles[key(BIN.x, BIN.y)] = 's';
+  for (const [x, y] of POND) tiles[key(x, y)] = 'w';
   for (const [x, y] of DECOR_TREES) tiles[key(x, y)] = 's';
   for (let y = 3; y <= 4; y++) tiles[key(3, y)] = 'p';
   for (let x = 3; x <= 12; x++) tiles[key(x, 3)] = 'p';
@@ -288,9 +314,9 @@ function reset() {
     day: 1, time: 0, energy: tune.energy_max,
     tiles: w.tiles, crops: w.crops, fieldBOpen: false,
     shippedYou: 0, shippedGolem: 0, todayYou: 0, todayGolem: 0,
-    player: { x: 3.5, y: 4.0, dir: { x: 0, y: 1 }, walk: 0, bag: 0, lastAct: { x: 3, y: 4 }, lastDir: 1 },
+    player: { x: 3.5, y: 4.0, dir: { x: 0, y: 1 }, walk: 0, bag: 0, water: tune.player_water, lastAct: { x: 3, y: 4 }, lastDir: 1 },
     golem: {
-      x: 5, y: 3, mode: 'idle', path: [], task: null, bag: 0, walk: 0, face: 1,
+      x: 5, y: 3, mode: 'idle', path: [], task: null, bag: 0, water: tune.golem_water, walk: 0, face: 1,
       emote: null, sparkle: 0, cooldown: 0, last: { x: 5, y: 3 }, lastDir: 1,
       history: [], skillShown: 0, best: 0, ahaDone: false, lastP: null, lastCands: null,
       goodToday: 0, wasteToday: 0, actsToday: 0,
@@ -298,7 +324,7 @@ function reset() {
     brain, brainKind: brainChoice,
     demos: [],                  // {feats, chosen, a, x, y}
     demoTiles: new Map(),       // tile key -> count (water/harvest demonstrations)
-    roleCount: [0, 0, 0, 0],
+    roleCount: [0, 0, 0, 0, 0],
     area: new Set(), proposal: null,
     sellTaught: new Set(),      // item kinds it has seen you deliver: the only ones it may sell
     baseline: 0,
@@ -343,9 +369,9 @@ function distNextTo(g, tx, ty) {
 
 // ---- Candidates and the decision context -----------------------------------------------------
 function roleVector() {
-  const tot = state.roleCount[0] + state.roleCount[1] + state.roleCount[2];
-  if (tot === 0) return [0.34, 0.33, 0.33, 0];
-  return [state.roleCount[0] / tot, state.roleCount[1] / tot, state.roleCount[2] / tot, 0];
+  const R = state.roleCount, tot = R[0] + R[1] + R[2] + R[4];
+  if (tot === 0) return [0.3, 0.3, 0.25, 0, 0.15];
+  return [R[0] / tot, R[1] / tot, R[2] / tot, 0, R[4] / tot];
 }
 function density(x, y) {
   let n = 0;
@@ -356,28 +382,39 @@ function density(x, y) {
 // when it has watched you deliver that item to the box. Until then "deliver" is never offered to its brain.
 function maySell(kind = 'crop') { return state.sellTaught.has(kind); }
 // legal candidates around (cx, cy). scope: a Set of allowed tile keys, or a radius.
-// canDeliver: whether delivering is on offer (always for you; only when taught for the golem).
-function candidates(cx, cy, scope, carry, capacity, canDeliver = maySell()) {
+// o: { carry, capacity, canDeliver (always for you; only when taught for the golem), water, waterCap }
+// Hard physical rules: no watering with an empty can, no harvesting with a full bag.
+function candidates(cx, cy, scope, o) {
   const out = [];
+  const canDeliver = o.canDeliver === undefined ? maySell() : o.canDeliver;
   const consider = (x, y) => {
     const c = crop(x, y); if (!c) return;
-    out.push({ a: ACT.water, x, y, needs: !c.wet });
-    if (c.stage >= 3 && carry < capacity) out.push({ a: ACT.harvest, x, y });
+    if (o.water > 0) out.push({ a: ACT.water, x, y, needs: !c.wet });
+    if (c.stage >= 3 && o.carry < o.capacity) out.push({ a: ACT.harvest, x, y });
   };
   if (scope instanceof Set) { for (const k of scope) consider(k % COLS, (k / COLS) | 0); }
   else for (let y = cy - scope; y <= cy + scope; y++) for (let x = cx - scope; x <= cx + scope; x++) if (inMap(x, y)) consider(x, y);
-  if (carry > 0 && canDeliver) out.push({ a: ACT.deliver, x: BIN.x, y: BIN.y });
+  if (o.carry > 0 && canDeliver) out.push({ a: ACT.deliver, x: BIN.x, y: BIN.y });
+  if (o.water < o.waterCap) out.push({ a: ACT.refill, x: WELL.x, y: WELL.y });
   out.push({ a: ACT.wait, x: cx, y: cy });
   return out;
 }
-function makeCtx(g, last, lastDir, carryFrac) {
+// any work it could only do with water (dry crops), seen whether or not the can is empty
+function dryWorkIn(cx, cy, scope) {
+  const test = (x, y) => { const c = crop(x, y); return c && !c.wet; };
+  if (scope instanceof Set) { for (const k of scope) if (test(k % COLS, (k / COLS) | 0)) return true; return false; }
+  for (let y = cy - scope; y <= cy + scope; y++) for (let x = cx - scope; x <= cx + scope; x++) if (test(x, y)) return true;
+  return false;
+}
+function makeCtx(g, last, lastDir, carryFrac, waterFrac) {
   return {
     dist: (x, y) => {
-      if (x === BIN.x && y === BIN.y) { const n = distNextTo(g, x, y); return n.d < 0 ? 12 : n.d; }
+      if ((x === BIN.x && y === BIN.y) || isWater(x, y)) { const n = distNextTo(g, x, y); return n.d < 0 ? 12 : n.d; }
       const d = g.dist[key(x, y)]; return d < 0 ? 12 : d;
     },
-    last, lastDir, carry: carryFrac, role: roleVector(), density,
+    last, lastDir, carry: carryFrac, water: waterFrac, role: roleVector(), density,
     deliverKnown: maySell(),
+    refillKnown: state.roleCount[ACT.refill] > 0 || state.brainKind === 'pre',
   };
 }
 
@@ -395,12 +432,15 @@ function recordDemo(a, x, y) {
     state.sellTaught.add('crop');
     state.banner = { text: 'Ele viu você entregar as culturas: agora pode vendê-las também', t: 3.5 };
   }
-  let cands = candidates(px, py, 5, Math.min(P.bag, cap), cap + 1, true);
+  if (a === ACT.refill) { x = WELL.x; y = WELL.y; }   // any pond tile means "fetch water"
+  const pw = tune.player_water;
+  let cands = candidates(px, py, 5, { carry: Math.min(P.bag, cap), capacity: cap + 1, canDeliver: true, water: P.water, waterCap: pw });
   let chosen = cands.findIndex(c => c.a === a && c.x === x && c.y === y);
   if (chosen < 0) { cands.push({ a, x, y, needs: true }); chosen = cands.length - 1; }
   state.roleCount[a]++;
-  if (a !== ACT.deliver) state.demoTiles.set(key(x, y), (state.demoTiles.get(key(x, y)) || 0) + 1);
-  const cx = makeCtx(g, P.lastAct, P.lastDir, carryFrac);
+  if (a === ACT.water || a === ACT.harvest) state.demoTiles.set(key(x, y), (state.demoTiles.get(key(x, y)) || 0) + 1);
+  if (a === ACT.refill && state.roleCount[ACT.refill] === 1) state.banner = { text: 'Ele viu você encher o regador no lago', t: 3 };
+  const cx = makeCtx(g, P.lastAct, P.lastDir, carryFrac, Math.min(1, P.water / pw));
   const feats = cands.map(c => featurize(c, cx));
   state.demos.push({ feats, chosen, a });
   if (state.demos.length > 400) state.demos.shift();
@@ -417,15 +457,17 @@ function golemDecide(scope) {
   const gx = Math.round(G.x), gy = Math.round(G.y);
   const g = bfs(gx, gy);
   const cap = tune.golem_capacity;
-  let cands = candidates(gx, gy, scope, G.bag, cap);
+  const wc = tune.golem_water;
+  let cands = candidates(gx, gy, scope, { carry: G.bag, capacity: cap, water: G.water, waterCap: wc });
   // hard rules: only what it can reach
-  cands = cands.filter(c => c.a === ACT.wait || (c.a === ACT.deliver ? distNextTo(g, c.x, c.y).d >= 0 : g.dist[key(c.x, c.y)] >= 0));
+  cands = cands.filter(c => c.a === ACT.wait || (c.a === ACT.deliver || c.a === ACT.refill ? distNextTo(g, c.x, c.y).d >= 0 : g.dist[key(c.x, c.y)] >= 0));
   if (G.bag >= cap) cands = cands.filter(c => c.a === ACT.deliver);
   G.stuckFull = G.bag >= cap && !maySell();   // full bag, never taught what to do with it
   if (!cands.length) cands = [{ a: ACT.wait, x: gx, y: gy }];
-  const cx = makeCtx(g, G.last, G.lastDir, Math.min(1, G.bag / cap));
+  const cx = makeCtx(g, G.last, G.lastDir, Math.min(1, G.bag / cap), Math.min(1, G.water / wc));
   const feats = cands.map(c => featurize(c, cx));
   const scores = feats.map(f => forward(state.brain, f).s);
+  const dryWork = dryWorkIn(gx, gy, scope);
   const p = softmax(scores, tune.temperature);
   const i = sample(p);
   const pmax = Math.max(...p);
@@ -439,12 +481,12 @@ function golemDecide(scope) {
   G.lastP = { pmax, ent };
   const c = cands[i];
   let path = [];
-  if (c.a === ACT.deliver) { const n = distNextTo(g, c.x, c.y); path = pathTo(g, n.k % COLS, (n.k / COLS) | 0) || []; }
+  if (c.a === ACT.deliver || c.a === ACT.refill) { const n = distNextTo(g, c.x, c.y); path = pathTo(g, n.k % COLS, (n.k / COLS) | 0) || []; }
   else if (c.a !== ACT.wait) path = pathTo(g, c.x, c.y) || [];
   const think = tune.hesitate_max * Math.min(1, Math.max(0, (ent - 0.15) / 0.85));
   if (ent > 0.55) G.emote = { kind: 'q', t: Math.max(0.6, think) };
-  const hadWork = cands.some(o => (o.a === ACT.water && o.needs) || o.a === ACT.harvest || o.a === ACT.deliver);
-  G.task = { c, feats, chosen: i, phase: 'think', timer: think, path, steps: path.length, hadWork };
+  const hadWork = cands.some(o => (o.a === ACT.water && o.needs) || o.a === ACT.harvest || o.a === ACT.deliver) || (dryWork && G.water <= 0);
+  G.task = { c, feats, chosen: i, phase: 'think', timer: think, path, steps: path.length, hadWork, dryWork, waterBefore: G.water / wc };
 }
 function finishTask() {
   const G = state.golem, T = G.task, c = T.c;
@@ -452,11 +494,17 @@ function finishTask() {
   let good = false;
   if (c.a === ACT.water) {
     const cr = crop(c.x, c.y);
+    G.water = Math.max(0, G.water - 1);   // every pour spends water, wasted or not
     if (cr && !cr.wet) { cr.wet = true; r += tune.reward_good; good = true; sfx.water(); state.flash.push({ x: c.x, y: c.y, t: 0.5, kind: 'water' }); }
     else { r += tune.reward_waste; G.emote = { kind: 'dots', t: 1 }; G.wasteToday++; sfx.hmm(); }
+  } else if (c.a === ACT.refill) {
+    // worth it in proportion to how empty it was, and only when there is dry work waiting
+    r += T.dryWork ? tune.reward_refill * (1 - T.waterBefore) : -tune.reward_refill * 0.3;
+    good = T.dryWork && T.waterBefore < 0.5;
+    G.water = tune.golem_water; sfx.water(); state.flash.push({ x: c.x, y: c.y, t: 0.6, kind: 'water' });
   } else if (c.a === ACT.harvest) {
     const cr = crop(c.x, c.y);
-    if (cr && cr.stage >= 3 && G.bag < tune.golem_capacity) { cr.stage = 1; cr.wet = false; G.bag++; r += tune.reward_good; good = true; sfx.harvest(); state.flash.push({ x: c.x, y: c.y, t: 0.6, kind: 'pop' }); }
+    if (cr && cr.stage >= 3 && G.bag < tune.golem_capacity) { cr.stage = 1; G.bag++; /* harvesting leaves the soil as watered as it was */ r += tune.reward_good; good = true; sfx.harvest(); state.flash.push({ x: c.x, y: c.y, t: 0.6, kind: 'pop' }); }
     else { r += tune.reward_waste; G.wasteToday++; }
   } else if (c.a === ACT.deliver) {
     if (G.bag > 0) { r += tune.reward_deliver * G.bag; good = true; state.shippedGolem += G.bag; state.todayGolem += G.bag; G.bag = 0; sfx.ship(); state.flash.push({ x: BIN.x, y: BIN.y, t: 0.7, kind: 'ship' }); }
@@ -612,15 +660,25 @@ function act() {
     }
     return;
   }
+  if (isWater(t.x, t.y)) {   // fill the watering can at the pond
+    if (P.water < tune.player_water) {
+      recordDemo(ACT.refill, t.x, t.y);
+      P.water = tune.player_water; sfx.water();
+      state.flash.push({ x: t.x, y: t.y, t: 0.6, kind: 'water' });
+    }
+    return;
+  }
   const c = crop(t.x, t.y);
   if (state.energy <= 0) { sfx.no(); state.banner = { text: 'Sem energia: deixe o golem trabalhar ou durma (N)', t: 3 }; return; }
   if (c && c.stage >= 3) {
     recordDemo(ACT.harvest, t.x, t.y);
-    c.stage = 1; c.wet = false; P.bag++; state.energy--; sfx.harvest();
+    c.stage = 1; P.bag++; state.energy--; sfx.harvest();   // the soil stays watered for the day
     state.flash.push({ x: t.x, y: t.y, t: 0.6, kind: 'pop' });
+  } else if (c && !c.wet && P.water <= 0) {
+    sfx.no(); state.banner = { text: 'Regador vazio: encha no lago (Espaço de frente para a água)', t: 3 }; return;
   } else if (c && !c.wet) {
     recordDemo(ACT.water, t.x, t.y);
-    c.wet = true; state.energy--; sfx.water();
+    c.wet = true; P.water--; state.energy--; sfx.water();
     state.flash.push({ x: t.x, y: t.y, t: 0.5, kind: 'water' });
   } else if (!c && tileAt(t.x, t.y) === 't') {
     state.crops.set(key(t.x, t.y), { stage: 0, wet: false }); state.energy--; sfx.plant();
@@ -694,6 +752,15 @@ function drawGrass(x, y) {
   px(ox, oy, h % 13, (h >> 3) % 13, 1, 2, PAL.blade);
   px(ox, oy, (h >> 2) % 14, (h >> 5) % 12 + 2, 1, 2, PAL.blade);
   if (h % 17 === 0) { px(ox, oy, (h >> 4) % 12 + 2, (h >> 1) % 10 + 3, 1, 1, PAL.flower); }
+}
+function drawWater(x, y) {
+  const ox = tx0(x), oy = ty0(y), h = hash(x, y), ph = Math.floor((state ? state.t : 0) * 2 + h) % 4;
+  px(ox, oy, 0, 0, 16, 16, '#3d8fc9'); px(ox, oy, 0, 0, 16, 2, '#2f74a8');
+  px(ox, oy, 2 + ph, 5 + (h % 4), 4, 1, '#8fd0f5'); px(ox, oy, 9 - ph, 11 - (h % 3), 3, 1, '#8fd0f5');
+  if (!isWater(x - 1, y)) px(ox, oy, 0, 0, 1, 16, PAL.pathD);
+  if (!isWater(x + 1, y)) px(ox, oy, 15, 0, 1, 16, PAL.pathD);
+  if (!isWater(x, y - 1)) px(ox, oy, 0, 0, 16, 1, PAL.pathD);
+  if (!isWater(x, y + 1)) px(ox, oy, 0, 15, 16, 1, PAL.pathD);
 }
 function drawPath(x, y) {
   const ox = tx0(x), oy = ty0(y), h = hash(x, y);
@@ -835,6 +902,7 @@ function drawWorld() {
     const t = state.tiles[key(x, y)];
     if (t === 'p') drawPath(x, y);
     else if (t === 't') drawTilled(x, y, crop(x, y) ? crop(x, y).wet : false);
+    else if (t === 'w') drawWater(x, y);
     else if (x === 0 || x === COLS - 1) drawEdge(x, y);
     else drawGrass(x, y);
   }
@@ -875,7 +943,12 @@ function drawWorld() {
   items.push({ y: G.y + 0.5, d: () => drawGolem(gxp, gyp, G.face, hunch, G.skillShown, G.walk, G.bag, G.sparkle > 0 ? 1 : 0) });
   items.sort((a, b) => a.y - b.y).forEach(i => i.d());
   if (G.sparkle > 0) drawSparkle(gxp, gyp - 40, G.sparkle);
-  if (G.emote) drawEmote(gxp, gyp - 70 * tune.golem_scale, G.emote.kind);
+  if (G.mode !== 'idle') {
+    const wy = gyp - 70 * tune.golem_scale + 4, wf = G.water / tune.golem_water;
+    ctx.fillStyle = 'rgba(20,14,8,0.75)'; ctx.fillRect(gxp - 22, wy, 44, 8);
+    ctx.fillStyle = wf > 0 ? '#5fb4e8' : '#e0577a'; ctx.fillRect(gxp - 21, wy + 1, Math.max(wf > 0 ? 2 : 42, 42 * wf), 6);
+  }
+  if (G.emote) drawEmote(gxp, gyp - 70 * tune.golem_scale - 6, G.emote.kind);
   // the tile your tool will hit
   if (scene === 'play' && G.mode !== 'area') {
     const t = targetTile();
@@ -898,20 +971,24 @@ function drawHUD() {
   ctx.fillStyle = '#5c3b1f'; ctx.fillRect(0, OY - 4, W, 4);
   text(`Dia ${state.day}/${tune.days}`, 24, 24, 22, PAL.paper, 'left', true);
   text(clockText(), 150, 24, 22, PAL.hat, 'left', true);
-  text('Energia', 250, 24, 18, PAL.paper, 'left');
-  ctx.fillStyle = '#1e130a'; ctx.fillRect(325, 14, 160, 20);
-  ctx.fillStyle = state.energy > 6 ? '#7cc24e' : '#e0577a'; ctx.fillRect(327, 16, 156 * state.energy / tune.energy_max, 16);
+  text('Energia', 240, 24, 17, PAL.paper, 'left');
+  ctx.fillStyle = '#1e130a'; ctx.fillRect(306, 14, 104, 20);
+  ctx.fillStyle = state.energy > 6 ? '#7cc24e' : '#e0577a'; ctx.fillRect(308, 16, 100 * state.energy / tune.energy_max, 16);
+  text('Água', 424, 24, 17, PAL.paper, 'left');
+  ctx.fillStyle = '#1e130a'; ctx.fillRect(468, 14, 84, 20);
+  ctx.fillStyle = '#5fb4e8'; ctx.fillRect(470, 16, 80 * state.player.water / tune.player_water, 16);
   const tot = state.shippedYou + state.shippedGolem;
-  text(`Entregues ${tot}/${tune.target}`, 510, 24, 22, PAL.paper, 'left', true);
-  text(`você ${state.shippedYou} · golem ${state.shippedGolem}`, 730, 24, 18, '#d9c7a0', 'left');
+  text(`Entregues ${tot}/${tune.target}`, 570, 24, 21, PAL.paper, 'left', true);
+  text(`você ${state.shippedYou} · golem ${state.shippedGolem}`, 768, 24, 17, '#d9c7a0', 'left');
   const G = state.golem;
-  const modeName = { idle: 'parado', follow: 'seguindo e observando', area: 'mostrando a área', work: 'trabalhando sozinho' }[G.mode];
+  const modeName = { idle: 'parado', follow: 'seguindo', area: 'mostrando a área', work: 'trabalhando' }[G.mode];
   text(`Golem: ${modeName}${G.bag ? ` (leva ${G.bag})` : ''}`, W - 24, 24, 18, PAL.amber, 'right', true);
 }
 function hintText() {
   const G = state.golem;
   if (state.energy <= 0 && G.mode !== 'area') return 'Sem energia: deixe o golem trabalhar ou durma (N)';
   if (G.mode === 'idle') return 'F: chame o golem para te seguir';
+  if (G.mode === 'work' && G.water <= 0 && !state.golem.task && state.roleCount[ACT.refill] === 0 && state.brainKind === 'zero') return 'Ele está sem água e nunca viu onde buscar: chame-o (F) e encha o regador no lago com ele olhando';
   if (G.stuckFull && G.mode === 'work') return 'A bolsa dele encheu e ninguém o ensinou a vender: chame-o (F) e entregue algo na caixa com ele olhando';
   if (G.mode === 'follow' && state.demos.length < tune.imitate_after) return 'Trabalhe perto dele: Espaço rega, colhe e entrega na caixa. Ele está observando.';
   if (G.mode === 'follow') return 'Ele já tenta imitar ao seu lado. Quando achar que entendeu, aperte F para soltá-lo.';
@@ -920,23 +997,23 @@ function hintText() {
 }
 function drawBrainPanel() {
   const G = state.golem, x = W - 360, y = OY + 12;
-  panel(x, y, 344, 300);
+  panel(x, y, 344, 326);
   text('Cérebro do golem', x + 16, y + 22, 20, PAL.hat, 'left', true);
   text(`${state.brainKind === 'pre' ? 'pré-treinado' : 'do zero'} · ${state.demos.length} demonstrações`, x + 16, y + 48, 16, PAL.paper, 'left');
   const role = roleVector();
-  ['regar', 'colher', 'entregar'].forEach((n, i) => {
+  [['regar', 0], ['colher', 1], ['entregar', 2], ['buscar água', 4]].forEach(([n, a], i) => {
     text(n, x + 16, y + 76 + i * 22, 15, PAL.paper, 'left');
-    ctx.fillStyle = '#1e130a'; ctx.fillRect(x + 100, y + 68 + i * 22, 200, 14);
-    ctx.fillStyle = PAL.amber; ctx.fillRect(x + 100, y + 68 + i * 22, 200 * role[i], 14);
+    ctx.fillStyle = '#1e130a'; ctx.fillRect(x + 110, y + 68 + i * 22, 190, 14);
+    ctx.fillStyle = PAL.amber; ctx.fillRect(x + 110, y + 68 + i * 22, 190 * role[a], 14);
   });
-  text(`pode vender: ${maySell() ? 'culturas' : 'nada ainda (não ensinado)'}`, x + 16, y + 146, 16, maySell() ? '#9fe08a' : '#f0a0a0', 'left');
-  text(`acerto recente ${Math.round(skill() * 100)}%`, x + 16, y + 168, 16, PAL.paper, 'left');
-  if (G.lastP) text(`confiança ${Math.round(G.lastP.pmax * 100)}% · dúvida ${Math.round(G.lastP.ent * 100)}%`, x + 16, y + 190, 16, PAL.paper, 'left');
-  text('Última escolha:', x + 16, y + 214, 15, PAL.hat, 'left');
+  text(`pode vender: ${maySell() ? 'culturas' : 'nada ainda (não ensinado)'}`, x + 16, y + 170, 16, maySell() ? '#9fe08a' : '#f0a0a0', 'left');
+  text(`acerto recente ${Math.round(skill() * 100)}%`, x + 16, y + 192, 16, PAL.paper, 'left');
+  if (G.lastP) text(`confiança ${Math.round(G.lastP.pmax * 100)}% · dúvida ${Math.round(G.lastP.ent * 100)}%`, x + 16, y + 214, 16, PAL.paper, 'left');
+  text('Última escolha:', x + 16, y + 238, 15, PAL.hat, 'left');
   (G.lastCands || []).forEach((o, i) => {
     const c = o.c;
-    text(`${ACT_NAMES[c.a]} ${c.a === ACT.wait ? '' : `(${c.x},${c.y})`}${c.a === ACT.water && !c.needs ? ' já molhado' : ''}`, x + 24, y + 236 + i * 17, 14, PAL.paper, 'left');
-    text(`${Math.round(o.p * 100)}%`, x + 320, y + 236 + i * 17, 14, PAL.amber, 'right');
+    text(`${ACT_NAMES[c.a]} ${c.a === ACT.wait ? '' : `(${c.x},${c.y})`}${c.a === ACT.water && !c.needs ? ' já molhado' : ''}`, x + 24, y + 260 + i * 17, 14, PAL.paper, 'left');
+    text(`${Math.round(o.p * 100)}%`, x + 320, y + 260 + i * 17, 14, PAL.amber, 'right');
   });
 }
 

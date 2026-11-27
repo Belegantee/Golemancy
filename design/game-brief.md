@@ -14,12 +14,14 @@ estava pensando, em ter um modo de seguir, onde o golem vai seguir o jogador e a
 Brainstorm picks: Conceito 1 — Golem Aprendiz · Sensação: mestre e aprendiz · Aprendizado: observa e pratica · Área: proposta editável · Visual: O Corpo Pensa + Matéria é Mente
 
 After play: joguei, aprendeu extremamente rapido, mas já chegou jogando para vender os itens antes de eu ensinar ele a vender, temos que cuidar com a parte da venda, para ele vender somente o que eu ensinar ele a vender, então precisa ter isso anotado
+After play: eu acho que ta muito bom, ele ainda de vez em quando acaba tentando regar onde já está regado, mas ja ta muito bom
+After play: Sim, adicione [reserva de água e ida até a fonte] / tem um erro no prototipo, a planta regada, quando é colhida, precisa regar de novo, isso nao ocorre no jogo, só um detalhe
 
 **Pitch:** Deixe um golem de pedra te seguir pela lavoura, veja-o aprender a regar e colher do seu jeito com uma rede neural de verdade, e solte-o para tocar a fazenda sozinho.
 
 **Genre:** farming sim + automação por aprendizado (criatura aprendiz)
 
-**Controls:** WASD/setas andam · Espaço usa a ação no tile marcado (plantar, regar, colher, entregar na caixa) · F chama o golem para seguir / libera · na proposta de área: clique alterna tiles, Enter confirma · B mostra o painel do cérebro · N dorme (termina o dia) · P pausa *(guessed)*
+**Controls:** WASD/setas andam · Espaço usa a ação no tile marcado (plantar, regar, colher, entregar na caixa, encher o regador no lago) · F chama o golem para seguir / libera · na proposta de área: clique alterna tiles, Enter confirma · B mostra o painel do cérebro · N dorme (termina o dia) · P pausa *(guessed)*
 
 **Question:** Ver o golem aprender me seguindo dá a sensação de mágica, e ele chega a uma competência útil (regar e colher) em tempo razoável — com cérebro pré-treinado e do zero?
 
@@ -57,6 +59,8 @@ Sua energia acaba antes de cuidar de tudo a partir do dia 2, e um segundo cantei
 - [x] Noite: treino do cérebro, crescimento, resumo do dia
 - [x] Meta de 90 culturas em 7 dias, segundo canteiro com pedras no dia 3
 - [x] Vender é permissão ensinada: o golem só entrega na caixa os itens que viu você entregar; antes disso guarda o que colhe e, de bolsa cheia, para e mostra dúvida
+- [x] Água física: regador e reserva do golem limitados; encher no lago a oeste; "buscar água" é decisão aprendida (dá para ensinar enchendo o regador com ele seguindo); sem água ele não rega
+- [x] Colher não seca o tile: a terra continua regada naquele dia
 
 ## Your systems
 - Modo Seguir · in the slice
@@ -68,7 +72,7 @@ Sua energia acaba antes de cuidar de tudo a partir do dia 2, e um segundo cantei
 - Golem nas minas · later
 
 ## Keep
--
+- o golem aprendendo e trabalhando sozinho: "eu acho que ta muito bom" *(you said)* · pins: lr_bc 0.06, lr_rl 0.06, temperature 0.35, pretrain_examples 260, pretrain_epochs 2
 
 ## Avoid
 - comportamento roteirizado disfarçado de aprendizado
