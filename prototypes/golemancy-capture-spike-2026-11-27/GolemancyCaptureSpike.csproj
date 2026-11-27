@@ -1,0 +1,21 @@
+<!-- PROTOTYPE - NOT FOR PRODUCTION -->
+<!-- Question: Can we reliably capture the player's watering, harvesting, shipping and can refills in Stardew 1.6 using only SMAPI events + per-tick state diff (no Harmony)? -->
+<!-- Date: 2026-11-27 -->
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>GolemancyCaptureSpike</AssemblyName>
+    <RootNamespace>GolemancyCaptureSpike</RootNamespace>
+    <Version>0.0.1</Version>
+    <TargetFramework>net6.0</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <!-- auto-detection may miss a secondary Steam library -->
+    <GamePath>D:\SteamLibrary\steamapps\common\Stardew Valley</GamePath>
+    <EnableModZip>false</EnableModZip>
+    <EnableHarmony>false</EnableHarmony>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Pathoschild.Stardew.ModBuildConfig" Version="4.4.0" />
+  </ItemGroup>
+</Project>

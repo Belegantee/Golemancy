@@ -1,0 +1,9 @@
+{
+  "Name": "Golemancy Capture Spike",
+  "Author": "Golemancy",
+  "Version": "%ProjectVersion%",
+  "Description": "PROTOTYPE - NOT FOR PRODUCTION. Logs the player's watering, harvesting, shipping and can refills to test demonstration capture without Harmony.",
+  "UniqueID": "Golemancy.CaptureSpike",
+  "EntryDll": "GolemancyCaptureSpike.dll",
+  "MinimumApiVersion": "4.0.0"
+}
