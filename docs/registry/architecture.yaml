@@ -78,10 +78,23 @@ state_ownership:
     status: active
     owner_system: golem-entity
     adr: docs/architecture/adr-0002-neural-brain-library.md
-    interface: "Brain.ToState()/Brain.FromState(BrainState) -> BrainState POCO (weights, Adam moments, step, LayoutHash); saved only through ISaveParticipant; an existing brain's shape always comes from its BrainState"
+    # old interface (before ADR-0002 amendment 1): "... BrainState POCO (weights, Adam moments, step, LayoutHash); ..."
+    interface: "Brain.ToState()/Brain.FromState(BrainState) -> BrainState POCO (weights, Adam moments, step, LayoutHash, ManifestVersion informational and opaque to the library); saved only through ISaveParticipant; an existing brain's shape always comes from its BrainState"
     write_access: golem-entity-only
     referenced_by:
       - docs/architecture/adr-0002-neural-brain-library.md
+      - design/gdd/brain-decision-contract.md
+    added: 2026-11-28
+    revised: 2026-11-28
+  - state: feature_layout
+    status: active
+    owner_system: brain-decision-contract
+    adr: docs/architecture/adr-0002-neural-brain-library.md
+    interface: "LayoutHash = FNV-1a-64 over ordered 'position:identifier' joined by \\n, UTF-8, 16 lowercase hex digits; Manifest {per-position name, used|reserved, ManifestVersion}. Read by persistence (6), learning-pipeline (18), starter-brain harness (19), brain-inspector (26), tiers (27)"
+    write_access: brain-decision-contract-only   # tiers (27) release positions only through a manifest change
+    referenced_by:
+      - docs/architecture/adr-0002-neural-brain-library.md
+      - design/gdd/brain-decision-contract.md
     added: 2026-11-28
     revised: ""
 
@@ -161,9 +174,25 @@ interfaces:
     consumers:
       - neural-brain-library
     adr: docs/architecture/adr-0002-neural-brain-library.md
-    signal_signature: "Brain.Score(ReadOnlySpan<float>) / Brain.Policy(IReadOnlyList<float[]> legal candidates, Span<float> probabilities, float temperature); Golemancy.Contract references Golemancy.Brain, never the reverse"
+    # old signature (before ADR-0002 amendment 1): "Brain.Policy(IReadOnlyList<float[]> legal candidates, Span<float> probabilities, float temperature)"
+    signal_signature: "Brain.Score(ReadOnlySpan<float>) / Brain.Policy(ReadOnlySpan<float> candidates [count x Inputs, flat, caller-reused], int count, Span<float> probabilities, float temperature); no per-candidate allocation; Golemancy.Contract references Golemancy.Brain, never the reverse"
     referenced_by:
       - docs/architecture/adr-0002-neural-brain-library.md
+      - design/gdd/brain-decision-contract.md
+    added: 2026-11-28
+    revised: 2026-11-28
+  - contract: layout_compatibility
+    status: active
+    pattern: direct_call
+    producer: brain-decision-contract
+    consumers:
+      - persistence-orchestrator
+      - learning-pipeline
+    adr: docs/architecture/adr-0002-neural-brain-library.md
+    signal_signature: "same LayoutHash + different manifest = compatible (no migration); different LayoutHash = ResizeInputs (BehaviourPreserved) or a new starter brain, policy owned by system 6; the check at load is the primary guard"
+    referenced_by:
+      - docs/architecture/adr-0002-neural-brain-library.md
+      - design/gdd/brain-decision-contract.md
     added: 2026-11-28
     revised: ""
 
@@ -275,6 +304,17 @@ api_decisions:
       - docs/architecture/adr-0002-neural-brain-library.md
     added: 2026-11-28
     revised: ""
+  - purpose: stable_hashing
+    status: active
+    api: "FNV-1a-64 with specified bytes (UTF-8, standard offset basis 0xcbf29ce484222325 and prime 0x100000001b3) for the layout hash and every persisted or seeding hash (Trainer seed, decision sampling seed)"
+    not: "string.GetHashCode / HashCode.Combine (randomized per process in .NET 6)"
+    adr: docs/architecture/adr-0002-neural-brain-library.md
+    reason: "Hashes that are saved, compared across sessions or used as seeds must give the same value in every process"
+    referenced_by:
+      - docs/architecture/adr-0002-neural-brain-library.md
+      - design/gdd/brain-decision-contract.md
+    added: 2026-11-28
+    revised: ""
 
 # Example:
 #
@@ -359,6 +399,18 @@ forbidden_patterns:
     status: active
     description: "An existing brain's shape comes from its BrainState; assets/data/brain.json shape is used only by Brain.Create."
     why: "A balance edit to the hidden size would otherwise break every saved brain; changing it needs a new starter brain and a fallback in system 6."
+    adr: docs/architecture/adr-0002-neural-brain-library.md
+    added: 2026-11-28
+  - pattern: regularization_on_reserved_inputs
+    status: active
+    description: "Weight decay or any L1/L2 regularization applied to reserved-input weights; in the MVP the library applies no regularization at all."
+    why: "Reserved weights must stay exactly 0 so that releasing a slot changes no decision."
+    adr: docs/architecture/adr-0002-neural-brain-library.md
+    added: 2026-11-28
+  - pattern: layout_hash_includes_manifest
+    status: active
+    description: "A layout hash computed over position names or used/reserved status, or computed by anyone other than Golemancy.Contract."
+    why: "Releasing a reserved slot would change the hash and invalidate every saved brain."
     adr: docs/architecture/adr-0002-neural-brain-library.md
     added: 2026-11-28
 

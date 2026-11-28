@@ -7,10 +7,12 @@ Proposed
 2026-11-28
 
 ## Last Verified
-2026-11-28 (números de custo do Spike 3, rodado em net6.0 nesta máquina)
+2026-11-28 (números de custo do Spike 3, rodado em net6.0 nesta máquina; emenda 1 na mesma data)
 
 ## Decision Makers
 Usuário (autor do projeto); revisão técnica pelo gate TD-ADR (technical-director; primeira rodada CONCERNS, 4 correções e 6 recomendações incorporadas nesta revisão). Sem especialista de engine (nenhum `engine.name` se aplica a um mod SMAPI).
+
+**Emenda 1 (2026-11-28)**, pedida pelo `/design-review` do `design/gdd/brain-decision-contract.md` (Open Questions 1 e 13): o hash do layout passa a ser calculado só sobre `posição:identificador`, com o estado de cada posição num manifesto à parte; o treino nunca aplica decaimento nem regularização a pesos de entradas reservadas; e `Policy` passa a receber os candidatos num buffer plano, sem alocação por candidato. O ADR continua `Proposed`.
 
 ## Summary
 O cérebro de cada golem precisa de uma rede pequena que dê nota às ações candidatas, aprenda por imitação (e, quando uma atividade pedir, por prática), rode e seja testada sem o jogo, dê resultado reproduzível e cumpra os requisitos do ADR-0001 (cópia profunda, troca de pesos, treino em unidades limitadas). Decisão: uma biblioteca **própria e mínima em C# puro** (`Golemancy.Brain`, net6.0, só a BCL), com um MLP que pontua cada candidato e softmax entre os candidatos, treino por imitação com Adam em atualizações atômicas ("confere e depois confirma" pesos e otimizador juntos), passo de REINFORCE disponível mas desligado para a rega, e estado salvo (pesos e otimizador) como um objeto simples que a orquestradora de persistência grava; os tipos puros do contrato ficam num segundo assembly sem jogo, `Golemancy.Contract`.
@@ -89,8 +91,19 @@ O conceito do jogo é um golem que aprende com o jogador e parece pensar. O índ
 - Cada `Brain` guarda o **hash do layout de features** e o número de entradas. **A guarda principal é a checagem do hash na carga**, feita pela orquestradora (sistema 6), antes de qualquer decisão. `Score` com tamanho de entrada errado lança `ArgumentException`, que não deve acontecer nunca; se acontecer, é um bug a corrigir, não um caminho normal.
 - **Migração de layout:** `ResizeInputs(novoTamanho, mapaAntigoParaNovo, novoHash)` devolve uma rede nova. O mapa não pode repetir destinos. Entradas antigas mapeadas mantêm seus pesos e seus momentos do Adam; **entradas novas começam com peso zero e momentos zero**. Quando o layout novo só **acrescenta ou reordena** features, a rede migrada decide exatamente como antes. Quando uma feature antiga é **removida** (sem destino no mapa), o comportamento muda, e o resultado informa `BehaviourPreserved = false`. A **política** (migrar, avisar, ou voltar ao cérebro inicial) é da orquestradora (sistema 6).
 
+### Hash do layout e manifesto (emenda 1)
+- **Quem calcula o hash é o contrato** (`Golemancy.Contract`, dono do layout): FNV-1a de 64 bits sobre a lista ordenada `posição:identificador` (por exemplo `0:action.water`, `43:copper.0`). A biblioteca só **guarda e compara** a string; ela não conhece identificadores nem manifestos.
+- **Formato exato dos bytes:** as entradas são unidas com `\n` (sem `\n` no fim), codificadas em UTF-8; FNV-1a de 64 bits com a base `0xcbf29ce484222325` e o primo `0x100000001b3`; a saída são 16 dígitos hexadecimais minúsculos.
+- **O manifesto** (também do contrato) traz, por posição, o nome semântico e o estado (`used` ou `reserved`), mais um `ManifestVersion` inteiro. **Liberar uma posição reservada muda o manifesto, nunca o hash**: o cérebro continua compatível e não há `ResizeInputs`. Mudar a ordem, o identificador ou o número de posições muda o hash e cai na política do sistema 6.
+- Por isso, "mesmo hash com manifesto diferente" é compatível, e "hash diferente" é migração ou cérebro inicial novo.
+
+### Pesos de entradas reservadas (emenda 1)
+- Um cérebro novo nasce com os pesos das entradas **reservadas** em zero. Não há operação nova na biblioteca: o harness (sistema 19) faz `Create`, converte para `BrainState`, zera as colunas dessas entradas e volta com `FromState`.
+- O treino **nunca** aplica decaimento de pesos nem regularização (L1, L2 ou outra) a pesos de entradas reservadas. No MVP a biblioteca não aplica regularização a peso nenhum, o que cumpre a regra sem precisar de máscara. Se um dia houver regularização, ela recebe a máscara das entradas reservadas, por emenda.
+- Com isso os pesos ficam **exatamente** zero: a entrada é sempre 0, então o gradiente desses pesos é 0, os momentos do Adam continuam 0 e o passo do Adam (`m̂ / (√v̂ + ε)`) é 0; o clip pela norma não cria valor onde não havia. Quando a posição for liberada, a feature nova começa sem efeito nenhum nas notas, e o golem decide exatamente como antes até aprender a usá-la.
+
 ### Estado salvo
-- `BrainState` é uma classe simples com propriedades públicas: `SchemaVersion`, `LayoutHash`, `Inputs`, `Hidden`, os pesos e vieses como `float[]`, os momentos do Adam (`float[]`) e o contador de passos.
+- `BrainState` é uma classe simples com propriedades públicas: `SchemaVersion`, `LayoutHash`, `ManifestVersion` (informativo: o manifesto do último treino), `Inputs`, `Hidden`, os pesos e vieses como `float[]`, os momentos do Adam (`float[]`) e o contador de passos.
 - O save guarda **pesos e estado do otimizador** (decisão do usuário): o treino continua suave entre noites e entre sessões. No tamanho do Spike 3, cerca de 1.500 números por golem (alguns KB em JSON).
 - A biblioteca só converte `Brain` ↔ `BrainState`. Quem grava é a orquestradora, pelo `ISaveParticipant` do sistema dono do golem (ADR-0001).
 
@@ -100,7 +113,7 @@ O conceito do jogo é um golem que aprende com o jogador e parece pensar. O índ
 ### Diagrama
 ```
 Golemancy.Contract (net6.0, sem jogo)               Golemancy.Brain (net6.0, só BCL)
-  IWorldView, candidatos legais, features  ─ float[][] ─►  Brain.Score / Brain.Policy ──► notas, probabilidades
+  IWorldView, candidatos legais, features  ─ buffer plano ─►  Brain.Score / Brain.Policy ──► notas, probabilidades
   tipos do DecisionRecord ◄────────────────────────────────  (e Forward: ativações escondidas, para o inspetor)
         ▲                     ▲
   Golemancy (mod):        harness (19) e testes:
@@ -131,7 +144,8 @@ public sealed class Brain
     public string LayoutHash { get; }
 
     public float Score(ReadOnlySpan<float> features);
-    public void Policy(IReadOnlyList<float[]> candidates, Span<float> probabilities, float temperature);
+    // candidates: count × Inputs floats, um candidato por linha, num buffer reutilizado pelo chamador (emenda 1)
+    public void Policy(ReadOnlySpan<float> candidates, int count, Span<float> probabilities, float temperature);
     public void Forward(ReadOnlySpan<float> features, Span<float> hidden);         // para o inspetor
 
     public Brain Clone();                                                           // cópia profunda, com o Adam
@@ -161,11 +175,17 @@ Os nomes exatos podem mudar na implementação; as garantias (uma passada por un
 - A forma de um cérebro existente **must** vir do seu `BrainState`; a forma de `brain.json` **must** ser usada só em `Create`.
 - `Clone()` **must** copiar pesos e estado do otimizador sem compartilhar arrays.
 - `ResizeInputs` **must** recusar mapas com destino repetido, iniciar com zero o peso e os momentos de toda entrada nova, preservar os demais, e informar `BehaviourPreserved = false` quando uma entrada antiga é removida.
-- Toda aleatoriedade **must** vir do `Random` fornecido pelo chamador; o chamador **must** usar um `Random` por golem, com semente derivada do ID do golem e do dia por um hash estável e especificado; **must never** usar `string.GetHashCode` para isso.
+- Toda aleatoriedade da biblioteca **must** vir do `Random` fornecido pelo chamador. O `Random` do **`Trainer`** **must** ser um por golem, com semente derivada do ID do golem e do dia por um hash estável e especificado; **must never** usar `string.GetHashCode` ou `HashCode.Combine` para isso. O sorteio da escolha em jogo não é da biblioteca (`Policy` não sorteia): sua semente é definida no `brain-decision-contract.md` (D2).
+- `ManifestVersion` **must** ser tratado pela biblioteca como valor opaco, só carregado entre save e load; quem o define é o chamador (sistemas 18 e 6).
+- `Policy` **must** lançar `ArgumentException` quando `candidates.Length != count × Inputs` ou `probabilities.Length < count`.
+- Os buffers internos de rascunho do `Brain` (que permitem a decisão sem alocação) **must never** ser compartilhados por `Clone()`.
 - Os hiperparâmetros e a temperatura **must** chegar por `TrainerSettings` e argumentos, carregados pelo mod a partir de `assets/data/brain.json`; **must never** ser constantes no código.
 - Quem chama **must never** chamar um método do `Trainer` num cérebro vivo durante a pipeline da noite; o sinal imediato **must** usar `ImitationUnit` sobre o buffer da sessão.
 - `BrainState` **must** ter só tipos simples (números, strings, `float[]`) em propriedades públicas, para o JSON do SMAPI.
-- A biblioteca **must** ter testes unitários: checagem do gradiente por diferenças finitas, reprodutibilidade, independência da cópia, `ResizeInputs` preservando as notas, recusa de atualização não finita com pesos e Adam inalterados, ida e volta do `BrainState` sem perda.
+- O hash do layout **must** ser calculado pelo `Golemancy.Contract` com FNV-1a de 64 bits sobre `posição:identificador`; o estado das posições **must** ficar no manifesto, e liberar uma posição reservada **must never** mudar o hash. A biblioteca **must** só guardar e comparar a string.
+- Um cérebro novo **must** nascer com os pesos das entradas reservadas em zero, e o treino **must never** aplicar decaimento ou regularização a esses pesos.
+- `Policy` **must** receber os candidatos num buffer plano e **must never** alocar memória por candidato numa decisão.
+- A biblioteca **must** ter testes unitários: checagem do gradiente por diferenças finitas, reprodutibilidade, independência da cópia, `ResizeInputs` preservando as notas, recusa de atualização não finita com pesos e Adam inalterados, ida e volta do `BrainState` sem perda, pesos de entradas reservadas continuando exatamente 0 depois do treino, e `Policy` sem alocação.
 
 ## Alternatives Considered
 
@@ -235,6 +255,7 @@ Os nomes exatos podem mudar na implementação; as garantias (uma passada por un
 | `design/gdd/systems-index.md`, sistema 19 | Pipeline offline do cérebro inicial, com o mesmo DLL do jogo e um mundo simulado | O harness referencia `Golemancy.Brain` e `Golemancy.Contract`; `Create` com semente; entrega como `BrainState` em JSON |
 | `design/gdd/systems-index.md`, sistema 26 | Inspetor mínimo que mostra features, notas e máscara | `Score`, `Policy` e `Forward` expõem notas, probabilidades e ativações |
 | `docs/architecture/adr-0001-mod-foundation.md` | Cópia profunda, troca atômica, treino em unidades limitadas; estado salvo só pela orquestradora | `Clone()`, troca de referência pelo dono, `ImitationUnit` de uma passada com `UnitResult`, `BrainState` como POCO |
+| `design/gdd/brain-decision-contract.md`, regra 9, D5 e Open Questions 1 e 13 (emenda 1) | Hash de `posição:identificador` com o estado num manifesto; posições reservadas com peso zero que nunca saem do zero; `Policy` sem alocação por candidato | Seções "Hash do layout e manifesto" e "Pesos de entradas reservadas"; assinatura de `Policy` em buffer plano |
 
 ## Performance Implications
 - **CPU**: medido no Spike 3 (net6.0), **incluindo** o extrator de features e a máscara: cerca de 108 µs por decisão com 34 candidatos, cerca de 91 µs por atualização, 250 ms por noite com 3 dias de demonstração e 30 épocas, por golem. Meta só da biblioteca: no máximo 0,2 ms por decisão com 50 candidatos e 0,2 ms por atualização, **ainda não verificada** isoladamente (micro-benchmark nos Validation Criteria).
@@ -254,9 +275,14 @@ Não há código de produção anterior. A matemática do `prototypes/golemancy-
 - `BrainState` faz ida e volta sem perda (teste offline; e no jogo, Verification Required 2).
 - No harness, a biblioteca reproduz os resultados do Spike 3 (ordem de leitura: cerca de 99% de concordância com 2 dias a partir do cérebro inicial; sinal imediato com repasse da sessão: cerca de 93% com 2 dias).
 - Micro-benchmark só da biblioteca: 50 candidatos em no máximo 0,2 ms por decisão.
+- (Emenda 1) Com as entradas reservadas sempre em 0, depois de 100 unidades de treino os pesos e os momentos do Adam dessas entradas continuam **exatamente** 0 (comparando valores, `== 0f`, e não bits, porque `-0.0f` é válido).
+- (Emenda 1) Liberar uma posição reservada no manifesto não muda o hash, e as notas de todos os candidatos ficam idênticas com a feature nova diferente de zero.
+- (Emenda 1) Mudar a ordem ou o identificador de uma posição muda o hash; a mesma lista dá o mesmo hash em processos diferentes (valor fixo no teste).
+- (Emenda 1) `Policy` com 50 candidatos não aloca memória (medido por contador de alocação no teste).
 
 ## Related
 - `docs/architecture/adr-0001-mod-foundation.md` (depende dos requisitos de cópia, troca e unidades; Estrutura item 1 ajustada)
 - `design/gdd/systems-index.md` (sistemas 2, 3, 4, 6, 15, 16, 18, 19, 26; risco do layout)
 - `prototypes/golemancy-brain-spike-2026-11-28/SPIKE-NOTE.md`
-- A escrever: `brain-decision-contract.md`, `learning-pipeline.md`, `golem-entity.md`, `design/quick-specs/brain-inspector.md`
+- `design/gdd/brain-decision-contract.md` (layout, hash e manifesto; origem da emenda 1)
+- A escrever: `learning-pipeline.md`, `golem-entity.md`, `design/quick-specs/brain-inspector.md`
