@@ -1,0 +1,384 @@
+# Architecture Decision Registry
+#
+# PURPOSE: Single source of truth for key architectural stances that all ADRs
+# must agree on. Skills check this before writing new ADRs to detect conflicts
+# at authoring time — before stories are created against contradictory decisions.
+#
+# RULES:
+#   - Register a stance when it constrains how OTHER systems must be built.
+#     An internal implementation detail that affects only one ADR does not need
+#     to be registered.
+#   - Never delete entries — set status: "superseded_by: ADR-NNNN" instead,
+#     quoted: unquoted, the second colon makes the file invalid YAML.
+#   - When a stance changes: update the entry, set revised: to today's date,
+#     add a comment with the old value, and run /architecture-review to check
+#     what ADRs are now invalidated.
+#   - adr: is the authoritative source. All other ADRs that depend on this
+#     stance list themselves in referenced_by.
+#
+# WRITTEN BY: /architecture-decision (Phase 5 — after ADR is approved)
+# READ BY:    /architecture-decision (Step 2 — before authoring begins)
+#             /architecture-review (Phase 4 — cross-ADR conflict baseline)
+#             /create-stories (to embed architectural constraints in stories)
+#             /dev-story (to check implementation against accepted stances)
+#
+# SEARCH PATTERNS (for skills using Grep):
+#   All state owners:       Grep pattern="^  - state:" path="docs/registry/architecture.yaml"
+#   Who owns player_health: Grep pattern="state: player_health"
+#   All signal contracts:   Grep pattern="pattern: signal"
+#   Budget for combat:      Grep pattern="system: combat"
+#   All forbidden patterns: Grep pattern="^  - pattern:" (forbidden_patterns section)
+#   Superseded entries:     Grep pattern="superseded_by: ADR-"
+#
+# LAYOUT: the one shape .claude/scripts/registry.sh reads. Each section is a
+#   key at column 0 holding a block list, or [] while it is empty. Each entry
+#   starts with its section's name key ("- state:", "- contract:", "- system:"
+#   or "- target_fps:" for the frame budget, "- purpose:", "- pattern:"), the
+#   dash at column 2 (or 0, the same for every entry of a section); its fields
+#   sit two columns past the dash. Quote a value that holds ": ", such as
+#   "superseded_by: ADR-NNNN". A line in any other shape is reported as
+#   unsupported layout, with its number.
+
+version: 1
+last_updated: "2026-11-28"
+
+# ─── STATE OWNERSHIP ─────────────────────────────────────────────────────────
+# Who is the authoritative owner of each piece of shared game state.
+# Conflicts: two ADRs claiming to own the same state = data race / authority bug.
+#
+# Register state when it is READ or WRITTEN by more than one system.
+# Internal-only state (never accessed by another system) does not need to be registered.
+#
+# Required fields: state, owner_system, adr, interface, referenced_by[], added
+# interface: how other systems access this state (read-only property, method call,
+#   signal, shared resource, etc.) — this is the contract other ADRs depend on.
+
+state_ownership:
+  - state: mod_save_data
+    status: active
+    owner_system: persistence-orchestrator
+    adr: docs/architecture/adr-0001-mod-foundation.md
+    interface: "ISaveParticipant (shape defined in golem-entity.md); orchestrator alone calls Helper.Data.WriteSaveData in Saving and ReadSaveData in SaveLoaded"
+    write_access: persistence-orchestrator-only
+    referenced_by:
+      - docs/architecture/adr-0001-mod-foundation.md
+    added: 2026-11-28
+    revised: ""
+  - state: content_ids
+    status: active
+    owner_system: content-registry
+    adr: docs/architecture/adr-0001-mod-foundation.md
+    interface: "ContentIds constants derived from the manifest UniqueID (read-only)"
+    write_access: content-registry-only
+    referenced_by:
+      - docs/architecture/adr-0001-mod-foundation.md
+    added: 2026-11-28
+    revised: ""
+  - state: brain_state
+    status: active
+    owner_system: golem-entity
+    adr: docs/architecture/adr-0002-neural-brain-library.md
+    interface: "Brain.ToState()/Brain.FromState(BrainState) -> BrainState POCO (weights, Adam moments, step, LayoutHash); saved only through ISaveParticipant; an existing brain's shape always comes from its BrainState"
+    write_access: golem-entity-only
+    referenced_by:
+      - docs/architecture/adr-0002-neural-brain-library.md
+    added: 2026-11-28
+    revised: ""
+
+# Example:
+#
+# state_ownership:
+#   - state: player_health
+#     status: active           # active | "superseded_by: ADR-NNNN"
+#     owner_system: health-system
+#     adr: docs/architecture/adr-0001-health-system.md
+#     interface: "HealthComponent.current_health (read-only float, range 0–max_health)"
+#     write_access: health-system-only   # only owner can write; others read
+#     referenced_by:
+#       - docs/architecture/adr-0001-health-system.md
+#       - docs/architecture/adr-0003-combat-system.md   # reads to apply damage
+#       - docs/architecture/adr-0007-ui-system.md       # reads to display HUD
+#     added: 2026-03-26
+#     revised: ""
+
+
+# ─── INTERFACE CONTRACTS ──────────────────────────────────────────────────────
+# How systems are required to communicate with each other.
+# Conflicts: one ADR expects signal, another expects direct call = integration bug.
+#
+# Register a contract when the communication pattern between two systems is
+# explicitly decided in an ADR and other systems must follow the same pattern.
+#
+# pattern options: signal | direct_call | event_bus | shared_resource | rpc | none
+
+interfaces:
+  - contract: lifecycle_dispatch
+    status: active
+    pattern: direct_call
+    producer: kernel
+    consumers:
+      - all-golemancy-systems
+    adr: docs/architecture/adr-0001-mod-foundation.md
+    signal_signature: "IGolemancySystem.OnGameLaunched/OnSaveLoaded/OnDayStarted/OnTick(uint)/OnNightBegin(NightContext)/OnSaved/OnReturnedToTitle, in registration order, filtered by Authority"
+    referenced_by:
+      - docs/architecture/adr-0001-mod-foundation.md
+    added: 2026-11-28
+    revised: ""
+  - contract: guarded_event_subscription
+    status: active
+    pattern: event_bus
+    producer: smapi-events
+    consumers:
+      - content-registry
+      - golem-entity
+      - action-observation
+      - area-editor
+      - golem-menu
+      - multiplayer-transport
+    adr: docs/architecture/adr-0001-mod-foundation.md
+    signal_signature: "IKernel.Guard<TArgs>(IGolemancySystem owner, EventHandler<TArgs> handler), only for the five categories listed in ADR-0001"
+    referenced_by:
+      - docs/architecture/adr-0001-mod-foundation.md
+    added: 2026-11-28
+    revised: ""
+  - contract: save_participation
+    status: active
+    pattern: direct_call
+    producer: all-golemancy-systems
+    consumers:
+      - persistence-orchestrator
+    adr: docs/architecture/adr-0001-mod-foundation.md
+    signal_signature: "ISaveParticipant (defined in golem-entity.md); orchestrator rewrites a participant's last good block when it is disabled or throws"
+    referenced_by:
+      - docs/architecture/adr-0001-mod-foundation.md
+      - docs/architecture/adr-0002-neural-brain-library.md
+    added: 2026-11-28
+    revised: ""
+  - contract: brain_scoring
+    status: active
+    pattern: direct_call
+    producer: brain-decision-contract
+    consumers:
+      - neural-brain-library
+    adr: docs/architecture/adr-0002-neural-brain-library.md
+    signal_signature: "Brain.Score(ReadOnlySpan<float>) / Brain.Policy(IReadOnlyList<float[]> legal candidates, Span<float> probabilities, float temperature); Golemancy.Contract references Golemancy.Brain, never the reverse"
+    referenced_by:
+      - docs/architecture/adr-0002-neural-brain-library.md
+    added: 2026-11-28
+    revised: ""
+
+# Example:
+#
+# interfaces:
+#   - contract: damage_delivery
+#     status: active
+#     pattern: signal          # how the producer notifies consumers
+#     producer: combat-system
+#     consumers:
+#       - health-system        # receives damage_dealt signal, applies to health
+#       - ui-system            # receives damage_dealt signal, shows damage number
+#       - audio-system         # receives damage_dealt signal, plays SFX
+#     adr: docs/architecture/adr-0003-combat-system.md
+#     signal_signature: "damage_dealt(amount: float, target: Node, is_crit: bool)"
+#     referenced_by:
+#       - docs/architecture/adr-0003-combat-system.md
+#       - docs/architecture/adr-0001-health-system.md
+#     added: 2026-03-26
+#     revised: ""
+
+
+# ─── PERFORMANCE BUDGETS ──────────────────────────────────────────────────────
+# Frame time allocations per system, against a defined total frame budget.
+# Conflicts: allocations that sum to more than the total budget = unshippable.
+#
+# Register a budget when an ADR explicitly claims a frame time allocation.
+# The registry lets /architecture-review verify the total doesn't exceed the target.
+
+performance_budgets:
+  - system: night_training
+    status: active
+    budget_ms: 1500
+    adr: docs/architecture/adr-0001-mod-foundation.md
+    notes: "Provisional end-of-day budget (once per night, not per frame), ModConfig.NightTrainingBudgetMs; save delay is at most this plus one training unit. Recalibrate at the first playable."
+    referenced_by:
+      - docs/architecture/adr-0001-mod-foundation.md
+    added: 2026-11-28
+    revised: ""
+
+# Example:
+#
+# performance_budgets:
+#   - target_fps: 60
+#     total_frame_budget_ms: 16.6
+#     platform: PC             # PC | Console | Mobile | All
+#     adr: docs/architecture/adr-0000-performance-targets.md
+#     added: 2026-03-26
+#     revised: ""
+#
+#   - system: combat
+#     status: active
+#     budget_ms: 2.0
+#     adr: docs/architecture/adr-0003-combat-system.md
+#     notes: "Includes physics queries, hitbox evaluation, and damage calculation"
+#     referenced_by:
+#       - docs/architecture/adr-0003-combat-system.md
+#     added: 2026-03-26
+#     revised: ""
+
+
+# ─── API DECISIONS ───────────────────────────────────────────────────────────
+# Which engine APIs are chosen for which purpose across the project.
+# Conflicts: two ADRs using different APIs for the same purpose = inconsistent
+# implementation that breaks when one system expects the other's API.
+#
+# Register an API decision when the choice is non-obvious and other ADRs might
+# make a different choice for the same purpose without knowing this was decided.
+
+api_decisions:
+  - purpose: mod_save_storage
+    status: active
+    api: "Helper.Data.WriteSaveData / ReadSaveData, called only by the persistence orchestrator"
+    not: "custom types in the save file; files on disk for game state"
+    adr: docs/architecture/adr-0001-mod-foundation.md
+    reason: "One versioned root object with a single writer; SMAPI keeps it with the save slot"
+    referenced_by:
+      - docs/architecture/adr-0001-mod-foundation.md
+    added: 2026-11-28
+    revised: ""
+  - purpose: content_registration
+    status: active
+    api: "Helper.Events.Content.AssetRequested in C# (ContentRegistry), Data/Objects via IAssetData.AsDictionary, textures via LoadFromModFile"
+    not: "Content Patcher for content the code references by ID"
+    adr: docs/architecture/adr-0001-mod-foundation.md
+    reason: "IDs known at compile time and consistency testable (texture and i18n name per ID); no mandatory extra dependency"
+    referenced_by:
+      - docs/architecture/adr-0001-mod-foundation.md
+    added: 2026-11-28
+    revised: ""
+  - purpose: neural_network_runtime
+    status: active
+    api: "Golemancy.Brain (own net6.0 library, BCL only): per-candidate MLP + softmax, Adam, atomic check-then-commit updates"
+    not: "ML.NET, TorchSharp or any other ML dependency"
+    adr: docs/architecture/adr-0002-neural-brain-library.md
+    reason: "A few hundred parameters; no native or large dependency in the mod download; reproducibility and atomic updates under our control"
+    referenced_by:
+      - docs/architecture/adr-0002-neural-brain-library.md
+    added: 2026-11-28
+    revised: ""
+  - purpose: training_seed
+    status: active
+    api: "One Random per golem, seeded from a stable specified hash (e.g. FNV-1a) of the golem ID and the day number"
+    not: "string.GetHashCode (changes per process in .NET 6); a Random shared across golems"
+    adr: docs/architecture/adr-0002-neural-brain-library.md
+    reason: "Training is reproducible per golem and day, across save and load, and independent of round-robin order"
+    referenced_by:
+      - docs/architecture/adr-0002-neural-brain-library.md
+    added: 2026-11-28
+    revised: ""
+
+# Example:
+#
+# api_decisions:
+#   - purpose: physics_raycast
+#     status: active
+#     api: PhysicsServer3D.space_get_direct_state()
+#     not: RayCast3D node     # explicitly banned for this purpose
+#     adr: docs/architecture/adr-0002-physics-architecture.md
+#     reason: "Direct server calls avoid per-frame node overhead; 3× faster in profiling"
+#     referenced_by:
+#       - docs/architecture/adr-0002-physics-architecture.md
+#       - docs/architecture/adr-0003-combat-system.md
+#     added: 2026-03-26
+#     revised: ""
+
+
+# ─── FORBIDDEN PATTERNS ──────────────────────────────────────────────────────
+# Architecture anti-patterns explicitly banned by accepted ADRs.
+# When writing a new ADR, check this list — if the proposed approach matches
+# a forbidden pattern, it must be reworked before the ADR can be Accepted.
+#
+# Register a pattern when an ADR explicitly bans it AND other ADRs might
+# unknowingly use it (i.e., it's a tempting but wrong approach for this project).
+
+forbidden_patterns:
+  - pattern: lifecycle_subscription_outside_kernel
+    status: active
+    description: "Only the Kernel subscribes to GameLaunched, SaveLoaded, DayStarted, UpdateTicked, DayEnding, Saving, Saved and ReturnedToTitle."
+    why: "The night order (train before save) and fault isolation depend on one ordered dispatcher."
+    adr: docs/architecture/adr-0001-mod-foundation.md
+    added: 2026-11-28
+  - pattern: unguarded_smapi_subscription
+    status: active
+    description: "Any other SMAPI event is subscribed only by its owning system, only in the listed categories, and always through Kernel.Guard."
+    why: "An unguarded handler bypasses fault isolation, Authority and the disabled state."
+    adr: docs/architecture/adr-0001-mod-foundation.md
+    added: 2026-11-28
+  - pattern: static_singleton_service_locator
+    status: active
+    description: "No static singletons or service locators; dependencies come from the hand-written composition root."
+    why: "Hidden dependencies make systems untestable and hide initialisation order."
+    adr: docs/architecture/adr-0001-mod-foundation.md
+    added: 2026-11-28
+  - pattern: hardcoded_player_text
+    status: active
+    description: "Player-facing text comes only from Helper.Translation; internal reasons are enums."
+    why: "The mod ships with English as base and pt-BR as a maintained translation."
+    adr: docs/architecture/adr-0001-mod-foundation.md
+    added: 2026-11-28
+  - pattern: console_writeline_logging
+    status: active
+    description: "Logging only through Monitor.Log (injected channel), never Console.WriteLine."
+    why: "SMAPI routes Monitor.Log to its console and log file, which players send with bug reports."
+    adr: docs/architecture/adr-0001-mod-foundation.md
+    added: 2026-11-28
+  - pattern: save_io_outside_orchestrator
+    status: active
+    description: "WriteSaveData and ReadSaveData are called only by the persistence orchestrator, writes only in Saving."
+    why: "Two write paths would bypass the single versioned root and the last-good-block rule."
+    adr: docs/architecture/adr-0001-mod-foundation.md
+    added: 2026-11-28
+  - pattern: live_weight_mutation_during_night
+    status: active
+    description: "Night training works on a copy in bounded units and swaps per golem at the end; live weights are never changed during the night pipeline."
+    why: "A failed or interrupted training run must never corrupt a golem's learned brain."
+    adr: docs/architecture/adr-0001-mod-foundation.md
+    added: 2026-11-28
+  - pattern: game_reference_in_pure_assemblies
+    status: active
+    description: "Golemancy.Brain and Golemancy.Contract never reference Stardew, SMAPI or MonoGame; Golemancy.Brain never references Golemancy.Contract."
+    why: "The brain and contract must build, test and run in the offline harness without the game; the boundary only holds at compile time."
+    adr: docs/architecture/adr-0002-neural-brain-library.md
+    added: 2026-11-28
+  - pattern: non_atomic_weight_update
+    status: active
+    description: "Weights, Adam moments and step counter are computed in temporary buffers and committed together only if all are finite; a rejected update leaves everything unchanged."
+    why: "Day-time session updates act on live weights; a partial or non-finite commit would corrupt the brain or the optimizer."
+    adr: docs/architecture/adr-0002-neural-brain-library.md
+    added: 2026-11-28
+  - pattern: brain_shape_from_data_for_saved_brain
+    status: active
+    description: "An existing brain's shape comes from its BrainState; assets/data/brain.json shape is used only by Brain.Create."
+    why: "A balance edit to the hidden size would otherwise break every saved brain; changing it needs a new starter brain and a fallback in system 6."
+    adr: docs/architecture/adr-0002-neural-brain-library.md
+    added: 2026-11-28
+
+# Example:
+#
+# forbidden_patterns:
+#   - pattern: autoload_singleton_coupling
+#     status: active
+#     description: "Systems must not directly reference Autoload singletons by name.
+#       Use dependency injection or signals instead."
+#     why: "Tight coupling to Autoloads makes systems untestable in isolation and
+#       creates hidden dependencies that break when Autoload load order changes."
+#     adr: docs/architecture/adr-0001-health-system.md
+#     added: 2026-03-26
+#
+#   - pattern: direct_cross_system_state_write
+#     status: active
+#     description: "A system must never write to state owned by another system.
+#       Use signals or method calls on the owner instead."
+#     why: "Direct state writes create race conditions and break the state
+#       ownership model. The owning system must be the sole writer."
+#     adr: docs/architecture/adr-0000-architecture-principles.md
+#     added: 2026-03-26
