@@ -1,0 +1,20 @@
+<!-- PROTOTYPE - NOT FOR PRODUCTION -->
+<!-- Question: Can a non-Farmer golem water soil and harvest crops (correct item, quality, regrow) through vanilla code paths, without Harmony? -->
+<!-- Date: 2026-11-28 -->
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>GolemancyToolBodySpike</AssemblyName>
+    <RootNamespace>GolemancyToolBodySpike</RootNamespace>
+    <Version>0.0.1</Version>
+    <TargetFramework>net6.0</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <GamePath>D:\SteamLibrary\steamapps\common\Stardew Valley</GamePath>
+    <EnableModZip>false</EnableModZip>
+    <EnableHarmony>false</EnableHarmony>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Pathoschild.Stardew.ModBuildConfig" Version="4.4.0" />
+  </ItemGroup>
+</Project>

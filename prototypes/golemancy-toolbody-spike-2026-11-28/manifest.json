@@ -1,0 +1,9 @@
+{
+  "Name": "Golemancy Tool-Body Spike",
+  "Author": "Golemancy",
+  "Version": "%ProjectVersion%",
+  "Description": "PROTOTYPE - NOT FOR PRODUCTION. Waters and harvests the tile under the cursor as a golem would (no Farmer), to test the tool-body primitives without Harmony.",
+  "UniqueID": "Golemancy.ToolBodySpike",
+  "EntryDll": "GolemancyToolBodySpike.dll",
+  "MinimumApiVersion": "4.0.0"
+}
