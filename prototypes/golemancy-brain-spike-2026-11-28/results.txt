@@ -1,0 +1,63 @@
+Golemancy brain spike - offline harness (seeded)
+
+Starter brain: 300 random farms (style Nearest), recorded + trained offline in 2740 ms
+
+E1/E2 - imitation after k demonstration days on the player's farm
+cols: agree% same-farm | agree% new-farms | done% | wet-wasted/day | idle-with-work/day | steps vs teacher
+  Nearest    scratch k=1:  98,9 |  98,1 | 100,0 | 0,00 | 0,00 | 1,03
+  Nearest    scratch k=2:  99,5 |  98,3 | 100,0 | 0,00 | 0,00 | 1,02
+  Nearest    scratch k=3:  99,4 |  98,3 | 100,0 | 0,00 | 0,00 | 1,03
+  Nearest    scratch k=5:  99,2 |  98,3 |  97,3 | 0,00 | 0,06 | 0,97
+  Nearest    starter k=0:  99,5 |  99,3 | 100,0 | 0,00 | 0,00 | 1,02
+  Nearest    starter k=1:  99,5 |  99,3 | 100,0 | 0,00 | 0,00 | 1,02
+  Nearest    starter k=2:  99,5 |  99,3 | 100,0 | 0,00 | 0,00 | 1,02
+  Nearest    starter k=3:  99,1 |  99,3 |  98,0 | 0,00 | 0,08 | 0,97
+  Nearest    starter k=5:  99,4 |  99,1 |  98,8 | 0,00 | 0,05 | 0,98
+  Reading    scratch k=1:  99,0 |  96,7 |  97,1 | 0,00 | 0,05 | 0,98
+  Reading    scratch k=2:  99,5 |  98,4 |  99,4 | 0,00 | 0,01 | 1,00
+  Reading    scratch k=3:  99,5 |  98,3 |  99,4 | 0,00 | 0,01 | 1,00
+  Reading    scratch k=5:  99,6 |  98,5 |  99,4 | 0,00 | 0,01 | 1,00
+  Reading    starter k=0:  39,3 |  36,7 | 100,0 | 0,00 | 0,00 | 0,83
+  Reading    starter k=1:  80,4 |  74,7 | 100,0 | 0,00 | 0,00 | 0,96
+  Reading    starter k=2:  99,4 |  98,3 | 100,0 | 0,00 | 0,00 | 1,01
+  Reading    starter k=3:  99,5 |  98,8 | 100,0 | 0,00 | 0,00 | 1,01
+  Reading    starter k=5:  99,5 |  99,0 | 100,0 | 0,00 | 0,00 | 1,01
+  Serpentine scratch k=1:  94,0 |  92,7 | 100,0 | 0,00 | 0,00 | 0,99
+  Serpentine scratch k=2:  96,5 |  95,2 | 100,0 | 0,01 | 0,00 | 1,00
+  Serpentine scratch k=3:  96,6 |  95,5 | 100,0 | 0,03 | 0,00 | 1,02
+  Serpentine scratch k=5:  96,9 |  95,4 |  98,8 | 0,03 | 0,04 | 0,99
+  Serpentine starter k=0:  76,9 |  76,5 | 100,0 | 0,00 | 0,00 | 0,98
+  Serpentine starter k=1:  80,6 |  80,2 | 100,0 | 0,00 | 0,00 | 0,99
+  Serpentine starter k=2:  87,7 |  87,4 | 100,0 | 0,00 | 0,00 | 1,00
+  Serpentine starter k=3:  91,9 |  89,9 | 100,0 | 0,00 | 0,00 | 1,01
+  Serpentine starter k=5:  94,9 |  92,1 |  99,8 | 0,01 | 0,01 | 1,00
+
+E3 - practice nights (REINFORCE + demos as regulariser), starter + k=2, same farm
+  Reading    nights= 0: agree  99,4% | done 100,0% | wet 0,00/day | idle 0,00/day | steps x1,01
+  Reading    nights= 3: agree  99,1% | done 100,0% | wet 0,03/day | idle 0,00/day | steps x1,01
+  Reading    nights=10: agree  99,4% | done 100,0% | wet 0,00/day | idle 0,00/day | steps x1,01
+  Serpentine nights= 0: agree  87,7% | done 100,0% | wet 0,00/day | idle 0,00/day | steps x1,00
+  Serpentine nights= 3: agree  88,2% | done  97,1% | wet 0,00/day | idle 0,05/day | steps x0,96
+  Serpentine nights=10: agree  88,5% | done  95,0% | wet 0,12/day | idle 0,09/day | steps x0,94
+
+E4 - in-session learning vs night training, starter, Reading (agree% same farm)
+  k=1: one pass 40,9% | replay-as-you-go 41,9% (12 ms per day, spread over the session) | night 80,4%
+  k=2: one pass 40,6% | replay-as-you-go 93,3% (26 ms per day, spread over the session) | night 99,4%
+  k=3: one pass 41,1% | replay-as-you-go 99,3% (41 ms per day, spread over the session) | night 99,5%
+
+E6 - imperfect player: a share of choices ignore their own style (label = what they did); starter, night training
+  Reading    noise 0,1: k=2  93,6% done  99,9% | k=3  97,6% done  99,1% | k=5  98,9% done 100,0%
+  Reading    noise 0,2: k=2  87,1% done 100,0% | k=3  90,6% done 100,0% | k=5  93,1% done 100,0%
+  Reading    noise 0,3: k=2  81,4% done 100,0% | k=3  85,4% done 100,0% | k=5  90,8% done 100,0%
+  Serpentine noise 0,1: k=2  84,5% done 100,0% | k=3  88,4% done 100,0% | k=5  92,0% done  98,3%
+  Serpentine noise 0,2: k=2  82,6% done 100,0% | k=3  88,8% done  97,1% | k=5  87,9% done 100,0%
+  Serpentine noise 0,3: k=2  76,2% done 100,0% | k=3  82,0% done 100,0% | k=5  83,9% done 100,0%
+
+E5 - cost
+  night BC, 3 demo days (91 decisions) x 30 epochs: 253,0 ms
+  one practice night (10 practice days + 3 BC epochs): 75,1 ms
+  one decision (mask + features + scoring, 34 candidates): 107,9 us
+  one in-session update (single demo decision): 90,9 us
+  parameters: 497 (29 features, 8 reserved for tiers, 16 hidden)
+
+Total run: 84,5 s
