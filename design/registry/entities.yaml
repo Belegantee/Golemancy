@@ -130,15 +130,16 @@ formulas:
     referenced_by:
       - design/gdd/brain-decision-contract.md
     variables:
-      - s_max
-      - s_med
+      - p_1
+      - p_2
       - n
-      - doubt_spread
+      - temperature
     output_range: [0, 1]
-    expression: "n < 2 ? 0 : clamp(1 - (s_max - s_med) / doubt_spread, 0, 1), with s_med the lower median of the legal candidates' scores"
-    notes: "Doubt shown by the golem: 0 = sure, 1 = full doubt. Read by Learning Expression (22) and the Brain Inspector (26). Uses the score gap, not entropy (prototype lesson)."
+    # was (2026-11-28, before /design-review): "n < 2 ? 0 : clamp(1 - (s_max - s_med) / doubt_spread, 0, 1)", lower median; replaced by brain-decision-contract.md review (Q1)
+    expression: "n < 2 ? 0 : 1 - (p_1 - p_2), with p_1 >= p_2 the two largest action_probability values after the min_p cut; at T = 0: 1 on an exact top-two score tie, else 0"
+    notes: "Doubt shown by the golem: 0 = sure, 1 = torn between the top two. Read by Learning Expression (22) and the Brain Inspector (26). Comes from the same distribution as the choice, so it moves with temperature."
     added: 2026-11-28
-    revised: ""
+    revised: 2026-11-28
   - name: action_probability
     status: active
     source: design/gdd/brain-decision-contract.md
@@ -149,10 +150,10 @@ formulas:
       - s_max
       - temperature
     output_range: [0, 1]
-    expression: "exp((s_i - s_max)/T) / sum_j exp((s_j - s_max)/T); T = 0 picks the best score (ties: not wait, then lowest cost, then generation order)"
-    notes: "In-game choice only. The training temperature belongs to TrainerSettings in learning-pipeline.md."
+    expression: "exp((s_i - s_max)/T) / sum_j exp((s_j - s_max)/T), then zero every p_i < min_p * p_max and renormalize (min_p default 0.05); T < 1e-4 is treated as 0 and picks the best score (ties: not wait, then lowest cost, then generation order)"
+    notes: "In-game choice only. Sampled with a per-golem decision RNG seeded per decision by FNV-1a(golemId, day, decisionIndexOfDay). The training temperature belongs to TrainerSettings in learning-pipeline.md."
     added: 2026-11-28
-    revised: ""
+    revised: 2026-11-28
 
 # Example:
 #
@@ -197,7 +198,7 @@ constants:
     added: 2026-11-28
     revised: ""
   - name: doubt_spread
-    status: active
+    status: deprecated   # retired 2026-11-28 by the brain-decision-contract.md review: decision_doubt no longer uses it
     source: design/gdd/brain-decision-contract.md
     referenced_by:
       - design/gdd/brain-decision-contract.md
@@ -212,9 +213,10 @@ constants:
       - design/gdd/brain-decision-contract.md
       - docs/architecture/adr-0002-neural-brain-library.md   # BrainShape.Inputs for a v1 brain
     value: 83
-    unit: feature positions (30 used, 53 reserved)
+    # was "30 used, 53 reserved"; 2 extension slots (last_dir_y, last_dir_x) now used, per brain-decision-contract.md review
+    unit: feature positions (32 used, 51 reserved)
     added: 2026-11-28
-    revised: ""
+    revised: 2026-11-28
   - name: action_kinds_reserved
     status: active
     source: design/gdd/brain-decision-contract.md

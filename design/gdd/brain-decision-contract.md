@@ -1,11 +1,11 @@
 # Brain Decision Contract
 
-> **Status**: Designed (pendente de `/design-review` numa sessão nova)
+> **Status**: In Review (`/design-review` de 2026-11-28: NEEDS REVISION; as 15 revisões obrigatórias foram aplicadas na mesma data e aguardam re-review numa sessão nova. Log: `design/gdd/reviews/brain-decision-contract-review-log.md`)
 > **Author**: Christian + Claude
 > **Last Updated**: 2026-11-28
 > **Last Verified**: 2026-11-28
 > **Implements Pillar**: Ensinado por Mim (principal); Mentes Visíveis; Tiers que Importam
-> **Creative Director Review (CD-GDD-ALIGN)**: APPROVED 2026-11-28 (checklist aplicado na própria sessão; observações: Discovery tem entrega fina aqui e depende da prática do sistema 18; sentidos e memória por tier ficam para o GDD de Tiers (27); a vida ociosa precisa continuar como pano de fundo no sistema 22)
+> **Creative Director Review (CD-GDD-ALIGN)**: APPROVED 2026-11-28, **condicional**: re-carimbar na re-review, porque a fantasia foi estreitada para o estilo espacial (decisão do usuário, Q3). Observações originais: Discovery tem entrega fina aqui e depende da prática do sistema 18; sentidos e memória por tier ficam para o GDD de Tiers (27); a vida ociosa precisa continuar como pano de fundo no sistema 22.
 
 ## Summary
 
@@ -23,14 +23,16 @@ O jogador nunca vê o contrato; vê o golem decidir. Mas tudo o que um golem pod
 
 Você ensina um aprendiz e, um dia, ele faz do seu jeito sem você olhar. É isso que o contrato entrega: a sensação de ter mostrado uma coisa a alguém e de reconhecer, de longe, o seu próprio jeito de fazer no que ele faz sozinho.
 
-O momento que importa é pequeno. Depois de dois dias de Modo Seguir, você vê o golem regar o canteiro na mesma ordem em que você sempre rega, da esquerda para a direita, linha por linha, e quando você arruma um canteiro novo ele faz igual ali também. Você não escolheu uma regra numa lista nem configurou nada: você mostrou, e ele pegou. *"Toda habilidade de um golem nasce de algo que você mostrou a ele."* (Pilar 1, *Ensinado por Mim*)
+O momento que importa é pequeno. Depois de dois dias de Modo Seguir, você vê o golem regar o canteiro na mesma ordem em que você sempre rega, da esquerda para a direita, linha por linha, e quando você arruma um canteiro novo ele segue a mesma ordem ali também. Você não escolheu uma regra numa lista nem configurou nada: você mostrou, e ele pegou. *"Toda habilidade de um golem nasce de algo que você mostrou a ele."* (Pilar 1, *Ensinado por Mim*)
 
-Em volta desse momento, duas certezas menores. Ele hesita de verdade: para um instante diante de dois tiles quase iguais, escolhe, e às vezes escolhe diferente de você (Pilar 2, *Mentes Visíveis*). E ele respeita o que você combinou: nunca vende o que você não ensinou, e quando não pode agir, para e mostra por quê, em vez de agir errado em silêncio (antipilar "NOT vender o que não foi ensinado").
+**O que "o seu jeito" quer dizer no MVP (decisão do usuário, 2026-11-28):** é a **ordem espacial** do trabalho: por linha, por coluna, o mais perto primeiro, a partir de onde parou, em zigue-zague. Preferências por **cultura** (colher as abóboras primeiro, deixar a carambola para depois) **não** entram no MVP; elas cabem depois nas posições de extensão do layout, sem quebrar cérebros salvos (regra 9). O documento não promete mais do que as features carregam.
+
+Em volta desse momento, duas certezas menores. Ele hesita de verdade: quando está dividido entre duas escolhas quase iguais, para um instante, escolhe, e às vezes escolhe diferente de você (Pilar 2, *Mentes Visíveis*). E ele respeita o que você combinou: nunca vende o que você não ensinou, e quando não pode agir, para e mostra o **motivo** (que é um bloqueio, e não uma dúvida), em vez de agir errado em silêncio (antipilar "NOT vender o que não foi ensinado").
 
 **O que o resto do documento precisa entregar para que isso seja verdade:**
-- o estilo tem de caber nas features (Detailed Design, extrator de features);
-- a dúvida tem de sair da separação das notas e ficar no `DecisionRecord` (Detailed Design e Formulas);
-- cada corte da máscara tem de ter um motivo legível (Detailed Design, máscara e permissões ensinadas).
+- o estilo espacial tem de caber nas features e sobreviver à poda (Detailed Design e Formulas D3–D5);
+- a dúvida tem de sair da mesma distribuição que decide a escolha e ficar no `DecisionRecord` (Formulas D1 e D2);
+- cada corte da máscara tem de ter um motivo legível, apresentado como bloqueio e nunca como dúvida (Detailed Design, máscara e permissões ensinadas).
 
 ## Detailed Design
 
@@ -39,14 +41,18 @@ Em volta desse momento, duas certezas menores. Ele hesita de verdade: para um in
 **1. Quando o golem decide.** Um golem decide quando está ocioso: ao começar o dia, ao terminar ou cancelar uma ação, ao sair do estado travado e depois de esperar. Nunca decide a cada tick e nunca enquanto executa. Quem pede a decisão é o loop de trabalho (17), que também executa a ação escolhida. O contrato só devolve a decisão.
 
 **2. O pipeline de uma decisão**, sempre nesta ordem:
-1. **Fotografia.** O `IWorldView` entrega o estado deste golem: posição, tier, reserva de água, bolsa, permissões de venda, área de trabalho e último tile em que agiu.
+1. **Fotografia.** O `IWorldView` entrega o estado deste golem: posição, tier, reserva de água, bolsa, as permissões de venda do seu mestre, área de trabalho, os dois últimos tiles em que agiu hoje e a grade de passabilidade da área. Tudo o que o resto do pipeline lê vem desta fotografia; nada consulta o jogo depois dela.
 2. **Geração.** Cada fonte de candidatos ativa (uma por tipo de ação que o tier permite) gera os candidatos brutos.
 3. **Máscara.** As travas duras (regra 5) cortam os candidatos ilegais e anotam o motivo.
 4. **Poda.** Se sobrarem mais que `max_candidates` (padrão 50), uma poda genérica (regra 7) reduz o conjunto.
-5. **Pontuação.** O extrator monta o vetor de features de cada candidato, a rede dá uma nota, e a política transforma as notas em probabilidades (softmax com `temperature`).
-6. **Escolha.** O golem sorteia pela probabilidade, grava o `DecisionRecord` e entrega o candidato escolhido ao executor.
+5. **Pontuação.** O extrator monta o vetor de features de cada candidato, a rede dá uma nota, e a política transforma as notas em probabilidades (softmax com `temperature` e corte `min_p`, Formulas D2).
+6. **Escolha.** O golem sorteia pela probabilidade com o gerador de decisão (D2), grava o `DecisionRecord` e entrega o candidato escolhido ao executor.
 
-**3. `wait` é sempre legal.** O candidato `wait` existe em toda decisão e nunca é cortado, então a rede nunca fica sem opção. Escolher `wait` significa ficar parado por `wait_ticks` e decidir de novo. Se `wait` é o único candidato, o golem está **travado**, e a lista de motivos dos cortes vai para o registro.
+O pipeline roda inteiro **numa única chamada**, sem esperar ticks entre os passos.
+
+**3. `wait` é sempre legal.** O candidato `wait` existe em toda decisão e nunca é cortado, então a rede nunca fica sem opção. Escolher `wait` significa ficar parado por `wait_ticks` e decidir de novo. Se `wait` é o único candidato, há dois casos, com esta precedência:
+- **Travado (bloqueio):** pelo menos um corte tem um motivo que o jogador pode resolver (`NoWater`, `BagFull`, `NotTaughtToSell`, `Unreachable`). A lista de motivos vai para o registro e para o sistema 24.
+- **Sem trabalho (`NoWork`):** todos os cortes são `KindNotInTier` ou `NoTargetInArea`. Não há nada a fazer, e a apresentação mostra a vida ociosa (caso 25), e nunca a animação de travado.
 
 **4. Os tipos de ação.** São 18, todos reservados no layout desde o MVP. Só os do MVP têm fonte de candidatos; os demais ficam zerados e nunca aparecem como candidatos.
 
@@ -71,50 +77,62 @@ Em volta desse momento, duas certezas menores. Ele hesita de verdade: para um in
 | 2 | `NoTargetInArea` | a fonte não achou alvo dentro da área (sem culturas, nada maduro, bolsa vazia) | o tipo todo |
 | 3 | `NoWater` | `water` com a reserva em 0 | o tipo todo |
 | 4 | `ReserveFull` | `refill` com a reserva cheia | o tipo todo |
-| 5 | `BagFull` | `harvest` sem espaço na bolsa | o tipo todo |
-| 6 | `NotTaughtToSell` | `deliver` de um tipo de item sem permissão de venda | um candidato |
+| 5 | `BagFull` | `harvest` cujo item (`HarvestItemId(tile)`) a bolsa não aceita: nenhuma pilha desse item com espaço e nenhum espaço livre | um candidato |
+| 6 | `NotTaughtToSell` | `deliver` de um tipo de item sem permissão de venda do mestre | um candidato |
 | 7 | `Unreachable` | não há caminho até o ponto onde o golem fica | um candidato |
 
-- **Regar um tile molhado não é corte.** Continua candidato e a rede aprende a evitar (`is_wasteful` é uma feature). É uma escolha de design, e vale também para os outros erros "possíveis mas ruins".
+- **O motivo de um tipo** (o que o sistema 24 mostra) é o motivo do tipo todo, se houver; senão, o motivo mais frequente entre os candidatos cortados, com desempate pela ordem da tabela.
+- **Regar um tile molhado não é corte** (decisão do usuário, Q4). Continua candidato e a rede aprende a evitar (`is_wasteful` é uma feature). O preço dessa escolha é coberto por uma exigência sobre o cérebro inicial: ele escolhe tiles molhados em menos de 2% das decisões nos canteiros de teste (AC-23), para que o primeiro gesto visível de um golem novo não pareça bug. Vale também para os outros erros "possíveis mas ruins".
 - Um candidato fora da área nunca é gerado; a área é um filtro de geração, e não um corte.
-- `TargetGone` (o alvo não existe mais ou saiu da área) é um 8º motivo, usado **só em invalidação** (regra 8) e fora da ordem da máscara.
+- `TargetGone` (o alvo não existe mais, saiu da área ou deixou de ter cultura) é um 8º motivo, usado **só em invalidação** (regra 8) e fora da ordem da máscara.
+- `BrainUnavailable(motivo)` (`BrainError` ou `LayoutMismatch`) não é corte de candidato: marca o golem inteiro quando a rede não pode ser usada (casos 3 e 4), para que o sistema 24 tenha uma causa a mostrar.
 
 **6. Permissões ensinadas (vender só o ensinado).**
-- A permissão é **por tipo de item, qualquer qualidade, e por golem**: cada golem aprende a sua.
-- Ela nasce quando o Modo Seguir observa o jogador colocando aquele tipo de item na caixa de envio (observação do sistema 11, sessão do 12) com este golem seguindo.
-- Só o `deliver` de itens com permissão vira candidato. Os itens sem permissão ficam cortados com `NotTaughtToSell` e o golem **guarda** o que colhe. De bolsa cheia, `harvest` é cortado (`BagFull`), o que leva ao travamento e à dúvida visível.
-- A permissão é dado do golem, gravado pela entidade (`golem-entity.md`), e se perde no esquecimento (menu, sistema 25).
-- No MVP, a única entrega é a caixa de envio. Destinos em baú entram com o transporte (A8).
+- A permissão é **por tipo de item, qualquer qualidade, e por jogador (o mestre)**, compartilhada por todos os golens desse jogador (decisão do usuário, Q2). A permissão é consentimento, e não habilidade: o **estilo** continua por golem, e uma única demonstração libera a venda para todos os golens do mestre.
+- Ela nasce quando o Modo Seguir observa o jogador colocando aquele tipo de item na caixa de envio (observação do sistema 11, sessão do 12) com **qualquer** golem dele seguindo.
+- Só o `deliver` de itens com permissão vira candidato. Os itens sem permissão ficam cortados com `NotTaughtToSell` e o golem **guarda** o que colhe. Quando nada mais cabe na bolsa, `harvest` é cortado (`BagFull`) e o golem fica **travado com a causa "não sei vender X"** (bloqueio legível, e não dúvida): o sistema 24 mostra quais tipos de item estão sem permissão. O travamento termina quando o jogador ensina um desses tipos com qualquer golem dele, ou esvazia a bolsa.
+- A permissão é dado do jogador mestre, gravado pela persistência (sistema 6) junto dos golens dele. O menu do golem (25) a mostra e permite **revogar por item**, o que vale para todos os golens do mestre. Voltar o cérebro ao inicial não apaga permissões.
+- Uma permissão de um jogador **nunca** autoriza golens de outro jogador (multiplayer, ver abaixo).
+- No MVP, a única entrega é a caixa de envio. Guardar em baú (a saída sem venda para a bolsa cheia) entra com o transporte (A8).
 
 **7. Candidatos por tipo e poda.**
 - Um tile reservado por outro golem não é gerado para este (a reserva é do loop de trabalho).
-- `water`: um por tile de cultura na área, **inclusive os molhados**. `refill`: um por fonte de água alcançável, até as 4 mais próximas, no ponto de acesso mais curto. `harvest`: um por tile com cultura madura. `deliver`: um por tipo de item com permissão presente na bolsa (entrega todas as pilhas daquele tipo).
-- Todo candidato guarda o alvo, o ponto onde o golem fica para agir e o **custo em passos**, que vem de uma única busca em largura a partir do golem (a mesma passabilidade da locomoção, sistema 7).
-- **Poda genérica** (só se passar de `max_candidates`): os tipos que não são tile (`refill`, `deliver`, `wait`) sempre ficam. Para os tipos de tile, ficam os candidatos que aparecem em **qualquer um de quatro rankings independentes de estilo**: mais perto do golem, mais perto do último tile em que agiu, primeiros em ordem de leitura por linha, primeiros por coluna. O orçamento exato fica em Formulas.
+- `water`: um por tile de cultura na área, **inclusive os molhados**. `refill`: um por fonte de água alcançável, até as `max_refill_sources` (4) de menor custo, cada uma no seu ponto de acesso de menor custo. `harvest`: um por tile com cultura madura. `deliver`: um por tipo de item com permissão presente na bolsa (entrega todas as pilhas daquele tipo), até os 4 tipos de **maior quantidade total na bolsa** (empate: o menor id de item); os demais não são gerados nessa decisão, sem motivo de corte, e entram quando um dos 4 sai da bolsa.
+- Todo candidato guarda o alvo, o ponto onde o golem fica para agir e o **custo em passos**.
+- **Invariante com a locomoção (sistema 7):** o custo vem de uma única busca a partir do golem que usa **a mesma passabilidade, a mesma vizinhança e a mesma regra de ponto de ação** do A\* da locomoção. Se a locomoção usar diagonais ou custos por tile, a busca vira um Dijkstra com o mesmo custo. Os detalhes são do `locomotion.md`; aqui vale só o invariante. Empate entre pontos de ação de mesmo custo: a ordem de leitura (linha, depois coluna).
+- A busca roda sobre a **grade de passabilidade da fotografia**, nunca sobre o jogo, e para assim que todos os pontos de ação possíveis foram alcançados.
+- **Poda genérica** (só se passar de `max_candidates`): os tipos que não são tile (`refill`, `deliver`, `wait`) sempre ficam. Para os tipos de tile, cada um de **quatro rankings independentes de estilo** garante a sua cota: mais perto do golem, mais perto do último tile em que agiu, primeiros em ordem de leitura por linha, primeiros por coluna. O resto do orçamento é completado pelos mais perto do golem. Os membros das cotas nunca são removidos. O orçamento exato, o domínio dos rankings e os desempates ficam em Formulas D3.
 
-**8. Revalidação na hora de agir.** Quando o golem chega ao ponto da ação (e a cada `revalidate_ticks` enquanto anda), o contrato roda a máscara de novo sobre o candidato escolhido. Se ele deixou de ser legal (outro golem regou, o jogador colheu), a ação é cancelada sem penalidade, o registro anota `Invalidated(motivo)` e uma nova decisão começa. Depois de `max_consecutive_invalidations` (padrão 3) invalidações seguidas, o golem espera `wait_ticks` antes de decidir de novo.
+**8. Revalidação na hora de agir.** Quando o golem chega ao ponto da ação (e a cada `revalidate_ticks` enquanto anda), o contrato roda a máscara de novo sobre o candidato escolhido, com uma fotografia nova. Se ele deixou de ser legal (o jogador colheu a cultura, a área foi editada, a cultura morreu, a bolsa encheu), a ação é cancelada sem penalidade, o registro anota `Invalidated(motivo)` e uma nova decisão começa. Um tile que outro golem regou **não** invalida: regar um tile molhado continua legal (regra 5), só deixou de ser necessário.
+- **Sequência de invalidações:** um contador por golem conta as invalidações seguidas. Ao chegar a `max_consecutive_invalidations` (padrão 3), o golem entra em **Esperando** por `wait_ticks` antes de decidir de novo. O contador zera em qualquer resultado `Done` ou `Interrupted`, ao entrar em Esperando e no começo do dia.
 
 **9. As features e o layout.**
-- Cada candidato vira um vetor de `float` de comprimento fixo, com posições nomeadas. O layout v1 tem **cinco blocos**: tipo de ação (18 posições, uma por tipo), candidato (distância, ranks, direção, relação com o último tile), estado do golem (água, bolsa, quanto trabalho falta), **famílias reservadas** dos tiers Cobre, Ferro, Ouro e Irídio (8 posições cada) e posições livres de extensão.
-- O **hash do layout** vem do nome e do estado (`used` ou `reserved`) de cada posição, por um hash estável e especificado (ADR-0002). Quem tem hash diferente do salvo cai na política do sistema 6.
-- **Posições reservadas começam zeradas e com peso zero na rede.** Assim, liberar uma posição de um tier novo não muda nenhuma decisão até o golem aprender a usar a feature. Isso exige uma operação de criação com máscara de entradas reservadas no `Golemancy.Brain` (ver Open Questions).
+- Cada candidato vira um vetor de `float` de comprimento fixo, com posições nomeadas. O layout v1 tem **cinco blocos**: tipo de ação (18 posições, uma por tipo), candidato (distância, ranks, direção, relação com o último tile), estado do golem (água, bolsa, quanto trabalho falta), **famílias reservadas** dos tiers Cobre, Ferro, Ouro e Irídio (8 posições cada) e extensão (2 em uso para a direção do trabalho, 6 livres).
+- **Hash e manifesto (regra do diretor criativo, emenda do ADR-0002 pendente).** Cada posição tem um **identificador estável** (`action.till`, `cand.row_rank`, `copper.3`, `ext.2`). O **hash do layout** vem só de `posição:identificador`, por um hash estável e especificado (ADR-0002). O nome semântico e o estado (`used` ou `reserved`) de cada posição ficam num **manifesto** à parte. Liberar uma posição reservada muda o manifesto, **nunca** o hash; mudar a ordem ou o identificador de qualquer posição muda o hash e cai na política do sistema 6.
+- **Posições reservadas começam zeradas e com peso zero na rede.** O harness (19) zera os pesos das entradas reservadas depois de `Brain.Create`, sem operação nova no `Golemancy.Brain`. Como a entrada é sempre 0, o gradiente desses pesos é 0 e eles continuam 0, **desde que o treino nunca aplique decaimento nem regularização** a pesos de entradas reservadas (exigência para o ADR-0002). Assim, liberar uma posição de um tier novo não muda nenhuma decisão até o golem aprender a usar a feature.
 
-**10. As features de estilo (nota C3 do diretor criativo).** Para que o estilo caiba nas features, cada candidato de tile leva: direção relativa ao golem (linha e coluna), distância ao último tile em que agiu, "na mesma linha" e "na mesma coluna" do último, posição na ordem de leitura por linha e por coluna, posição dentro da linha, e distância à fonte de água mais próxima. Os **ranks são calculados sobre todo o conjunto do tipo antes da poda**, para que um tile não mude de posição só porque a poda mudou. Isso cobre os estilos testados no Spike 3 (mais perto, ordem de leitura e zigue-zague).
+**10. As features de estilo (nota C3 do diretor criativo).** Para que o estilo espacial caiba nas features, cada candidato de tile leva: direção relativa ao golem (linha e coluna), distância ao último tile em que agiu, "na mesma linha" e "na mesma coluna" do último, posição na ordem de leitura por linha e por coluna, posição dentro da linha e da coluna, distância à fonte de água mais próxima e a **direção do trabalho** (o sentido do passo entre os dois últimos tiles em que agiu, que distingue a ida da volta no zigue-zague).
+- Os **ranks** são calculados sobre os tiles do tipo **com `is_needed`, dentro da área**, **antes** da reserva por outros golens, da máscara e da poda. Assim, a posição de um tile só muda quando o mundo muda (o tile foi regado ou colhido), nunca porque a poda, uma reserva ou um corte mudou o conjunto.
+- Isso cobre os estilos testados no Spike 3 (mais perto, ordem de leitura e zigue-zague). Estilos fora dos quatro rankings da poda (espiral, diagonais) podem não sobreviver à poda em canteiros grandes; a taxa disso é medida (Open Questions).
 
-**11. O `DecisionRecord`.** Cada decisão grava: golem, dia, hora, hash do layout, a lista de candidatos (tipo, alvo, ponto de ação, custo), as notas e probabilidades, a lista de cortes (tipo, candidato se houver, motivo), a escolha, a temperatura, a **separação** (a medida de dúvida, Formulas D1), a origem (`Autonomous`, `ImitationBeside`, `Demonstration`) e, mais tarde, o **resultado** (`Done`, `Invalidated(motivo)`, `Interrupted`, `Failed`). Ele existe em dois níveis: o **leve** (sem features) para tudo, e o **completo** (com as features de todos os candidatos, cerca de 6 KB com 50 candidatos) só para o que o aprendizado vai usar. O tamanho e a duração do log são do `learning-pipeline.md`.
+**11. O `DecisionRecord`.** Cada decisão grava: golem, dia, hora (do anfitrião), o **índice da decisão no dia**, hash e versão do manifesto do layout, a lista de candidatos (tipo, alvo, ponto de ação, custo), as notas e probabilidades, a lista de cortes (tipo, candidato se houver, motivo), a escolha, a temperatura, a **dúvida** (Formulas D1) com `p_top` e a entropia normalizada (para calibração), a origem (`Autonomous`, `ImitationBeside`, `Demonstration`) e, mais tarde, o **resultado** (`Done`, `Invalidated(motivo)`, `Interrupted`, `Failed(motivo)`). Ele existe em dois níveis: o **leve** (sem features) para tudo, e o **completo** (com as features **em uso** de todos os candidatos, 32 floats cada, cerca de 6,4 KB com 50 candidatos; as reservadas são sempre 0 e não são gravadas) só para o que o aprendizado vai usar. Um golem travado ou sem trabalho grava um registro só quando o estado ou os motivos mudam, e não a cada `wait`. O tamanho e a duração do log são do `learning-pipeline.md`.
 
 ### States and Transitions
 
-**Ciclo de uma decisão** (o contrato é dono):
+**Ciclo de uma decisão** (o contrato é dono). O pipeline da regra 2 (geração, máscara, poda, pontuação, escolha) roda numa única chamada a partir de **Pedida**; os passos dele não são estados de espera.
 
 | Estado | Entra por | Sai para | Quando |
 |---|---|---|---|
-| Pedida | o loop de trabalho pede | Gerada | sempre |
-| Gerada | candidatos brutos prontos | Mascarada | sempre |
-| Mascarada | cortes anotados | Escolhida ou **Travada** | se só `wait` sobrou, vai para Travada |
+| Pedida | o loop de trabalho pede `Decide(golem)` | Escolhida, **Travada**, **SemTrabalho** ou **Falha** | na mesma chamada: Travada ou SemTrabalho se só `wait` é legal (precedência da regra 3); Falha se a rede não pode ser usada |
 | Escolhida | sorteio feito, registro gravado | Em execução | o executor assume |
-| Em execução | o executor recebeu o candidato | Concluída, **Invalidada** ou Interrompida | pelo resultado da ação |
-| Travada | só `wait` é legal | Pedida | depois de `wait_ticks`, ou quando o mundo muda (água, bolsa, nova permissão) |
+| Em execução | o executor recebeu o candidato | Pedida (`Done`; zera a sequência), Pedida ou **Esperando** (`Invalidated`; Esperando se a sequência chegou ao máximo), Pedida (`Interrupted`, quando o loop retoma; zera a sequência) | pelo resultado da ação |
+| Travada | só `wait` legal, com motivo resolvível | Pedida | depois de `wait_ticks`, ou num evento de despertar (abaixo), respeitando `wake_min_ticks` |
+| SemTrabalho | `wait` escolhido com `any_work = 0` e nada a entregar (`NoWork`) | Pedida | depois de `wait_ticks`, ou num evento de despertar |
+| Esperando | a sequência de invalidações chegou a `max_consecutive_invalidations` | Pedida | depois de `wait_ticks`; a sequência zera ao entrar |
+| Falha | exceção, nota não finita ou hash diferente (casos 3 e 4) | Pedida | depois do recuo (`fault_backoff_ticks`), ou quando o `BrainState` do golem é trocado |
+
+- **Eventos de despertar** (Travada e SemTrabalho voltam a Pedida na hora): mudança na reserva de água ou na bolsa (dono: 9), nova permissão ou revogação do mestre (12, 25), nova versão da área (8), uma reserva de tile liberada (17), começo do dia (inclui a chuva). As demais mudanças (uma cultura amadureceu durante o dia) são vistas pela nova decisão a cada `wait_ticks`, que é o limite consciente de atraso. Para evitar uma tempestade de despertares, um golem não volta a Pedida por evento mais de uma vez a cada `wake_min_ticks` (padrão 10).
+- **Pausada e Interrompida são estados do loop de trabalho (17)**, listados aqui só como interface: enquanto o golem está pausado, o contrato não decide; um pedido pendente é descartado e refeito quando a pausa acaba, **sempre com uma fotografia nova**.
 
 **O golem, do ponto de vista do contrato** (a entidade e o loop de trabalho são donos do estado completo):
 
@@ -124,7 +142,9 @@ Em volta desse momento, duas certezas menores. Ele hesita de verdade: para um in
 | Decidindo | executa o pipeline; nenhuma outra decisão do mesmo golem corre em paralelo |
 | Agindo | só revalida o candidato escolhido (regra 8) |
 | Travado | entrega a lista de motivos (sistema 24 escolhe qual mostrar) |
-| Pausado (menu, conversa, noite) | não decide; a decisão pedida volta quando a pausa acaba |
+| Sem trabalho | entrega a marca `NoWork` (sistema 22 mostra a vida ociosa) |
+| Em falha | entrega `BrainUnavailable(motivo)` (sistema 24) |
+| Pausado (menu, conversa, noite; dono: 17) | não decide; ao voltar, a decisão é pedida de novo |
 
 ### Interactions with Other Systems
 
@@ -133,58 +153,80 @@ Em volta desse momento, duas certezas menores. Ele hesita de verdade: para um in
 | 1 Mod Foundation | O Kernel chama o contrato como sistema `HostOnly`; `ModConfig` e `assets/data` fornecem os valores (tabela de tiers, `max_candidates`, `temperature`) | ADR-0001 |
 | 2 Neural Brain Library | `Score` e `Policy` recebem os vetores e devolvem notas e probabilidades; o `BrainState` carrega o hash do layout | ADR-0002 |
 | 4 World Query | O contrato **define** o `IWorldView` (no `Golemancy.Contract`); o mod implementa o adaptador do Stardew; o harness implementa um mundo simulado | este GDD |
-| 5 Entidade | Entrega identidade, tier, estado e permissões do golem; guarda as permissões e o `BrainState` | `golem-entity.md` |
+| 5 Entidade | Entrega identidade, mestre (`teacherId`), tier, estado, os dois últimos tiles em que agiu e o índice da decisão no dia; guarda o `BrainState` | `golem-entity.md` |
+| 6 Persistência | Guarda as permissões de venda **por jogador mestre** e o índice da decisão no dia | `golem-entity.md` |
+| 7 Locomoção | O invariante de passabilidade, vizinhança e ponto de ação (regra 7) | `locomotion.md` |
 | 8 Área de trabalho | **Provisório:** `InArea(tile)` e a lista de tiles da área | `work-area.md` |
 | 9 Corpo-ferramenta | **Provisório:** reserva de água e capacidade, espaço na bolsa, tier | `farm-tasks.md` |
-| 12 Sessão de demonstração | **Provisório:** avisa quando o jogador entregou um tipo de item no Modo Seguir (cria a permissão) | `follow-and-capture.md` |
-| 17 Loop de trabalho | Pede `Decide(golem)`, executa o escolhido, devolve o resultado para o registro | `farm-tasks.md` |
+| 12 Sessão de demonstração | **Provisório:** avisa quando o jogador entregou um tipo de item no Modo Seguir com um golem dele seguindo (cria a permissão do mestre) | `follow-and-capture.md` |
+| 17 Loop de trabalho | Pede `Decide(golem)`, executa o escolhido, devolve o resultado para o registro; dono de Pausada e Interrompida, das reservas de tile e da **fila de decisões** (no máximo `max_decisions_per_tick` por tick) | `farm-tasks.md` |
 | 18 Aprendizado | Lê os registros; usa o **casador** para achar, entre os candidatos do golem, o que corresponde à ação observada do jogador (ação sem correspondência é descartada e contada) | `learning-pipeline.md` |
-| 22, 24, 26 | Leem a separação, os cortes e todo o registro | `golem-feedback.md`, `brain-inspector.md` |
+| 22, 24, 26 | Leem a dúvida, os cortes, `BrainUnavailable` e todo o registro | `golem-feedback.md`, `brain-inspector.md` |
 
-**O que o `IWorldView` precisa responder (as perguntas, sem código):** posição e tier do golem; reserva de água e capacidade; conteúdo e espaço livre da bolsa; permissões de venda; os tiles da área; o estado de cada tile de cultura (existe cultura, molhada, madura); se um tile é passável; as fontes de água; a caixa de envio; o último tile em que o golem agiu; se um tile está reservado por outro golem; a hora do dia; a distância de caminhada do golem a qualquer tile.
+**O que o `IWorldView` precisa responder (as perguntas, sem código):** posição, mestre e tier do golem; reserva de água e capacidade; conteúdo e espaço livre da bolsa (pilhas por item e espaço por pilha); as permissões de venda do mestre; os tiles da área e a versão da área; o estado de cada tile de cultura (existe cultura, molhada, madura) e o item que a colheita daria (`HarvestItemId(tile)`); a grade de passabilidade da área (a mesma regra da locomoção); as fontes de água e seus pontos de acesso; a caixa de envio; os dois últimos tiles em que o golem agiu hoje; se um tile está reservado por outro golem; a hora do dia; o dia e o índice da decisão no dia.
+
+### Multiplayer (MVP)
+
+- **Só o anfitrião decide.** Geração, máscara, poda, pontuação, sorteio e `DecisionRecord` rodam só no anfitrião (sistema `HostOnly`, ADR-0001). Os registros completos ficam no anfitrião.
+- **Golens de farmhands ficam fora do MVP.** No MVP, todo golem tem como mestre o anfitrião, e só o anfitrião ensina (Modo Seguir e permissões). Quando os farmhands entrarem, uma permissão de um jogador continua **nunca** autorizando golens de outro.
+- **Apresentação nos clientes.** A cada mudança, o anfitrião envia aos clientes, por `Helper.Multiplayer.SendMessage`, um resumo por golem: id, estado (decidindo, agindo, travado, sem trabalho, em falha), motivo principal, `doubt` e alvo. O formato da mensagem é do sistema 22/24; o contrato só garante que esses campos existem.
+- **Pausa e tela dividida.** O golem pausa quando o **seu mestre** está num menu ou conversa, na tela dele; menus de outras telas ou de outros jogadores não o pausam (dono: 17).
+- **Tempo.** Todos os temporizadores deste documento são ticks de jogo contados no anfitrião (`UpdateTicked`), e as horas gravadas são as do anfitrião.
 
 ## Formulas
 
-### D1. Separação das notas e dúvida
+### D1. Dúvida
 
-A fórmula da separação é definida como:
+A dúvida sai **da mesma distribuição que decide a escolha** (D2), e não de uma medida à parte (decisão do usuário, Q1; regra do diretor criativo). A versão anterior (maior nota menos a mediana inferior) foi trocada na revisão de 2026-11-28 porque mostrava "seguro" com um empate exato entre as duas melhores (`[5; 5; 0; 0; 0]` dava 0), mudava com a paridade de `n` e dependia do tamanho do conjunto podado.
 
-`separation = s_max − s_med`, com `s_med` a mediana inferior das notas (a nota na posição ⌊(n−1)/2⌋ da lista em ordem crescente, contando de 0)
-`doubt = n < 2 ? 0 : clamp(1 − separation / doubt_spread, 0, 1)`
+`doubt = n < 2 ? 0 : 1 − (p₍₁₎ − p₍₂₎)`
+
+com `p₍₁₎ ≥ p₍₂₎` as duas maiores probabilidades de D2 (já com o corte `min_p`), sobre os candidatos depois da poda, incluindo `wait`. Com `T = 0` (ou `T < 1e−4`, tratado como 0): `doubt = 1` se as duas maiores notas empatam exatamente, senão 0.
 
 **Variables:**
 | Variable | Type | Range | Source | Description |
 |---|---|---|---|---|
-| `s_i` | float | finito | calculated (rede) | nota de cada candidato legal, depois da poda, incluindo `wait` |
-| `n` | int | 1 – 50 | calculated | quantidade de candidatos |
-| `s_max`, `s_med` | float | finito | calculated | maior nota e mediana inferior |
-| `doubt_spread` | float | 0,5 – 10 | data file | diferença de nota que já conta como "segurança total" (padrão 3) |
+| `p₍₁₎`, `p₍₂₎` | float | 0 – 1 | calculated (D2) | as duas maiores probabilidades da escolha |
+| `n` | int | 1 – `max_candidates` | calculated | quantidade de candidatos com probabilidade (depois da poda) |
+| `T` | float | 0 – 2 | data file (D2) | a mesma temperatura da escolha |
 
-**Output Range:** `separation` de 0 até sem limite superior; `doubt` de 0 (seguro) a 1 (dúvida total). Com `n = 1` não há escolha e `doubt = 0` (o registro marca `NoChoice`).
-**Example:** notas `[4,2; 1,1; 0,9; 0,4; −0,3]` → ordenadas `[−0,3; 0,4; 0,9; 1,1; 4,2]`, mediana 0,9, separação 3,3, `doubt = clamp(1 − 3,3/3) = 0`. Notas `[1,2; 1,1; 1,0; 0,9; 0,8]` → mediana 1,0, separação 0,2, `doubt = 0,93`. Com 2 candidatos, `[2,5; −0,5]` → mediana inferior −0,5, separação 3,0, `doubt = 0`.
-**Limites testados:** `n = 0` não existe (`wait` sempre está); `n = 1` dá `doubt = 0` por regra; com `n = 2` a mediana inferior é a pior nota, então a separação é a diferença entre as duas (a mediana superior do protótipo dava sempre separação 0 e dúvida 1, corrigido na revisão da Seção E); `doubt_spread` no mínimo 0,5 evita divisão por zero; as notas são finitas por contrato do ADR-0002, e uma nota não finita faz a decisão cair em `wait` e ser registrada como erro.
-**Vieses conhecidos (não corrigidos):** a mediana é calculada sobre o conjunto **podado**, que inclui candidatos distantes de propósito, o que tende a **aumentar** a separação. A medida segue o protótipo; a calibração fica para o primeiro jogável (Open Questions).
+**Output Range:** de 0 (seguro: quase toda a probabilidade num candidato) a 1 (dividido: as duas melhores com a mesma chance). Com `n = 1` não há escolha e `doubt = 0` (o registro marca `NoChoice`).
+**Example (com `T = 0,35`):** notas `[5; 5; 0; 0; 0]` → `p ≈ [0,5; 0,5; 0; 0; 0]`, `doubt = 1,00`. Notas `[4,2; 1,1; 0,9; 0,4; −0,3]` → `p₍₁₎ ≈ 0,9998`, `doubt ≈ 0,00`. Notas `[1,2; 1,1; 1,0; 0,9; 0,8]` → `p ≈ [0,327; 0,246; 0,185; 0,139; 0,104]`, `doubt ≈ 0,92`. Notas `[3,0; 2,5; 0,5]` → `p ≈ [0,807; 0,193; 0]`, `doubt ≈ 0,39`. Com 2 candidatos, `[2,5; −0,5]` → `doubt ≈ 0,00`.
+**Limites testados:** `n = 0` não existe (`wait` sempre está); `n = 1` dá 0 por regra; não há divisão (a saída fica em [0, 1] porque `p₍₁₎ − p₍₂₎` está em [0, 1]); a dúvida não depende do tamanho do canteiro nem de `max_candidates`, porque candidatos fracos quase não têm probabilidade e o corte `min_p` os zera; uma nota não finita faz a decisão cair em `Falha` (caso 3).
+**Consequências conhecidas:** a dúvida acompanha a temperatura (mexer em `T` muda o que o golem faz **e** a dúvida que ele mostra, de forma coerente); a escala das notas entra pelo mesmo `T`, então a calibração de `T` (Open Questions) calibra as duas coisas. O registro guarda também `p₍₁₎` e a entropia normalizada, só para calibração. O limiar do emote e a pausa máxima (`hesitate_max`) são do sistema 22.
 
 ### D2. Probabilidade e escolha
 
-`p_i = exp((s_i − s_max)/T) / Σ_j exp((s_j − s_max)/T)`; com `T = 0`, `p` é 1 para a maior nota (empate: o que não é `wait`; depois o de menor custo; depois a ordem de geração)
+`w_i = exp((s_i − s_max)/T)`, `p_i = w_i / Σ_j w_j`
+**Corte da cauda:** zera todo `p_i < min_p · p_max` e renormaliza o que sobrou.
+Com `T = 0` (ou `T < 1e−4`), `p` é 1 para a maior nota (empate: o que não é `wait`; depois o de menor custo; depois a ordem de geração).
+
+**Sorteio (para que o AC-21 seja testável):**
+- Um **gerador de decisão por golem**, separado do gerador do treino (ADR-0002), com algoritmo especificado e implementado no `Golemancy.Contract` (por exemplo, xorshift64\*), nunca `System.Random`.
+- A semente é recriada **a cada decisão**: `FNV-1a(golemId, dia, índiceDaDecisãoNoDia)`. O índice é guardado no estado do golem (sistema 6) e no `DecisionRecord`, e avança a cada decisão, mesmo as de `T = 0`. Assim, salvar e carregar reproduz as decisões sem gravar o estado do gerador.
+- Um único sorteio `u` em [0, 1); o escolhido é o primeiro candidato, **em ordem de geração**, cuja soma acumulada de `p` passa de `u`; se o arredondamento deixar a soma abaixo de `u`, vale o último candidato com `p > 0`. Com `T = 0` não há sorteio.
 
 **Variables:**
 | Variable | Type | Range | Source | Description |
 |---|---|---|---|---|
 | `T` (`temperature`) | float | 0 – 2 | data file | temperatura da escolha; 0 = sempre a melhor (padrão provisório 0,35, o valor testado no protótipo; a rede real muda a escala das notas, então confirmar no primeiro jogável) |
+| `min_p` | float | 0 – 0,5 | data file | corte da cauda relativo à melhor probabilidade (padrão 0,05; 0 desliga) |
 
-**Output Range:** `p_i` em [0, 1], somando 1. Subtrair `s_max` evita estouro de `exp`.
-**Example:** notas `[3,0; 2,5; 0,5]` com `T = 0,5` dá `p ≈ [0,727; 0,267; 0,005]`; com `T = 0,1`, `p ≈ [0,993; 0,007; 0]`.
-**Limites:** `T` muito alto (2) deixa as probabilidades próximas, e o golem vira quase aleatório; `T = 0` é determinístico. **Esta temperatura é só a da escolha em jogo**; a do treino é de `TrainerSettings` (aprendizado, sistema 18).
+**Output Range:** `p_i` em [0, 1], somando 1. Subtrair `s_max` evita estouro de `exp`; com `T` muito pequeno, os termos fracos dão 0 e o termo máximo dá exatamente 1, sem `NaN`.
+**Example:** notas `[3,0; 2,5; 0,5]` com `T = 0,5` → antes do corte `p ≈ [0,727; 0,268; 0,005]`; o terceiro fica abaixo de `0,05 × 0,727` e é zerado, então `p ≈ [0,731; 0,269; 0]`. **Por que o corte existe:** com 50 candidatos, `T = 0,35` e 49 notas 2 pontos abaixo da melhor, a cauda soma ≈ 14% e o golem sai do estilo uma vez a cada sete decisões; com `min_p = 0,05` a melhor fica com 100%.
+**Limites:** `T` muito alto (2) deixa as probabilidades próximas, e o golem vira quase aleatório; `T = 0` é determinístico; `min_p` alto (0,5) só deixa candidatos muito próximos da melhor, e o "às vezes escolhe diferente" fica raro. **Esta temperatura é só a da escolha em jogo**; a do treino é de `TrainerSettings` (aprendizado, sistema 18), e o significado de `T` depende da escala de notas que o treino produz.
 
 ### D3. Orçamento da poda
 
 `nontile = refills + delivers` (no máximo 8)
 `T_tile = max_candidates − 1 − nontile`
-`q = ceil(T_tile / 4)`
+`T_k = floor(T_tile · N_k / N)` para cada tipo de tile `k` (`water`, `harvest`), e a sobra do arredondamento vai para o tipo com mais candidatos
+`q_k = floor(T_k / 4)`
 
-Os tipos que não são tile (`refill`, `deliver`) e o `wait` sempre ficam. Dos tipos de tile ficam: os `q` mais perto do golem, os `q` mais perto do último tile, os `q` primeiros em ordem de leitura por linha e os `q` primeiros por coluna. A união é limpa de repetidos; se passar de `T_tile`, saem os mais distantes do golem; se sobrar espaço, entram os próximos mais perto do golem até `T_tile` ou até acabarem os candidatos.
+Os tipos que não são tile (`refill`, `deliver`) e o `wait` sempre ficam. Para cada tipo de tile `k`, nesta ordem:
+1. **Cotas de estilo.** Ficam os `q_k` primeiros de cada um dos quatro rankings, calculados só sobre os candidatos de `k` com `is_needed` (os mesmos ranks de D5): mais perto do golem (passos da busca), mais perto do último tile em que agiu (distância de Manhattan), primeiros em ordem de leitura por linha (linha, depois coluna) e primeiros por coluna (coluna, depois linha). Sem último tile (`has_last = 0`), esse ranking é pulado e a cota dele vai para o preenchimento. Como `4 · q_k ≤ T_k`, a união das cotas nunca passa do orçamento, e **nenhum membro de cota é removido**.
+2. **Preenchimento.** As vagas que sobram até `T_tile` (somando os tipos) são completadas pelos candidatos de tile restantes mais perto do golem: primeiro os com `is_needed`, depois os demais (tiles molhados entram só aqui).
+- **Desempate em todos os rankings:** a ordem de leitura do tile (linha, depois coluna).
 
 **Variables:**
 | Variable | Type | Range | Source | Description |
@@ -192,60 +234,89 @@ Os tipos que não são tile (`refill`, `deliver`) e o `wait` sempre ficam. Dos t
 | `max_candidates` | int | 16 – 200 | data file | máximo de candidatos por decisão (padrão 50) |
 | `max_refill_sources` | int | 1 – 4 | data file | fontes de água consideradas (padrão 4) |
 | `refills` | int | 0 – 4 | calculated | fontes alcançáveis, até `max_refill_sources` |
-| `delivers` | int | 0 – 4 | calculated | tipos de item com permissão na bolsa, os 4 maiores se houver mais |
+| `delivers` | int | 0 – 4 | calculated | tipos de item com permissão na bolsa; os 4 de maior quantidade total se houver mais (empate: menor id) |
+| `N_k`, `N` | int | 0 – área | calculated | candidatos de tile do tipo `k` gerados (antes da máscara) e o total dos dois tipos |
+| `T_k`, `q_k` | int | 0 – 199 | calculated | orçamento do tipo `k` e cota de cada ranking |
 
-**Output Range:** `T_tile` de 7 (com `max_candidates = 16` e 8 não-tile) a 199.
-**Example:** `max_candidates = 50`, 2 fontes e 1 tipo a entregar: `nontile = 3`, `T_tile = 46`, `q = 12`. Num canteiro de 60 tiles, a união dos quatro rankings tem cerca de 30 tiles, e os 16 mais próximos do golem completam 46.
-**Limites:** `max_candidates` mínimo 16 garante `T_tile ≥ 7` mesmo com 8 candidatos que não são tile; sem culturas, `T_tile` não é usado; o teto de `refills` e `delivers` (4 cada) mantém `nontile ≤ 8`.
+**Output Range:** `T_tile` de 7 (com `max_candidates = 16` e 8 não-tile) a 199; `q_k` de 0 a 49.
+**Example:** `max_candidates = 50`, 2 fontes, 1 tipo a entregar e 60 tiles secos (só `water`): `nontile = 3`, `T_tile = 46`, `T_water = 46`, `q = 11`. A união das quatro cotas tem no máximo 44 tiles (num canteiro retangular, cerca de 30, porque os rankings se sobrepõem), e os mais próximos do golem completam 46.
+**Limites:** `max_candidates` mínimo 16 garante `T_tile ≥ 7` mesmo com 8 candidatos que não são tile; com orçamento pequeno, `q_k` pode ser 0 e o tipo fica só com o preenchimento (os mais próximos), o que esconde estilos, e por isso o padrão é 50; sem culturas, `T_tile` não é usado; o teto de `refills` e `delivers` (4 cada) mantém `nontile ≤ 8` enquanto só existirem esses tipos que não são tile (os tipos de Cobre em diante revisam este teto quando ganharem fonte).
 
 ### D4. Normalizações das features
 
-`rank_norm(i, n) = n > 1 ? i / (n − 1) : 0`
+`rank_norm(i, n) = n > 1 ? i / (n − 1) : 0` para um candidato com rank (0 = primeiro); **sem rank, o valor é 1** (o mesmo do último, nunca o do primeiro)
 `dist_norm = min(steps, d_max) / d_max`
-`dir = clamp(delta / dir_scale, −1, 1)`
-`far = min(manhattan, 2·dir_scale) / (2·dir_scale)`
-`time_frac = clamp((minutos_do_dia − 360) / 1200, 0, 1)` (6:00 a 26:00)
+`dy = clamp((tile.y − golem.y) / dir_scale, −1, 1)`, `dx` igual em x
+`last_dist = min(manhattan(tile, último), 2·dir_scale) / (2·dir_scale)`
+`water_src_dist = min(manhattan(tile, fonte de água mais próxima), d_max) / d_max`
+`time_frac = clamp((minutos_do_dia − 360) / 1200, 0, 1)` (6:00 a 26:00, minutos desde a meia-noite)
+**Divisão por zero:** toda fração com denominador 0 vale 0.
 
 **Variables:**
 | Variable | Type | Range | Source | Description |
 |---|---|---|---|---|
-| `d_max` | int | 10 – 100 | data file | passos que contam como "longe" (padrão 40) |
+| `d_max` | int | 10 – 100 | data file | passos ou tiles que contam como "longe" (padrão 40) |
 | `dir_scale` | int | 5 – 30 | data file | tiles que saturam a direção e a distância ao último tile (padrão 10) |
-| `steps`, `delta`, `manhattan` | int | 0 – mapa | calculated | passos de caminhada, diferença de tile, distância de Manhattan |
+| `steps` | int | 0 – mapa | calculated | passos da busca da regra 7 até o ponto de ação |
+| `tile.y − golem.y` (e em x) | int | com sinal | calculated | diferença de tile, negativa para cima e para a esquerda |
+| `manhattan` | int | 0 – mapa | calculated | distância de Manhattan entre tiles |
 
-**Output Range:** todas em [0, 1], ou [−1, 1] nas direções. Com 1 candidato, `rank_norm = 0`.
+**Output Range:** todas em [0, 1], ou [−1, 1] nas direções. Com 1 candidato com rank, `rank_norm = 0` (ele é o primeiro, de verdade).
 **Limites:** `d_max` e `dir_scale` nos mínimos saturam rápido (tudo vira 1) e escondem diferenças; nos máximos, achatam as diferenças perto do golem. Ambos são calibrados contra o tamanho típico de uma área.
+**Valores fora da faixa segura** em `decision.json` são presos à faixa na carga, com um aviso único no log (AC-24).
 
 ### D5. Definição das features do layout v1
 
-83 posições; o hash do layout é um hash estável de `posição:nome:estado`.
+83 posições; o hash do layout é um hash estável de `posição:identificador` (regra 9), e o estado de cada posição fica no manifesto.
 
 | Posições | Bloco | Conteúdo | Estado |
 |---|---|---|---|
-| 0–17 | Tipo de ação | uma posição por tipo, na ordem da regra 4 | 5 em uso, 13 reservadas |
+| 0–17 | Tipo de ação | uma posição por tipo, na ordem da regra 4 (1 no tipo do candidato, 0 nos outros) | 5 em uso, 13 reservadas |
 | 18–34 | Candidato | `is_needed`, `is_wasteful`, `dist_norm`, `dist_rank`, `is_nearest`, `dy`, `dx`, `last_dist`, `same_row_last`, `same_col_last`, `row_rank`, `col_in_row_rank`, `col_rank`, `row_in_col_rank`, `water_src_dist`, `has_last`, `item_fraction` | em uso |
 | 35–42 | Estado do golem | `water_frac`, `water_empty`, `water_full`, `bag_frac`, `bag_full`, `work_left_frac`, `any_work`, `time_frac` | em uso |
 | 43–74 | Famílias dos tiers | 8 posições cada para Cobre, Ferro, Ouro e Irídio | reservadas |
-| 75–82 | Extensão | livres | reservadas |
+| 75–76 | Extensão: direção do trabalho | `last_dir_y`, `last_dir_x` | em uso |
+| 77–82 | Extensão | livres (prioridade por cultura entra aqui depois do MVP) | reservadas |
 
-- `is_needed`: o alvo precisa da ação (água: tile seco; colheita: sempre 1; encher: reserva abaixo do máximo; entregar: 1). `is_wasteful`: regar um tile molhado.
-- Os ranks (`dist_rank`, `row_rank`, `col_in_row_rank`, `col_rank`, `row_in_col_rank`) são calculados só sobre os candidatos do mesmo tipo com `is_needed`, **antes da poda**; os demais valem 0.
-- `is_nearest`: o menor `steps` entre os candidatos com `is_needed` do tipo. `item_fraction`: o total do tipo de item na bolsa dividido pela capacidade (só em `deliver`).
-- `work_left_frac`: candidatos de tile com `is_needed` dividido pelo total de candidatos de tile (`water` e `harvest`); `any_work` é 1 se for maior que 0.
+**Definições:**
+- `is_needed`: o alvo precisa da ação (água: tile seco; colheita: sempre 1; encher: 1, porque `ReserveFull` já cortou o caso cheio; entregar: 1; esperar: 0). `is_wasteful`: regar um tile molhado.
+- **Ranks** (`dist_rank`, `row_rank`, `col_rank`, `col_in_row_rank`, `row_in_col_rank`): calculados sobre os tiles do tipo com `is_needed` na área, **antes** da reserva por outros golens, da máscara e da poda (regra 10), e normalizados por `rank_norm`. Sem rank (tile sem `is_needed`, e todos os candidatos que não são tile): **1**.
+  - `dist_rank`: ordem por passos da busca (inalcançáveis por último).
+  - `row_rank`: ordem de leitura por linha (linha, depois coluna). `col_rank`: por coluna (coluna, depois linha).
+  - `col_in_row_rank`: posição do tile entre os tiles com rank **da mesma linha**, ordenados por coluna (`n` = quantos há na linha). `row_in_col_rank`: o mesmo na coluna.
+- `is_nearest`: 1 para um único candidato por tipo, o de menor `steps` entre os com `is_needed` (empate: a ordem de leitura).
+- `same_row_last`, `same_col_last`: 1 se o tile está na mesma linha (coluna) do último tile em que agiu. `has_last`: 1 se o golem já agiu hoje.
+- `last_dir_y`, `last_dir_x`: o sinal (−1, 0 ou 1) do passo entre o penúltimo e o último tile em que agiu hoje; 0 se agiu menos de duas vezes. É o que distingue a ida da volta no zigue-zague. Iguais para todos os candidatos da decisão.
+- `item_fraction`: espaços da bolsa ocupados por aquele tipo de item divididos pela capacidade em espaços (só em `deliver`; sempre em [0, 1]).
+- `water_frac` = reserva / capacidade; `bag_frac` = espaços ocupados / capacidade; ambos 0 se a capacidade é 0. `water_empty`, `water_full`, `bag_full`: 1 nos extremos.
+- `work_left_frac`: tiles com `is_needed` na área divididos pelo total de tiles de cultura na área (os dois contados antes da reserva, da máscara e da poda); 0 se não há tiles. `any_work` é 1 se for maior que 0.
 
-**Parâmetros do layout:** 30 posições em uso e 53 reservadas, então a rede de 16 neurônios escondidos tem cerca de 1.360 parâmetros (contra 497 no Spike 3); o custo cresce proporcionalmente e continua dentro da meta de 0,2 ms por decisão.
+**Valores por tipo de candidato:**
 
-**Exigência para o ADR-0002:** para que as posições reservadas **não mudem nenhuma nota** quando forem liberadas, a criação da rede precisa iniciar essas posições com peso zero (a migração do ADR-0002 só zera entradas **novas**). Ver Open Questions.
+| Feature | `water`, `harvest` | `refill` | `deliver` | `wait` |
+|---|---|---|---|---|
+| `is_needed`, `is_wasteful` | pela definição | 1, 0 | 1, 0 | 0, 0 |
+| `dist_norm`, `dy`, `dx`, `last_dist` | do tile do alvo | do ponto de acesso | da caixa de envio | 0 |
+| `same_row_last`, `same_col_last` | do tile do alvo | 0 | 0 | 0 |
+| ranks (5) | pela definição | 1 | 1 | 1 |
+| `is_nearest` | pela definição | 1 na fonte de menor custo | 0 | 0 |
+| `water_src_dist` | do tile do alvo | 0 | 0 | 0 |
+| `item_fraction` | 0 | 0 | pela definição | 0 |
+| `has_last`, estado do golem, direção do trabalho | iguais para todos os candidatos da decisão ||||
+
+**Parâmetros do layout:** 32 posições em uso e 51 reservadas, então a rede de 16 neurônios escondidos tem cerca de 1.360 parâmetros (contra 497 no Spike 3); o custo cresce proporcionalmente e continua dentro da meta de 0,2 ms por decisão.
+
+**Exigência para o ADR-0002 (emenda, dono: technical-director):** o hash de `posição:identificador` com o estado num manifesto (regra 9) e a proibição de decaimento ou regularização em pesos de entradas reservadas. Nenhuma operação nova de criação é necessária: o harness zera essas linhas depois de `Brain.Create`.
 
 ## Edge Cases
 
 **Decisão e travamento**
-1. **Se só `wait` sobrou**: o golem fica travado, o registro leva todos os cortes, e ele espera `wait_ticks` e decide de novo.
-2. **Se algo muda enquanto ele está travado (reserva, bolsa, nova permissão de venda)**: ele decide de novo na hora, sem esperar o `wait_ticks`.
-3. **Se a rede lança exceção ou devolve nota não finita**: a decisão vira `wait`, o registro marca `Failed` e o erro vai ao log; o isolamento do Kernel (3 falhas seguidas, ADR-0001) cuida do resto.
-4. **Se o hash do layout do cérebro difere do atual na hora de decidir**: o contrato recusa pontuar (a migração é do sistema 6, na carga), o golem fica parado e o registro marca `Failed`.
-5. **Se mais da metade dos candidatos empata na melhor nota**: a dúvida sai 1 (total). É o esperado para uma rede que ainda não separa os tiles, e raro numa rede treinada.
-6. **Se há empate exato de nota**: vale o que não é `wait`, depois o de menor custo, depois a ordem de geração.
+1. **Se só `wait` sobrou**: vale a precedência da regra 3. Com algum motivo resolvível, o golem fica **Travado**, o registro leva todos os cortes, e ele espera `wait_ticks` (ou um evento de despertar) e decide de novo. Se todos os cortes são `KindNotInTier` ou `NoTargetInArea`, é **SemTrabalho** (caso 25), e não travamento.
+2. **Se algo muda enquanto ele está travado ou sem trabalho** (reserva, bolsa, permissão do mestre, versão da área, reserva liberada, começo do dia): ele decide de novo na hora, sem esperar o `wait_ticks`, mas no máximo uma vez a cada `wake_min_ticks`. Mudanças sem evento (uma cultura amadureceu) são vistas na decisão seguinte, em até `wait_ticks`.
+3. **Se a rede lança exceção ou devolve nota não finita**: a exceção **não escapa** do contrato. A decisão vira `wait`, o registro marca `Failed(BrainError)` e um contador de falhas seguidas do golem sobe. Ao chegar a `max_consecutive_failures` (padrão 3), o golem entra em **Falha** com `BrainUnavailable(BrainError)` (o sistema 24 tem uma causa a mostrar), para de decidir e tenta de novo depois de `fault_backoff_ticks`, que dobra a cada nova falha até o teto. O log recebe uma entrada de erro ao entrar em Falha e uma ao sair, e não uma por tentativa. O isolamento do Kernel (ADR-0001) só vale para exceções que escapam de um sistema, e por isso **não** é a rede de segurança deste caso.
+4. **Se o hash do layout do cérebro difere do atual na hora de decidir**: é um bug (a guarda principal é a checagem na carga, sistema 6). O contrato recusa pontuar (nenhuma chamada a `Score`), marca `Failed(LayoutMismatch)` e põe o golem em **Falha** com `BrainUnavailable(LayoutMismatch)`, sem tentar de novo até o `BrainState` do golem ser trocado. Um manifesto diferente com o mesmo hash **não** é diferença (regra 9).
+5. **Se as duas melhores notas empatam**: a dúvida sai 1 (consequência direta de D1, sem regra própria). É o esperado para uma rede que ainda não separa os tiles, e raro numa rede treinada.
+6. **Se há empate exato de nota com `T = 0`**: vale o que não é `wait`, depois o de menor custo, depois a ordem de geração.
 
 **Candidatos e máscara**
 7. **Se todos os candidatos de um tipo foram cortados por `Unreachable`**: o motivo do tipo é `Unreachable`, e não `NoTargetInArea`.
@@ -254,25 +325,26 @@ Os tipos que não são tile (`refill`, `deliver`) e o `wait` sempre ficam. Dos t
 10. **Se um tile já foi reservado por outro golem**: ele não é gerado para este (sem motivo de corte). A reserva é do loop de trabalho e é liberada se o dono for interrompido.
 11. **Se o local não tem caixa de envio ou ela é inalcançável**: `deliver` é cortado por `NoTargetInArea` ou `Unreachable`.
 12. **Se há itens com e sem permissão na bolsa**: só os com permissão viram candidatos. A permissão vale só para o que o golem carrega, nunca para baús ou para o inventário do jogador.
-13. **Se a bolsa está cheia de itens sem permissão**: `harvest` é cortado por `BagFull` e `deliver` não oferece nada. O golem trava e mostra dúvida até o jogador ensinar a vender ou esvaziar a bolsa.
+13. **Se a bolsa está cheia de itens sem permissão**: todo `harvest` é cortado por `BagFull` e `deliver` não oferece nada. O golem fica **Travado com a causa "não sei vender X"** (um bloqueio, mostrado pelo sistema 24 com os tipos de item sem permissão, e **nunca** como dúvida). Termina quando o jogador ensina um desses tipos com qualquer golem dele (a permissão é do mestre) ou esvazia a bolsa. Num dia sem o jogador por perto, o golem continua travado e visível; guardar em baú, a saída sem venda, chega com o transporte (A8).
+13a. **Se a bolsa tem espaço só para alguns itens**: cada `harvest` é julgado pelo seu item (`HarvestItemId`): uma colheita que empilha num item já carregado com espaço continua legal, mesmo sem espaço livre; uma de item novo é cortada por `BagFull`.
 
 **Execução e revalidação**
 14. **Se o alvo deixou de existir ou a área foi editada durante o caminho**: a revalidação cancela com `Invalidated(TargetGone)` e uma nova decisão começa.
-15. **Se o golem invalida várias vezes seguidas**: depois de `max_consecutive_invalidations` (padrão 3), ele espera `wait_ticks` antes de decidir de novo, para não girar a cada tick.
-16. **Se o golem é interrompido (menu, conversa, fim do dia)**: a decisão atual vira `Interrupted`, sem penalidade, e ao voltar começa uma decisão nova, sem retomar a antiga.
+15. **Se o golem invalida várias vezes seguidas**: depois de `max_consecutive_invalidations` (padrão 3), ele entra em Esperando por `wait_ticks` antes de decidir de novo, para não girar a cada tick. A sequência zera ao entrar em Esperando, em `Done`, em `Interrupted` e no começo do dia (regra 8). Dois golens que se invalidam um ao outro em ciclo dependem das reservas de tile do sistema 17 (Open Questions).
+16. **Se o golem é interrompido (menu, conversa, fim do dia)**: a decisão atual vira `Interrupted`, sem penalidade, e ao voltar começa uma decisão nova, com fotografia nova, sem retomar a antiga.
 17. **Se o mundo muda no meio de uma decisão**: a decisão usa **uma única fotografia**, tirada no passo 1, então é consistente por dentro; a revalidação pega o resto.
 
 **Aprendizado e layout**
 18. **Se a ação do jogador não casa com nenhum candidato legal**: o casador devolve "sem correspondência", e o aprendizado a descarta e conta.
 19. **Se a ação do jogador era legal mas a poda a cortou**: ela volta ao conjunto de treino de uma decisão `Demonstration`, para a rede ver a escolha que o jogador fez.
-20. **Se um registro foi gravado com outro hash de layout**: não se mistura com os atuais. Descarta-se e conta, a menos que a mudança só tenha liberado posições reservadas (zeros), caso em que o registro continua válido.
-21. **Se o golem sobe de tier**: o que ele aprendeu fica, as atividades novas começam sem treino (peso zero nas posições liberadas), e os tipos novos só aparecem como candidatos na decisão seguinte.
-22. **Se o golem nunca agiu (golem novo, dia novo)**: `has_last = 0` e as features do último tile valem 0.
+20. **Se um registro foi gravado com outro hash de layout**: não se mistura com os atuais; descarta-se e conta. Um registro com o mesmo hash e outro manifesto (só posições liberadas) continua válido: as features gravadas são as em uso na época, e as recém-liberadas valem 0 nele.
+21. **Se o golem sobe de tier**: o manifesto libera as posições do tier (o hash não muda); o que ele aprendeu fica, as atividades novas começam sem treino (peso zero nas posições liberadas), a decisão em curso não muda, e os tipos novos só aparecem como candidatos na decisão seguinte.
+22. **Se o golem ainda não agiu hoje (golem novo, dia novo)**: `has_last = 0`, as features do último tile e a direção do trabalho valem 0, e o ranking "mais perto do último tile" da poda é pulado (D3).
 
 **Degenerações e vida ociosa**
 23. **Laços sem ganho**: nenhum laço dá ganho ilimitado. O pior caso é ir e voltar entre `refill` e `water` sem trabalho, que é desperdício e não vantagem, e a rede aprende a evitar.
-24. **Se uma permissão é ensinada uma vez**: ela vale para todas as qualidades daquele tipo de item. Fica como pergunta aberta (permissão por qualidade).
-25. **Se o golem escolhe `wait` e não há trabalho (`any_work = 0`, nada a entregar nem a encher)**: o registro marca `NoWork`, e a apresentação (sistema 22) assume a **vida ociosa** (enfeite, sem efeito no mundo). O contrato não decide nem executa nada no mundo nesse tempo, e a próxima decisão vem em `wait_ticks`.
+24. **Se uma permissão é ensinada uma vez**: ela vale para todas as qualidades daquele tipo de item e para todos os golens do mestre. Permissão por qualidade fica para depois do MVP (Open Questions).
+25. **Se o golem escolhe `wait` e não há trabalho (`any_work = 0` e nada a entregar)**: o registro marca `NoWork` **mesmo que `refill` seja legal** (encher sem trabalho é escolha aprendida, caso 9, e não trabalho). A apresentação (sistema 22) assume a **vida ociosa** (enfeite, sem efeito no mundo). O contrato não executa nada no mundo nesse tempo, e a próxima decisão vem em `wait_ticks` ou num evento de despertar.
 
 ## Dependencies
 
@@ -284,21 +356,23 @@ Todas as dependências abaixo são **duras**, exceto onde marcadas "leve". Os GD
 |---|---|---|---|
 | 1 Mod Foundation | dura | o Kernel chama o contrato como sistema `HostOnly` (ADR-0001); `ModConfig` e `assets/data` entregam a tabela de tiers e os valores de Tuning Knobs | ADR-0001 |
 | 2 Neural Brain Library | dura | `Score`, `Policy` e `BrainState` (ADR-0002); o `Golemancy.Contract` referencia o `Golemancy.Brain`, nunca o contrário. **Exige** a criação com entradas reservadas em peso zero (Open Questions) | ADR-0002 |
-| 5 Entidade do golem | dura (pelo adaptador) | identidade, tier, estado, último tile, **onde as permissões de venda e o `BrainState` ficam guardados** | `golem-entity.md` |
+| 5 Entidade do golem | dura (pelo adaptador) | identidade, mestre, tier, estado, os dois últimos tiles, **onde o `BrainState` fica guardado** | `golem-entity.md` |
+| 6 Persistência | dura | as **permissões de venda por jogador mestre**, o índice da decisão no dia, e a regra "mesmo hash, manifesto diferente = compatível" | `golem-entity.md` |
 | 8 Área de trabalho | dura, provisória | os tiles da área e `InArea(tile)`, mais uma **versão da área** que muda quando ela é editada (invalida decisões, caso 14) | `work-area.md` |
 | 9 Corpo-ferramenta | dura, provisória | reserva e capacidade de água, itens e capacidade da bolsa, tier | `farm-tasks.md` |
-| 12 Sessão de demonstração | leve, provisória | o aviso "o jogador entregou o item X com este golem seguindo", que cria a permissão. Sem ele o golem simplesmente nunca vende (o padrão seguro) | `follow-and-capture.md` |
-| 7 Locomoção | leve | a **mesma função de passabilidade** que o A\* usa. Se divergirem, `Unreachable` e o custo em passos mentem sobre o que o golem consegue andar | `locomotion.md` |
+| 12 Sessão de demonstração | leve, provisória | o aviso "o jogador entregou o item X com um golem dele seguindo", que cria a permissão do mestre. Sem ele o golem simplesmente nunca vende (o padrão seguro). A proteção contra ensino acidental (uma entrega sem querer) é do 12 | `follow-and-capture.md` |
+| 7 Locomoção | dura (invariante) | a **mesma passabilidade, vizinhança e regra de ponto de ação** que o A\* usa (regra 7). Se divergirem, `Unreachable` e o custo em passos mentem sobre o que o golem consegue andar, e o AC-20a falha | `locomotion.md` |
 
 ### Dependem deste documento (downstream)
 
 | Sistema | Tipo | O que consome |
 |---|---|---|
-| 17 Loop de trabalho | dura | `Decide(golem)`; devolve o resultado de cada ação para o registro; dono das reservas de tile |
+| 17 Loop de trabalho | dura | `Decide(golem)`; devolve o resultado de cada ação para o registro; dono das reservas de tile, de Pausada e Interrompida, e da **fila de decisões** (requisito deste documento: no máximo `max_decisions_per_tick` decisões no mesmo tick; o golem na fila mostra "pensando", nota C10) |
 | 18 Aprendizado | dura | os registros completos, o **casador** de ações do jogador, o hash do layout |
 | 19 Pipeline do cérebro inicial | dura | o contrato e a rede num mundo simulado (o mesmo código do jogo) |
-| 24 Motivos de travamento | dura (para a função dele) | a lista de cortes e o motivo principal de cada um |
-| 22 Expressão do aprendizado | leve | `doubt`, o resultado e a marca `NoWork` |
+| 24 Motivos de travamento | dura (para a função dele) | a lista de cortes, o motivo principal de cada tipo, os tipos de item sem permissão e `BrainUnavailable(motivo)` |
+| 22 Expressão do aprendizado | leve | `doubt`, o resultado, a marca `NoWork` e o resumo multiplayer por golem; dono do limiar do emote e de `hesitate_max` |
+| 25 Menu do golem | leve | a lista de permissões do mestre e a revogação por item |
 | 26 Inspetor do cérebro | leve | o registro inteiro (candidatos, notas, cortes, features) |
 | 27 Tiers (Vertical Slice) | dura quando chegar | a tabela de tiers e a **liberação** das posições reservadas do layout |
 | 30 Agendador global (Vertical Slice) | leve | o orçamento de tempo das decisões (hoje cada decisão custa o necessário, limitada por `max_candidates`) |
@@ -308,9 +382,13 @@ Todas as dependências abaixo são **duras**, exceto onde marcadas "leve". Os GD
 
 O que este documento espera dos GDDs que ainda não existem:
 - **8:** `AreaTiles()`, `InArea(tile)`, `AreaVersion`.
-- **9:** `WaterLeft`, `WaterCap`, `BagItems` (tipo e quantidade), `BagCapacity`, `Tier`.
-- **12:** evento `TaughtSell(golemId, itemId)`, só do lado do anfitrião.
-- **5:** `GolemId`, `Tier`, leitura e escrita das permissões, `LastActedTile`, armazenamento do `BrainState`.
+- **9:** `WaterLeft`, `WaterCap`, `BagItems` (pilhas por item, quantidade e espaço por pilha), `BagCapacity` (em espaços), `Tier`; eventos de mudança da reserva e da bolsa.
+- **12:** evento `TaughtSell(teacherId, itemId)`, só do lado do anfitrião.
+- **5:** `GolemId`, `TeacherId`, `Tier`, `LastActedTiles` (os dois últimos de hoje), `DecisionIndexOfDay`, armazenamento do `BrainState`.
+- **6:** leitura, escrita e revogação das permissões de venda por `teacherId`; a regra de compatibilidade do manifesto.
+- **7:** a função de passabilidade, a vizinhança e a regra de ponto de ação por tipo de alvo.
+- **17:** evento de reserva de tile liberada; a fila de decisões.
+- **Crop:** `HarvestItemId(tile)` (o adaptador do Stardew lê do jogo; o harness simula).
 
 Quando esses GDDs forem escritos, devem listar este documento como dependente e confirmar ou corrigir estas interfaces.
 
@@ -324,8 +402,8 @@ Os botões ficam em `assets/data/decision.json` (dados de balanceamento, ADR-000
 
 | Botão | Padrão | Faixa segura | Aspecto do jogo | Se alto demais | Se baixo demais |
 |---|---|---|---|---|---|
-| `temperature` | 0,35 *(provisório; valor do protótipo)* | 0 – 2 | quão fielmente ele repete o que aprendeu | acima de ~1 ele vira quase aleatório e os "erros" parecem bug | em 0 é sempre a melhor nota: previsível, sem o "às vezes escolhe diferente" |
-| `doubt_spread` | 3 | 0,5 – 10 | com que frequência ele mostra dúvida | quase todo golem parece inseguro, até o treinado | nenhum golem hesita, e a hesitação do pilar *Mentes Visíveis* some |
+| `temperature` | 0,35 *(provisório; valor do protótipo)* | 0 – 2 | quão fielmente ele repete o que aprendeu **e** quanto ele mostra dúvida (D1) | acima de ~1 ele vira quase aleatório, os "erros" parecem bug e todo golem parece inseguro | em 0 é sempre a melhor nota: previsível, sem o "às vezes escolhe diferente", e só hesita em empate exato |
+| `min_p` | 0,05 | 0 – 0,5 | quantas alternativas fracas ainda podem ser sorteadas | só sobram as quase iguais à melhor; o "às vezes escolhe diferente" fica raro | em 0, com 50 candidatos, a cauda leva até ~14% das escolhas para fora do estilo |
 | `max_candidates` | 50 | 16 – 200 | custo de cada decisão e o que a poda corta | o custo cresce quase linear e pode estourar a meta com 8 golens | a poda corta demais e a escolha de alguns estilos some do conjunto |
 | `max_refill_sources` | 4 | 1 – 4 | quantas fontes de água ele considera | (no teto: ocupa até 4 dos 8 lugares dos candidatos que não são tile) | com 1, o jogador não consegue ensinar a preferir uma fonte |
 | `d_max` | 40 | 10 – 100 | até onde a distância "importa" | achata as diferenças perto do golem | tudo satura em "longe" |
@@ -333,12 +411,19 @@ Os botões ficam em `assets/data/decision.json` (dados de balanceamento, ADR-000
 | `wait_ticks` | 60 (1 s) | 10 – 600 | o ritmo do golem ocioso ou travado | demora a notar trabalho novo (mitigado: uma mudança no mundo o acorda, caso 2) | decide demais por segundo e treme |
 | `revalidate_ticks` | 30 | 10 – 120 | o quão cedo ele percebe que o alvo mudou | anda até o fim por um alvo que já era | o custo extra de rodar a máscara toda hora |
 | `max_consecutive_invalidations` | 3 | 1 – 10 | quando ele desiste e espera | gira muitas vezes antes de esperar | espera ao menor imprevisto |
+| `wake_min_ticks` | 10 | 1 – 60 | o intervalo mínimo entre despertares por evento | demora a reagir a uma permissão nova | um evento que dispara todo tick faz o golem decidir todo tick |
+| `max_consecutive_failures` | 3 | 1 – 10 | quando uma rede quebrada põe o golem em Falha | o log e o registro enchem antes de parar | um erro passageiro já põe o golem em Falha |
+| `fault_backoff_ticks` | 600, dobrando até 36.000 | 60 – 36.000 | o intervalo entre tentativas de um golem em Falha | demora a voltar depois de um conserto | tenta e falha o tempo todo |
+
+`max_decisions_per_tick` (padrão 2) é requisito deste documento, mas o botão mora no sistema 17 (a fila de decisões).
 
 **Botões que interagem:**
-- `max_candidates` e `doubt_spread`: a mediana da dúvida é calculada sobre o conjunto podado (viés conhecido na D1), então mexer num muda o efeito do outro. Calibrar os dois **juntos**, no primeiro jogável.
+- `temperature` e `min_p`: os dois decidem o que o golem faz **e** a dúvida que ele mostra (D1). Calibrar os dois **juntos**, no primeiro jogável, com o limiar do emote e `hesitate_max` do sistema 22.
 - `d_max` e `dir_scale`: dependem do tamanho típico de uma área; se as áreas crescem (tiers altos), os dois precisam subir, ou as features saturam.
 - `wait_ticks` e `max_consecutive_invalidations`: um valor alto do segundo com um baixo do primeiro faz o golem girar quase a cada tick.
-- `temperature` e `doubt_spread`: a dúvida é calculada sobre as notas, **independente** da temperatura. Mas os dois decidem juntos se o golem "parece seguro": mexer só na temperatura muda o que ele faz, sem mudar a dúvida que ele mostra.
+- `max_candidates` e o tamanho dos canteiros: abaixo de ~20 candidatos de tile, as cotas de estilo da poda (D3) somem e só os mais próximos ficam.
+
+Valores fora da faixa segura são presos à faixa na carga, com um aviso no log (AC-24).
 
 **Botões que são de outros documentos (apontados, não duplicados):**
 - tabela de atividades por tier: sistema 27 (Tiers) e o quick-spec `golem-activities-and-tiers.md`;
@@ -346,7 +431,7 @@ Os botões ficam em `assets/data/decision.json` (dados de balanceamento, ADR-000
 - tamanho da camada escondida e demais hiperparâmetros da rede: `assets/data/brain.json` (ADR-0002);
 - orçamento de treino da noite: ADR-0001 (`NightTrainingBudgetMs`, em `ModConfig`).
 
-**Não são botões (constantes de design):** o número de posições do layout (83, muda só por emenda com novo hash), o teto de 4 tipos de item por entrega e a lista de motivos de corte.
+**Não são botões (constantes de design):** o número de posições do layout (83, muda só por emenda com novo hash), o teto de 4 tipos de item por entrega e a lista de motivos de corte. `doubt_spread` foi **retirado** na revisão de 2026-11-28 (a dúvida nova não tem escala própria).
 
 ## Visual/Audio Requirements
 
@@ -355,10 +440,13 @@ O contrato não desenha nada, mas decide os **eventos** que a apresentação (si
 | Evento do contrato | O que o jogador vê | Regra do art bible |
 |---|---|---|
 | Decisão tomada | O golem olha para o alvo antes de andar | 5.3: o olhar vai para a tarefa no trabalho |
-| Dúvida alta (`doubt` acima de ~0,55) | Emote vanilla "?" e uma pausa antes de agir, proporcional à dúvida | 1.2, Princípio 1: postura e ritmo antes de número; emotes vanilla antes de qualquer quadro novo |
-| Travado | Animação "Travado (murchar)" e o olhar na **causa**: na água se `NoWater`, na bolsa se `BagFull` ou `NotTaughtToSell`, na área se `NoTargetInArea` | 5.3 e 5.4 |
+| **Dividido** (dúvida alta, `doubt` acima de ~0,55; limiar do sistema 22) | Emote vanilla "?" e uma pausa antes de agir, proporcional à dúvida | 1.2, Princípio 1: postura e ritmo antes de número; emotes vanilla antes de qualquer quadro novo |
+| **Bloqueado** (Travado, com causa) | Animação "Travado (murchar)" e o olhar na **causa**: na água se `NoWater`, na bolsa se `BagFull` ou `NotTaughtToSell`, no caminho se `Unreachable`. **Nunca** o emote "?" da dúvida | 5.3 e 5.4 |
 | Invalidado | Uma pausa curta e o emote "..." antes de reorientar | emotes vanilla |
-| `NoWork` | A vida ociosa (enfeite) do sistema 22 | 5.4: Idle e Sentar |
+| **Sem trabalho** (`NoWork`) | A vida ociosa (enfeite) do sistema 22; nunca o murchar | 5.4: Idle e Sentar |
+| Em falha (`BrainUnavailable`) | Fica parado em Idle, sem emotes repetidos; o texto é do sistema 24 | 5.4 |
+
+Os três estados que o jogador precisa distinguir (**dividido**, **bloqueado** e **sem trabalho**) têm sinais diferentes, para que a dúvida do pilar *Mentes Visíveis* não se confunda com um bloqueio de regra.
 
 - **Sem quadros novos:** tudo reutiliza Idle, Andar e Travado. A hesitação é *timing* e emote, e nunca uma pose nova.
 - **O âmbar fica só no núcleo** (Princípio 3): nenhum evento do contrato usa âmbar em VFX ou UI. Quem mapeia a confiança no núcleo é o sistema 22, a partir de `doubt`.
@@ -370,7 +458,7 @@ O contrato não desenha nada, mas decide os **eventos** que a apresentação (si
 
 | Alvo | Valor | Medido por |
 |---|---|---|
-| Custo da decisão (compute) | imperceptível: no máximo 1 ms por decisão, e o golem nunca congela esperando o cérebro (nota C10) | AC-20 |
+| Custo da decisão (compute) | média ≤ 0,2 ms só no contrato (geração, máscara, poda, features, rede) e **p99 ≤ 1 ms** com a fotografia do adaptador, com 50 candidatos; no máximo `max_decisions_per_tick` (2) decisões no mesmo tick, e o golem na fila nunca congela (nota C10) | AC-20b |
 | Intervalo entre terminar uma ação e começar a próxima (golem seguro, `doubt ≤ 0,15`) | no máximo 0,25 s, sem pausa artificial | playtest |
 | Pausa visível de dúvida | de 0 s quando seguro até `hesitate_max` com dúvida total (1,3 s no protótipo; dono: sistema 22) | playtest |
 | Reação a uma permissão recém-ensinada | o golem decide de novo no mesmo tick (caso 2) e reage visivelmente em até 0,5 s | playtest |
@@ -381,8 +469,8 @@ A **diferença de ritmo entre novato e mestre** (pausas longas contra ritmo cons
 ## UI Requirements
 
 O contrato não tem tela própria. Ele alimenta três lugares:
-- **Menu do golem (25):** mostra as **permissões de venda** por tipo de item (ícone vanilla e nome) e um "esquecer" por item ou todas. Sem números, em texto i18n.
-- **Motivos de travamento (24):** lê a lista de cortes do registro e escolhe o que mostrar, em texto diegético.
+- **Menu do golem (25):** mostra as **permissões de venda do mestre** por tipo de item (ícone vanilla e nome, "o que [mestre] me ensinou a vender") e um "esquecer" por item ou todas, que vale para todos os golens do mestre. Sem números, em texto i18n.
+- **Motivos de travamento (24):** lê a lista de cortes do registro e escolhe o que mostrar, em texto diegético; no `BagFull` com itens sem permissão, nomeia os tipos ("não sei vender X"); em Falha, mostra `BrainUnavailable`.
 - **Inspetor (26):** só em modo de desenvolvedor; mostra candidatos, notas, cortes e features.
 
 > **📌 UX Flag — Brain Decision Contract:** este sistema tem requisitos de UI (a lista de permissões no menu do golem e os motivos de travamento). Na fase de Pré-Produção, rode `/ux-design` para cada tela antes de escrever épicos. As histórias de UI devem citar `design/ux/[tela].md`.
@@ -397,55 +485,71 @@ O contrato não tem tela própria. Ele alimenta três lugares:
 | o ocioso e a vida ociosa | `design/gdd/systems-index.md` | nota C6; sistema 22 | entrega ao sistema 22 |
 | o risco de layout salvo | `design/gdd/systems-index.md` | risco "Feature Extractor + Tiers" | mitigação (reservas em peso zero) |
 | motivos de travamento | `design/gdd/systems-index.md` | sistema 24 | consumidor |
-| a dúvida por separação das notas | protótipo `golemancy-golem-aprendiz` | `doubt_spread = 3`, `temperature = 0,35`, `hesitate_max = 1,3` | valores de partida testados |
+| a dúvida e a temperatura | protótipo `golemancy-golem-aprendiz` | `temperature = 0,35`, `hesitate_max = 1,3` (o `doubt_spread = 3` do protótipo foi retirado com a nova D1) | valores de partida testados |
+| a revisão de 2026-11-28 | `design/gdd/reviews/brain-decision-contract-review-log.md` | 15 itens obrigatórios e as decisões Q1–Q4 | histórico |
 | a regra visual | `design/art/art-bible.md` | 1.2, 3.4, 5.3, 5.4 | restrição |
 | ordem do ciclo, `HostOnly`, `ModConfig` | `docs/architecture/adr-0001-mod-foundation.md` | Kernel, pipeline da noite | restrição técnica |
 | rede, `BrainState`, `Policy`, hash do layout | `docs/architecture/adr-0002-neural-brain-library.md` | `Golemancy.Brain` | restrição técnica |
 
 ## Acceptance Criteria
 
-Cada critério traz o preparo no GIVEN, um THEN mensurável e o tipo de evidência: **[Unitário]** (lógica e fórmulas, teste automático), **[Harness]** (mundo simulado, o mesmo código do jogo), **[Integração]** (adaptador real do Stardew) ou **[Playtest]**.
+Cada critério traz o preparo no GIVEN, um THEN mensurável e o tipo de evidência: **[Unitário]** (lógica e fórmulas, teste automático em `tests/unit/brain-decision-contract/`), **[Harness]** (mundo simulado, o mesmo código do jogo, sementes fixas), **[Integração]** (adaptador real do Stardew, log retido), **[Benchmark]** (relatório em `production/qa/evidence/perf-brain-decision-[data].md`, não bloqueia o CI) ou **[Playtest]** (protocolo e evidência retidos em `production/qa/evidence/`). Os mundos de teste são fixtures em arquivo, e não números soltos no teste.
 
 ### Regras da Seção C
 
-- **AC-1 (regra 1) [Unitário].** GIVEN um golem executando uma ação, WHEN passam 600 ticks, THEN nenhuma decisão é produzida para ele. GIVEN um golem ocioso, WHEN um pedido chega, THEN sai exatamente uma decisão por pedido.
-- **AC-2 (regra 2) [Unitário].** GIVEN um mundo simulado com 20 tiles secos, 1 lago e um golem com água 4/8, WHEN uma decisão roda, THEN um espião confirma os seis passos na ordem (fotografia, geração, máscara, poda, pontuação, escolha) e o `DecisionRecord` traz candidatos, notas, cortes e escolha.
-- **AC-3 (regra 3) [Unitário].** GIVEN um mundo em que todo tipo, menos `wait`, é cortado, WHEN uma decisão roda, THEN o conjunto é `{wait}`, a escolha é `wait`, o estado é Travada e o registro lista os motivos principais. Em qualquer mundo, `wait` nunca é cortado.
+- **AC-1 (regra 1) [Unitário].** GIVEN um golem executando uma ação, WHEN passam 600 ticks, THEN nenhuma decisão é produzida para ele. GIVEN um golem ocioso, WHEN um pedido chega, THEN sai exatamente uma decisão por pedido, e um segundo pedido durante a primeira é recusado.
+- **AC-2 (regra 2) [Unitário].** GIVEN um mundo simulado com 20 tiles secos, 1 lago, bolsa vazia, nada maduro e um golem com água 4/8, WHEN uma decisão roda, THEN um espião confirma os seis passos na ordem (fotografia, geração, máscara, poda, pontuação, escolha), com a poda chamada uma vez e sem remover nada; o registro traz 22 candidatos (20 `water`, 1 `refill`, 1 `wait`), cortes `{harvest: NoTargetInArea, deliver: NoTargetInArea}` e a escolha.
+- **AC-3 (regra 3) [Unitário].** GIVEN um mundo com reserva 0 e lago inalcançável, bolsa cheia de itens sem permissão e uma cultura madura, WHEN uma decisão roda, THEN o conjunto é `{wait}`, o estado é **Travada** e os motivos são `water: NoWater`, `refill: Unreachable`, `harvest: BagFull`, `deliver: NotTaughtToSell`. GIVEN uma área sem culturas e bolsa vazia, THEN o estado é **SemTrabalho**, e não Travada. Propriedade: em 1.000 mundos gerados com sementes fixas, `wait` está sempre no conjunto.
 - **AC-4 (regra 4) [Unitário].** GIVEN o layout v1 e o tier Pedra, THEN há exatamente 18 posições de tipo (5 em uso, 13 reservadas), só existem fontes para `water`, `refill`, `harvest`, `deliver` e `wait`, e `till` nunca aparece como candidato.
-- **AC-5 (regra 5) [Unitário].** Um caso por motivo: reserva 0 corta `water` com `NoWater`; reserva cheia corta `refill` com `ReserveFull`; bolsa cheia corta `harvest` com `BagFull`; um tile cercado de pedras gera um candidato `Unreachable`; `till` no tier Pedra dá `KindNotInTier`; sem nada maduro, `harvest` dá `NoTargetInArea`. Com dois motivos aplicáveis, vale o primeiro da ordem da tabela. Um tile de cultura molhado **continua candidato**, com `is_wasteful = 1`.
-- **AC-6 (regra 6) [Unitário].** GIVEN 3 tipos de item na bolsa e permissão só para nabo, WHEN uma decisão roda, THEN só há `deliver` de nabo e os outros dois estão cortados com `NotTaughtToSell`. GIVEN nenhuma permissão e a bolsa cheia, THEN o golem trava com `BagFull`. GIVEN o evento `TaughtSell(golem, couve-flor)`, THEN um golem travado decide de novo no mesmo tick e `deliver` de couve-flor aparece. A permissão nunca vale para itens fora da bolsa do golem.
-- **AC-7 (regra 7) [Unitário].** GIVEN 60 tiles secos, 2 fontes, 1 tipo a entregar e `max_candidates = 50`, THEN o conjunto tem no máximo 50, contém `wait`, as 2 fontes e a entrega, e inclui os 12 tiles mais próximos do golem, os 12 mais próximos do último tile, os 12 primeiros por linha e os 12 primeiros por coluna. Com 50 candidatos ou menos, não há poda. Um tile reservado por outro golem não é gerado.
-- **AC-8 (regra 8) [Unitário].** GIVEN um candidato escolhido cujo alvo o jogador colhe durante o caminho, WHEN passam `revalidate_ticks`, THEN a ação é cancelada, o resultado é `Invalidated(TargetGone)` e uma nova decisão começa. GIVEN 3 invalidações seguidas, THEN o golem espera `wait_ticks` antes de decidir de novo.
-- **AC-9 (regra 9) [Unitário].** GIVEN o layout v1, THEN o vetor tem 83 posições (30 em uso, 53 reservadas), o hash é o mesmo em processos diferentes (valor fixo no teste) e liberar uma posição reservada muda o hash. Uma rede criada com as reservadas em peso zero dá as mesmas notas (tolerância 1e-6) antes e depois de a posição ser liberada, com a feature nova diferente de zero.
-- **AC-10 (regra 10) [Harness].** GIVEN os professores do Spike 3 (mais perto, ordem de leitura, zigue-zague) e 2 dias de demonstração a partir do cérebro inicial, WHEN o golem decide em 30 dias novos, THEN a concordância é de pelo menos 95% (ordem de leitura) e 85% (zigue-zague). Os ranks calculados antes da poda **não mudam** quando `max_candidates` muda.
-- **AC-11 (regra 11) [Unitário].** GIVEN uma decisão com 34 candidatos, THEN o registro leve não tem features, o completo tem 34×83 valores, e o registro faz ida e volta em JSON sem perda, com a origem correta.
+- **AC-5 (regra 5) [Unitário].** Um caso por motivo: reserva 0 corta `water` com `NoWater`; reserva cheia corta `refill` com `ReserveFull`; um tile cercado de pedras gera um candidato `Unreachable`; `till` no tier Pedra dá `KindNotInTier`; sem nada maduro, `harvest` dá `NoTargetInArea`. Pares vizinhos: `KindNotInTier` + `NoTargetInArea` → `KindNotInTier`; `NoTargetInArea` + `NoWater` → `NoTargetInArea`. Um tile de cultura molhado **continua candidato**, com `is_wasteful = 1`. Todos os candidatos de um tipo `Unreachable` → o motivo do tipo é `Unreachable` (caso 7).
+- **AC-6a (regra 6) [Unitário].** GIVEN 3 tipos de item na bolsa e permissão do mestre só para nabo, WHEN uma decisão roda, THEN só há `deliver` de nabo e os outros dois estão cortados com `NotTaughtToSell`. GIVEN nabo no baú e no inventário do jogador, e não na bolsa, THEN há 0 candidatos `deliver`.
+- **AC-6b (regra 6) [Unitário].** GIVEN dois golens A e B do mesmo mestre, travados por `NotTaughtToSell`, WHEN chega `TaughtSell(mestre, couve-flor)`, THEN **os dois** decidem de novo no mesmo tick (respeitando `wake_min_ticks`) e `deliver` de couve-flor aparece nos dois. GIVEN um golem C de outro mestre, THEN C continua cortado. GIVEN a revogação de couve-flor no menu, THEN a próxima decisão de A e de B corta couve-flor com `NotTaughtToSell`. GIVEN o cérebro de A voltando ao inicial, THEN as permissões do mestre continuam.
+- **AC-6c (regra 6, caso 13) [Unitário].** GIVEN a bolsa cheia de 2 tipos sem permissão e culturas maduras, THEN o estado é Travada, o motivo do tipo `harvest` é `BagFull`, o registro lista os 2 tipos sem permissão, e o `doubt` gravado não é usado como causa (o estado não é "dividido"). GIVEN a bolsa sem espaço livre mas com uma pilha de nabo com espaço, THEN a colheita de nabo é legal e a de abóbora é cortada por `BagFull` (caso 13a).
+- **AC-7a (regra 7, D3) [Unitário].** GIVEN a fixture "canteiro retangular" com 60 tiles secos (as quatro cotas se sobrepõem), 2 fontes, 1 tipo a entregar e `max_candidates = 50`, THEN o total é exatamente 50, contém `wait`, as 2 fontes e a entrega, contém as 4 cotas de 11 tiles, e o restante são os tiles mais próximos do golem por passos, com desempate pela ordem de leitura.
+- **AC-7b (D3) [Unitário].** GIVEN a fixture "cotas disjuntas" (as quatro cotas de 11 não se sobrepõem, união 44), THEN os 44 membros de cota estão todos no conjunto e as 2 vagas restantes são as mais próximas do golem. Nenhum membro de cota é removido em nenhuma das 1.000 fixtures geradas.
+- **AC-7c (regra 7) [Unitário].** GIVEN exatamente 50 candidatos, THEN não há poda; GIVEN 51, THEN há poda. GIVEN 5 fontes de água, THEN só as 4 de menor custo são candidatas. GIVEN 6 tipos de item com permissão na bolsa, THEN só os 4 de maior quantidade (empate: menor id) viram candidatos. GIVEN metade dos tiles molhados, THEN nenhum tile molhado ocupa uma vaga de cota. GIVEN `has_last = 0`, THEN o ranking do último tile é pulado e sua cota vai para o preenchimento. Um tile reservado por outro golem não é gerado e não gera motivo de corte.
+- **AC-8 (regra 8) [Unitário].** GIVEN um candidato escolhido cujo alvo o jogador colhe durante o caminho, WHEN passam `revalidate_ticks`, THEN a ação é cancelada, o resultado é `Invalidated(TargetGone)` e uma nova decisão começa. GIVEN o mesmo alvo colhido no tick da chegada, THEN o mesmo resultado na chegada. GIVEN outro golem rega o tile alvo, THEN a ação **não** é invalidada. GIVEN 3 invalidações seguidas, THEN o golem fica em Esperando por `wait_ticks`. GIVEN 2 invalidações, um `Done` e 1 invalidação, THEN não há espera forçada.
+- **AC-9 (regra 9) [Unitário].** GIVEN o layout v1, THEN o vetor tem 83 posições (32 em uso, 51 reservadas) e o hash é o mesmo em processos diferentes (valor fixo no teste). Liberar uma posição reservada muda o manifesto e **não** muda o hash; trocar a ordem ou o identificador de uma posição muda o hash. GIVEN um cérebro criado pelo harness, THEN todo peso de entrada reservada é 0, e continua 0 depois de 1.000 passos de treino. GIVEN esse cérebro e uma posição recém-liberada com feature diferente de zero, THEN as notas são as mesmas de antes (tolerância 1e−6).
+- **AC-10a (regra 10) [Unitário].** GIVEN a fixture de 80 tiles com tiles molhados e secos, WHEN `max_candidates` ∈ {16, 50, 200}, THEN as features de rank de todo tile mantido são idênticas bit a bit nas três execuções. GIVEN um tile reservado por outro golem ou cortado por `Unreachable`, THEN os ranks dos outros tiles não mudam.
+- **AC-10b (regra 10) [Harness, provisório].** Métrica: fração das decisões em que a escolha com `T = 0` é igual à ação do professor. GIVEN os professores do Spike 3 (mais perto, ordem de leitura, zigue-zague), 2 dias de demonstração a partir do cérebro inicial, 10 sementes fixas e `TrainerSettings` fixos, WHEN o golem decide em 30 dias simulados, THEN a concordância por professor é pelo menos a concordância medida no Spike 3 menos 5 pontos (os números do Spike 3 são gravados neste documento antes de o critério bloquear); e um cérebro treinado no professor X concorda com o professor Y pelo menos 20 pontos a menos que com X. Fica ADVISORY até o `learning-pipeline.md` existir.
+- **AC-10c (Player Fantasy, canteiro novo) [Harness].** GIVEN um cérebro treinado em ordem de leitura no canteiro A (6×10), WHEN ele trabalha no canteiro B (formato em L, 40 tiles, nunca visto), THEN pelo menos 18 das primeiras 20 regas, em cada uma de 10 sementes, regam o tile seco de menor índice na ordem de leitura.
+- **AC-11 (regra 11) [Unitário].** GIVEN uma decisão com 34 candidatos, THEN o registro leve não tem features, o completo tem 34×32 valores, e o registro faz ida e volta em JSON exata (formato de float de ida e volta), para as 3 origens e os 4 resultados. GIVEN um golem travado por 600 ticks sem mudança, THEN só um registro de travamento é gravado.
 
 ### Fórmulas da Seção D
 
-- **AC-12 (D1) [Unitário].** `n = 1` → `doubt = 0`; `n = 2` com `[2,5; −0,5]` → separação 3,0 e `doubt = 0`; `[4,2; 1,1; 0,9; 0,4; −0,3]` → separação 3,3 e `doubt = 0`; `[1,2; 1,1; 1,0; 0,9; 0,8]` → `doubt = 0,93` (±0,01); notas todas iguais → `doubt = 1`; `doubt_spread = 0,5` não divide por zero.
-- **AC-13 (D2) [Unitário].** `[3,0; 2,5; 0,5]` com `T = 0,5` → `p ≈ [0,727; 0,267; 0,005]` (±0,001); `T = 0` escolhe a maior nota; empate exato entre `wait` e um tile com `T = 0` escolhe o tile; uma diferença de 1.000 entre notas não gera estouro nem `NaN`.
-- **AC-14 (D3) [Unitário].** `max_candidates = 50`, 2 fontes e 1 entrega → `T_tile = 46` e `q = 12`; `max_candidates = 16` com 8 que não são tile → `T_tile = 7`; o total mantido nunca passa de `max_candidates`.
-- **AC-15 (D4 e D5) [Unitário].** `rank_norm` com `n = 1` dá 0, e com `n = 5` e índice 2 dá 0,5; `steps = 80` com `d_max = 40` dá `dist_norm = 1`; `time_frac` vale 0 às 6:00, 0,5 às 16:00 e 1 às 26:00.
+- **AC-12 (D1) [Unitário].** Com `T = 0,35`: `n = 1` → `doubt = 0`; `[5; 5; 0; 0; 0]` → `doubt ≥ 0,99`; `[4,2; 1,1; 0,9; 0,4; −0,3]` → `doubt ≤ 0,01`; `[1,2; 1,1; 1,0; 0,9; 0,8]` → `doubt = 0,92 (±0,01)`; `[3,0; 2,5; 0,5]` → `doubt = 0,39 (±0,01)`; `[2,5; −0,5]` → `doubt ≤ 0,01`. Paridade: `[5; 5; 0]` e `[5; 5; 0; 0]` dão o mesmo `doubt` (±0,01). Com `T = 0`: empate exato entre as duas melhores → 1, senão 0. A saída está sempre em [0, 1].
+- **AC-13 (D2) [Unitário].** `[3,0; 2,5; 0,5]` com `T = 0,5` e `min_p = 0` → `p ≈ [0,727; 0,268; 0,005]` (±0,001); com `min_p = 0,05` → `p ≈ [0,731; 0,269; 0]`. 50 candidatos com 49 notas 2 abaixo da melhor e `T = 0,35`: sem corte, `p_max ≈ 0,86`; com `min_p = 0,05`, `p_max = 1`. `T = 0` escolhe a maior nota e não consome sorteio; empate exato entre `wait` e um tile com `T = 0` escolhe o tile, e entre dois tiles escolhe o de menor custo, depois o primeiro gerado. Diferenças de 1.000 e de 10.000 entre notas, e `T = 1e−6`, não geram estouro nem `NaN`. Com sorteios `u` injetados, a escolha segue a soma acumulada em ordem de geração; com `u` acima da soma arredondada, vale o último com `p > 0`. Em 10.000 sorteios com semente fixa, a frequência de cada candidato fica a ±0,02 de `p`.
+- **AC-14 (D3) [Unitário].** `max_candidates = 50`, 2 fontes e 1 entrega, só `water` → `T_tile = 46` e `q = 11`; com 30 `water` e 10 `harvest` gerados → `T_water = 35`, `T_harvest = 11`, `q = 8` e `2`; `max_candidates = 16` com 8 que não são tile → `T_tile = 7` e `q = 1`. Propriedade: em 1.000 entradas com semente fixa, o total mantido nunca passa de `max_candidates` e `4 · q_k ≤ T_k`.
+- **AC-15 (D4) [Unitário].** `rank_norm` com `n = 1` dá 0, com `n = 5` e índice 2 dá 0,5, e sem rank dá 1; `steps = 80` com `d_max = 40` dá `dist_norm = 1`; `dy` de um tile 15 acima com `dir_scale = 10` dá −1; `last_dist` com Manhattan 25 e `dir_scale = 10` dá 1; `time_frac` vale 0 às 6:00, 0,5 às 16:00 e 1 às 26:00; frações com denominador 0 dão 0.
+- **AC-15b (D5) [Unitário].** GIVEN a fixture "vetor dourado" (um mundo fixo com um candidato de cada tipo), THEN as 83 posições de cada candidato são iguais às do arquivo de referência, inclusive: `is_needed` de `wait` = 0, ranks de `refill`/`deliver`/`wait` = 1, `item_fraction` só em `deliver` e em [0, 1], `last_dir_*` = 0 com menos de duas ações no dia, e todas as reservadas = 0.
 
 ### Casos de borda que poderiam ir quebrados
 
-- **AC-16 (caso 3) [Unitário].** GIVEN uma rede que lança exceção em `Score`, WHEN o golem decide, THEN a escolha é `wait`, o resultado é `Failed`, o log recebe uma entrada e nenhuma exceção escapa do contrato.
-- **AC-17 (caso 4) [Unitário].** GIVEN um cérebro com `LayoutHash` diferente do atual, THEN nenhuma pontuação acontece, o golem fica parado e o registro marca `Failed`.
-- **AC-18 (casos 18 e 19) [Unitário].** GIVEN uma ação do jogador legal mas podada, WHEN o registro `Demonstration` é montado, THEN o candidato correspondente entra no conjunto de treino. GIVEN uma ação ilegal, THEN o casador devolve "sem correspondência" e o contador de descartadas sobe 1.
-- **AC-19 (caso 25) [Unitário].** GIVEN nenhum trabalho e a reserva não cheia, WHEN o golem escolhe `wait`, THEN o registro traz `NoWork`.
+- **AC-16 (caso 3) [Unitário].** GIVEN uma rede que lança exceção em `Score`, ou devolve `NaN`, `+Inf` ou `−Inf`, WHEN o golem decide, THEN a escolha é `wait`, o resultado é `Failed(BrainError)` e nenhuma exceção escapa do contrato. GIVEN 3 falhas seguidas, THEN o golem entra em Falha com `BrainUnavailable(BrainError)`, nenhuma decisão é pedida antes de `fault_backoff_ticks`, o intervalo dobra a cada nova falha até o teto, e o log recebe exatamente 1 entrada de erro ao entrar em Falha.
+- **AC-17 (caso 4) [Unitário].** GIVEN um cérebro com `LayoutHash` diferente do atual, THEN o espião de `Score` tem 0 chamadas, o registro marca `Failed(LayoutMismatch)` e a escolha `wait`, o golem fica em Falha com `BrainUnavailable(LayoutMismatch)`, o executor recebe 0 comandos de ação nos 600 ticks seguintes, e o log recebe no máximo 1 entrada. GIVEN o `BrainState` trocado por um de hash certo, THEN a decisão seguinte pontua normalmente. GIVEN o mesmo hash e outro manifesto, THEN a decisão pontua normalmente.
+- **AC-18 (casos 18 e 19) [Unitário, provisório até o `learning-pipeline.md`].** GIVEN 60 tiles, 50 mantidos e uma ação do jogador num tile podado, WHEN o registro `Demonstration` é montado, THEN o conjunto de treino tem 51 candidatos e o rótulo é o tile do jogador. GIVEN uma ação ilegal, THEN o casador devolve "sem correspondência" e o contador de descartadas sobe 1.
+- **AC-19 (caso 25) [Unitário].** GIVEN nenhum trabalho, nada a entregar e a reserva **não** cheia (então `refill` é legal), WHEN o golem escolhe `wait`, THEN o registro traz `NoWork` e o estado é SemTrabalho. GIVEN o mesmo mundo com a reserva cheia, THEN o mesmo resultado.
+- **AC-19b (casos 2, 20, 21, 22) [Unitário].** GIVEN um golem travado por `NoWater`, WHEN a reserva muda, THEN ele decide de novo no mesmo tick; GIVEN 5 eventos em 5 ticks seguidos, THEN ele decide no máximo uma vez a cada `wake_min_ticks`. GIVEN um registro com outro hash, THEN é descartado e o contador sobe; com o mesmo hash e outro manifesto, é aceito. GIVEN uma subida de tier, THEN as notas dos candidatos antigos ficam iguais (1e−6), a decisão em curso não muda e os tipos novos só aparecem na decisão seguinte. GIVEN um golem no começo do dia, THEN `has_last = 0` e as features do último tile valem 0.
+- **AC-19c (pausa) [Unitário].** GIVEN um golem pausado, THEN nenhuma decisão é produzida; GIVEN o fim da pausa, THEN a decisão pedida usa uma fotografia tirada depois da pausa (o mundo mudado durante a pausa aparece nela).
+- **AC-19d (entrega) [Unitário].** GIVEN 3 pilhas de nabo na bolsa e permissão para nabo, THEN há 1 candidato `deliver` de nabo, e o resultado `Done` deixa 0 nabos na bolsa.
 
 ### Entre sistemas e de jogo
 
-- **AC-20 (com 4, 5, 9 e 17) [Integração].** GIVEN o adaptador real num teste de fazenda com 10 culturas secas, um lago e uma caixa de envio, WHEN um golem decide e executa 20 vezes seguidas, THEN nenhuma ação escolhida é ilegal (toda ação passa na máscara na hora de agir) e o tempo médio da decisão fica em no máximo 0,2 ms só no contrato e 1 ms com a fotografia do adaptador, com 50 candidatos.
-- **AC-21 (com 2 e 6) [Integração].** GIVEN um golem treinado, salvo e carregado, WHEN o mesmo dia é decidido com a mesma semente, THEN a decisão é idêntica à de antes do salvamento.
-- **AC-22 (Pilar 1) [Playtest + log].** GIVEN um golem novo e uma demonstração de 2 dias em ordem de leitura, WHEN ele trabalha sozinho por um dia, THEN pelo menos 18 das suas primeiras 20 regas seguem a ordem de leitura no `DecisionRecord`, e o jogador responde se o golem "parece o meu jeito" (sim ou não, registrado).
+- **AC-20a (com 4, 5, 9 e 17) [Integração, provisório].** GIVEN o adaptador real num teste de fazenda com 10 culturas secas, um lago e uma caixa de envio, WHEN um golem decide e executa 20 vezes seguidas, THEN 0 das 20 ações escolhidas falha a revalidação, toda ação passa na máscara na hora de agir, e o log do SMAPI tem 0 erros.
+- **AC-20b (custo) [Benchmark].** GIVEN um mundo simulado que produz exatamente 50 candidatos (46 de tile, 3 que não são tile e `wait`), semente fixa, 100 decisões de aquecimento e 1.000 medidas na máquina de referência registrada no relatório, THEN a média só do contrato é ≤ 0,2 ms e o p99 com a fotografia do adaptador real é ≤ 1 ms. Um cenário de estresse (400 culturas, 4 fontes) também é medido e relatado. GIVEN 8 golens acordando no mesmo tick, THEN no máximo `max_decisions_per_tick` decidem nesse tick.
+- **AC-21 (com 2 e 6) [Harness].** GIVEN uma fotografia de mundo fixa, um `BrainState` treinado e um golem no índice de decisão 0, WHEN 100 decisões seguidas são feitas, o `BrainState` e o índice passam pelo caminho real de salvar e carregar, e as mesmas 100 decisões são refeitas do índice 0, THEN as duas sequências de (tipo, alvo) são idênticas e todas as notas batem com tolerância 1e−6.
+- **AC-22a (Pilar 1) [Harness].** GIVEN um canteiro de 60 tiles secos e um cérebro treinado com 2 dias de demonstração em ordem de leitura, WHEN 10 sementes rodam 1 dia cada, THEN em cada execução pelo menos 18 das primeiras 20 regas escolhem o tile seco de menor índice na ordem de leitura, e a média entre as sementes é ≥ 18,5.
+- **AC-22b (Pilar 1) [Playtest].** Pelo menos 5 jogadores ensinam um estilo por 2 dias e assistem a 1 dia de trabalho autônomo. Afirmação: "O golem trabalha do jeito que eu ensinei", escala de 1 a 5. Passa se pelo menos 4 dos 5 dão nota ≥ 4 e se um golem de controle, ensinado num estilo diferente, recebe em média pelo menos 1 ponto a menos. O protocolo e as respostas ficam em `production/qa/evidence/`, com a assinatura do diretor criativo.
+- **AC-23 (regra 5, decisão Q4) [Harness].** GIVEN o cérebro inicial, a temperatura padrão e os 3 canteiros de teste padrão com 50% de tiles molhados, WHEN cada um roda 1 dia com 10 sementes, THEN menos de 2% das decisões `water` escolhem um tile molhado.
+- **AC-24 (Tuning Knobs) [Unitário].** GIVEN um `decision.json` com `temperature = 5`, `min_p = −1` e `max_candidates = 4`, WHEN ele é carregado, THEN os valores ficam presos a 2, 0 e 16, e o log recebe um aviso por botão, uma vez.
 
 ### Lacunas e linhas difíceis de testar
 
-- **AC-10 depende de jogadores simulados** consistentes demais, e as features foram escritas conhecendo os estilos (Spike 3). Os limites de 95% e 85% são otimistas; a prova real é o AC-22.
-- **AC-20 e AC-21 dependem de sistemas sem GDD** (5, 6, 9, 17), então ficam **provisórios** até esses documentos existirem.
-- **A meta de custo do AC-20** continua não verificada até o micro-benchmark só da biblioteca (ADR-0002).
-- **Os casos 5, 9 e 23** (comportamento aprendido: empates, ir encher sem trabalho, laços) não viram teste unitário; ficam como pergunta de playtest.
+- **AC-10b** depende do `learning-pipeline.md` e dos números do Spike 3; fica ADVISORY até os dois existirem. A prova de jogo é o AC-22b.
+- **AC-18, AC-20a e AC-21** dependem de sistemas sem GDD (5, 6, 9, 17, 18) e ficam **provisórios** até esses documentos existirem.
+- **AC-20b** é benchmark, e não teste de CI (asserções de tempo violam a regra de determinismo). Se ele deve bloquear em p99 é decisão do produtor e do technical-director.
+- **Os casos 9 e 23** (preferir `wait` a encher sem trabalho; laços sem ganho) são comportamento aprendido e ficam como pergunta de playtest. A parte de máscara do caso 9 (`refill` continua legal) está no AC-19.
+- **As telas** (lista de permissões no menu, texto dos motivos) são dos sistemas 24 e 25 e precisam de captura de tela retida nas histórias deles; este documento só testa os dados que elas recebem (AC-3, AC-6c, AC-16, AC-17).
 
 ## Open Questions
 
@@ -453,11 +557,16 @@ Como o projeto é um hobby sem prazo, a data de cada pergunta é um **marco**, e
 
 | # | Pergunta | Dono | Resolver antes de |
 |---|---|---|---|
-| 1 | O ADR-0002 precisa de uma criação de rede com **máscara de entradas reservadas em peso zero** (hoje só a migração zera as novas). Sem isso, liberar uma posição reservada muda as notas. | technical-director, ai-programmer | aceitar o ADR-0002 |
-| 2 | Calibrar `temperature` (0,35 do protótipo), `doubt_spread` e `max_candidates` **juntos**, e medir o viés da mediana sobre o conjunto podado. | game-designer, ai-programmer | o primeiro jogável |
-| 3 | A permissão de venda deve ser **por qualidade** ou **compartilhada** entre golens do mesmo mestre? Hoje: por tipo de item, qualquer qualidade, por golem. | Christian (game-designer) | `follow-and-capture.md` |
-| 4 | Vida ociosa: o enfeite (vagar, sentar, conversar) entra no sistema 22; os hobbies com efeito (limpar, pegar itens, pescar) viram atividades ensinadas, com "tempo livre" ligável, no Vertical Slice. | game-designer, art-director | `golem-feedback.md` |
-| 5 | Forma exata do `ISaveParticipant` e do armazenamento das permissões. | lead-programmer | `golem-entity.md` |
+| 1 | ~~Criação da rede com máscara de entradas reservadas.~~ **Resolvida na revisão de 2026-11-28:** não é preciso operação nova; o harness zera os pesos. Fica a **emenda do ADR-0002**: hash de `posição:identificador` com o estado num manifesto, e nenhum decaimento ou regularização em pesos de entradas reservadas. | technical-director | aceitar o ADR-0002 |
+| 2 | Calibrar `temperature`, `min_p`, o limiar do emote e `hesitate_max` (sistema 22) **juntos**, com uma meta de comportamento: um golem treinado sai da sua escolha mais provável em 5% a 10% das decisões. | game-designer, ai-programmer | o primeiro jogável |
+| 3 | ~~Permissão por qualidade ou compartilhada?~~ **Resolvida (Q2):** por jogador mestre, qualquer qualidade, compartilhada entre os golens dele. Permissão por qualidade fica para depois do MVP. | Christian (game-designer) | — |
+| 4 | Vida ociosa: o enfeite (vagar, sentar, conversar) entra no sistema 22; os hobbies com efeito (limpar, pegar itens, pescar) viram atividades ensinadas, com "tempo livre" ligável, no Vertical Slice. Incluir uma histerese para o golem sem trabalho não fazer viagens aleatórias para encher. | game-designer, art-director | `golem-feedback.md` |
+| 5 | Forma exata do `ISaveParticipant`, do armazenamento das permissões por mestre e do índice da decisão no dia. | lead-programmer | `golem-entity.md` |
 | 6 | Assinatura exata do **casador** de ações do jogador (resultado "casou", "ilegal" ou "podado"). | ai-programmer | `learning-pipeline.md` |
-| 7 | O registro de **tiles reservados** (qual sistema guarda e como o `IWorldView` o consulta). | gameplay-programmer | `farm-tasks.md` |
+| 7 | O registro de **tiles reservados** (qual sistema guarda, como o `IWorldView` o consulta, e como evitar dois golens se invalidando em ciclo). | gameplay-programmer | `farm-tasks.md` |
 | 8 | ~~Corrigir a linha do sistema 4 no índice (o adaptador depende de 5 e 9).~~ **Resolvida em 2026-11-28.** | Claude | — |
+| 9 | Medir a **taxa de ações do jogador podadas** (resultado "podado" do casador). Uma taxa alta indica estilos (espiral, diagonais) que a poda apaga, e pede novos rankings ou mais `max_candidates`. | ai-programmer | o primeiro jogável |
+| 10 | Coordenadas absolutas normalizadas (relativas à área) nas posições de extensão, para suavizar os ranks que mudam quando tiles são regados. | ai-programmer, systems-designer | o primeiro jogável |
+| 11 | Proteção contra **ensino acidental** de venda (uma entrega sem querer com um golem seguindo): confirmação visível, duas observações ou gesto deliberado. | game-designer | `follow-and-capture.md` |
+| 12 | **Prioridade por cultura** (valor, maturação, tipo) nas posições de extensão 77–82, depois do MVP, sem quebrar saves. | game-designer | Vertical Slice |
+| 13 | A assinatura de `Policy` no ADR-0002 (`IReadOnlyList<float[]>`) força uma alocação por candidato; avaliar um buffer plano reutilizado. | technical-director | aceitar o ADR-0002 |
