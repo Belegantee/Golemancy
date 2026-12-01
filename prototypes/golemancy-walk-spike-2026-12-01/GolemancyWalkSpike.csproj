@@ -1,0 +1,13 @@
+<!-- PROTOTYPE - NOT FOR PRODUCTION -->
+<!-- Question: Can a small MLP choose every step (learned walking and following) on a Stardew-like grid, with a minimal factory pre-training giving clumsy "first steps", and improve by imitating the player's steps, at an acceptable stuck rate and cost? -->
+<!-- Date: 2026-12-01 -->
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net6.0</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Optimize>true</Optimize>
+  </PropertyGroup>
+</Project>

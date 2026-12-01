@@ -1,0 +1,42 @@
+Golemancy walk spike - learned walking and following (seeded)
+
+E1/E2 - factory pre-training size K (labelled steps), vision radius 4
+  BC        K=    0: chega   2,0% | passos x3,19 | segue a regra  37,5% | volta atr s 28,8% || seguir: dist m‚dia 13,0 | =3 tiles   6,0% | perdido 72,3%
+  BC        K=   20: chega  91,5% | passos x1,07 | segue a regra  73,1% | volta atr s  1,0% || seguir: dist m‚dia 0,9 | =3 tiles  92,4% | perdido  1,5%
+  BC        K=   40: chega  83,0% | passos x1,04 | segue a regra  61,4% | volta atr s  0,0% || seguir: dist m‚dia 1,6 | =3 tiles  98,4% | perdido  0,2%
+  BC        K=   60: chega  84,5% | passos x1,03 | segue a regra  62,2% | volta atr s  0,1% || seguir: dist m‚dia 1,9 | =3 tiles 100,0% | perdido  0,0%
+  BC        K=  100: chega  88,5% | passos x1,01 | segue a regra  69,8% | volta atr s  0,3% || seguir: dist m‚dia 2,3 | =3 tiles  97,3% | perdido  2,3%
+  BC        K=  300: chega  93,5% | passos x1,02 | segue a regra  79,7% | volta atr s  0,1% || seguir: dist m‚dia 1,9 | =3 tiles 100,0% | perdido  0,0%
+  BC        K= 1000: chega  97,0% | passos x1,02 | segue a regra  91,2% | volta atr s  3,2% || seguir: dist m‚dia 1,9 | =3 tiles 100,0% | perdido  0,0%
+  BC        K= 3000: chega  99,5% | passos x1,04 | segue a regra  96,9% | volta atr s  2,0% || seguir: dist m‚dia 1,9 | =3 tiles 100,0% | perdido  0,0%
+  BC        K=10000: chega  99,0% | passos x1,03 | segue a regra  94,5% | volta atr s  0,2% || seguir: dist m‚dia 1,9 | =3 tiles 100,0% | perdido  0,0%
+  BC+DAgger K=   20: chega  71,5% | passos x1,08 | segue a regra  49,8% | volta atr s  0,7% || seguir: dist m‚dia 4,2 | =3 tiles  69,2% | perdido 18,6%
+  BC+DAgger K=   40: chega  93,0% | passos x1,07 | segue a regra  78,5% | volta atr s  2,0% || seguir: dist m‚dia 1,7 | =3 tiles  95,1% | perdido  1,2%
+  BC+DAgger K=   60: chega  94,0% | passos x1,05 | segue a regra  81,0% | volta atr s  0,0% || seguir: dist m‚dia 2,1 | =3 tiles  93,2% | perdido  1,6%
+  BC+DAgger K=  100: chega  97,0% | passos x1,03 | segue a regra  88,7% | volta atr s  0,1% || seguir: dist m‚dia 1,9 | =3 tiles 100,0% | perdido  0,0%
+  BC+DAgger K=  300: chega  94,0% | passos x1,04 | segue a regra  86,1% | volta atr s  7,2% || seguir: dist m‚dia 1,9 | =3 tiles  99,2% | perdido  0,0%
+  BC+DAgger K= 1000: chega  98,0% | passos x1,05 | segue a regra  93,5% | volta atr s  3,6% || seguir: dist m‚dia 1,9 | =3 tiles 100,0% | perdido  0,0%
+  BC+DAgger K= 3000: chega  97,0% | passos x1,03 | segue a regra  92,3% | volta atr s  5,5% || seguir: dist m‚dia 1,9 | =3 tiles 100,0% | perdido  0,0%
+  BC+DAgger K=10000: chega  99,5% | passos x1,02 | segue a regra  97,9% | volta atr s  2,0% || seguir: dist m‚dia 1,9 | =3 tiles 100,0% | perdido  0,0%
+
+E3 - vision radius (sensor range, could scale with tier), K=3000 DAgger, cluttered maps with 3 fences
+  R=0: chega  77,0% | passos x1,08 | segue a regra  72,3% | volta atr s 36,4% || seguir: dist m‚dia 2,6 | =3 tiles  93,8% | perdido  3,9%
+  R=2: chega  89,0% | passos x1,08 | segue a regra  76,6% | volta atr s 15,0% || seguir: dist m‚dia 1,9 | =3 tiles 100,0% | perdido  0,0%
+  R=4: chega  94,0% | passos x1,04 | segue a regra  85,6% | volta atr s  7,8% || seguir: dist m‚dia 1,9 | =3 tiles 100,0% | perdido  0,0%
+  R=8: chega  99,0% | passos x1,02 | segue a regra  96,9% | volta atr s  2,0% || seguir: dist m‚dia 1,9 | =3 tiles 100,0% | perdido  0,0%
+
+E4 - learning the player's way of walking (prefers paths, avoids crops), on the player's farm
+  factory K= 300 +    0 player steps: golem on path  11,4% / crops  6,2% (player  28,3% /  0,5%) | chega  88,0% | passos x1,08 | segue o jogador  59,9%
+  factory K= 300 +  200 player steps: golem on path  17,8% / crops  2,0% (player  26,7% /  0,7%) | chega 100,0% | passos x1,07 | segue o jogador  90,4%
+  factory K= 300 +  600 player steps: golem on path  21,1% / crops  1,1% (player  26,5% /  0,7%) | chega  99,5% | passos x1,07 | segue o jogador  92,0%
+  factory K= 300 + 2000 player steps: golem on path  21,2% / crops  1,2% (player  27,2% /  0,9%) | chega 100,0% | passos x1,08 | segue o jogador  92,2%
+  factory K=1000 +    0 player steps: golem on path   9,2% / crops  5,9% (player  27,7% /  0,7%) | chega  98,0% | passos x1,05 | segue o jogador  82,5%
+  factory K=1000 +  200 player steps: golem on path  19,2% / crops  3,0% (player  27,1% /  0,9%) | chega  99,5% | passos x1,10 | segue o jogador  88,6%
+  factory K=1000 +  600 player steps: golem on path  22,7% / crops  1,5% (player  25,3% /  0,8%) | chega  98,5% | passos x1,11 | segue o jogador  88,5%
+  factory K=1000 + 2000 player steps: golem on path  21,4% / crops  1,0% (player  25,1% /  0,7%) | chega 100,0% | passos x1,07 | segue o jogador  93,6%
+
+E5 - cost
+  one step decision (senses + 5 candidates, vision 4): 8,3 us
+  factory pre-training K=3000 with DAgger (offline, once): 485 ms
+
+Total run: 45,1 s
