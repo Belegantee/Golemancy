@@ -79,18 +79,19 @@ state_ownership:
     owner_system: golem-entity
     adr: docs/architecture/adr-0002-neural-brain-library.md
     # old interface (before ADR-0002 amendment 1): "... BrainState POCO (weights, Adam moments, step, LayoutHash); ..."
-    interface: "Brain.ToState()/Brain.FromState(BrainState) -> BrainState POCO (weights, Adam moments, step, LayoutHash, ManifestVersion informational and opaque to the library); saved only through ISaveParticipant; an existing brain's shape always comes from its BrainState"
+    # old interface (before ADR-0002 amendment 2): "... (weights, Adam moments, step, LayoutHash, ManifestVersion ...); saved only through ISaveParticipant; ..."
+    interface: "Brain.ToState()/Brain.FromState(BrainState) -> BrainState POCO (weights, Adam moments, step, LayoutHash, ManifestVersion informational and opaque to the library, ParamClockStart int[] per parameter, -1 = not started; SchemaVersion 2, v1 read with 0 where moments are nonzero else -1); two per golem (action and step networks); saved only through ISaveParticipant; an existing brain's shape always comes from its BrainState"
     write_access: golem-entity-only
     referenced_by:
       - docs/architecture/adr-0002-neural-brain-library.md
       - design/gdd/brain-decision-contract.md
     added: 2026-11-28
-    revised: 2026-11-28
+    revised: 2026-12-01
   - state: feature_layout
     status: active
     owner_system: brain-decision-contract
     adr: docs/architecture/adr-0002-neural-brain-library.md
-    interface: "LayoutHash = FNV-1a-64 over ordered 'position:identifier' joined by \\n, UTF-8, 16 lowercase hex digits; Manifest {per-position name, used|reserved, ManifestVersion}. Read by persistence (6), learning-pipeline (18), starter-brain harness (19), brain-inspector (26), tiers (27)"
+    interface: "LayoutHash = FNV-1a-64 over ordered 'position:identifier' joined by \\n, UTF-8, 16 lowercase hex digits; Manifest {per-position name, used|reserved, ManifestVersion}. Read by persistence (6), learning-pipeline (18), test harness and walking factory (19), brain-inspector (26), tiers (27). The step network has its own layout and hash, owned by locomotion (7)"
     write_access: brain-decision-contract-only   # tiers (27) release positions only through a manifest change
     referenced_by:
       - docs/architecture/adr-0002-neural-brain-library.md
@@ -189,12 +190,13 @@ interfaces:
       - persistence-orchestrator
       - learning-pipeline
     adr: docs/architecture/adr-0002-neural-brain-library.md
-    signal_signature: "same LayoutHash + different manifest = compatible (no migration); different LayoutHash = ResizeInputs (BehaviourPreserved) or a new starter brain, policy owned by system 6; the check at load is the primary guard"
+    # old signature (before ADR-0002 amendment 2): "... different LayoutHash = ResizeInputs (BehaviourPreserved) or a new starter brain, policy owned by system 6; ..."
+    signal_signature: "same LayoutHash + different manifest = compatible (no migration); different LayoutHash = ResizeInputs (BehaviourPreserved) or restart (action network back to blank, step network back to the factory one), policy owned by system 6; hidden size is not part of the hash; the check at load is the primary guard"
     referenced_by:
       - docs/architecture/adr-0002-neural-brain-library.md
       - design/gdd/brain-decision-contract.md
     added: 2026-11-28
-    revised: ""
+    revised: 2026-12-01
 
 # Example:
 #
@@ -296,13 +298,25 @@ api_decisions:
     revised: ""
   - purpose: training_seed
     status: active
-    api: "One Random per golem, seeded from a stable specified hash (e.g. FNV-1a) of the golem ID and the day number"
-    not: "string.GetHashCode (changes per process in .NET 6); a Random shared across golems"
+    # old api (before ADR-0002 amendment 2): "One Random per golem, seeded from a stable specified hash (e.g. FNV-1a) of the golem ID and the day number"
+    api: "One Random per golem and per network (action, step), seeded from a stable specified hash (e.g. FNV-1a) of the golem ID, the network name and the day number"
+    not: "string.GetHashCode (changes per process in .NET 6); a Random shared across golems or across a golem's two networks"
     adr: docs/architecture/adr-0002-neural-brain-library.md
     reason: "Training is reproducible per golem and day, across save and load, and independent of round-robin order"
     referenced_by:
       - docs/architecture/adr-0002-neural-brain-library.md
     added: 2026-11-28
+    revised: 2026-12-01
+  - purpose: hidden_layer_growth
+    status: active
+    api: "Brain.GrowHidden(int newHidden, Random rng): new neurons appended at the end, output weight 0, bias 0, Adam moments 0, input weights at Create scale except 0 on all-zero (reserved) input columns, ParamClockStart = -1 for every new parameter; called by the mod on a tier upgrade"
+    not: "Creating a larger brain and retraining it from the log; shrinking a saved brain; putting the hidden size in the layout hash"
+    adr: docs/architecture/adr-0002-neural-brain-library.md
+    reason: "The mind grows with the tier without being replaced (user decision 2026-12-01); scores are identical at the upgrade and the new capacity is learned"
+    referenced_by:
+      - docs/architecture/adr-0002-neural-brain-library.md
+      - design/gdd/brain-decision-contract.md
+    added: 2026-12-01
     revised: ""
   - purpose: stable_hashing
     status: active
@@ -397,10 +411,23 @@ forbidden_patterns:
     added: 2026-11-28
   - pattern: brain_shape_from_data_for_saved_brain
     status: active
-    description: "An existing brain's shape comes from its BrainState; assets/data/brain.json shape is used only by Brain.Create."
-    why: "A balance edit to the hidden size would otherwise break every saved brain; changing it needs a new starter brain and a fallback in system 6."
+    description: "Reshaping a saved brain from assets/data/brain.json. An existing brain's shape comes from its BrainState; the per-tier table in brain.json is used only by Brain.Create and as the target of GrowHidden on a tier upgrade (never to shrink)."
+    why: "A balance edit to the hidden size would otherwise break every saved brain; the only allowed change is growth with zero output weights, which keeps every score (ADR-0002 amendment 2)."
     adr: docs/architecture/adr-0002-neural-brain-library.md
     added: 2026-11-28
+    revised: 2026-12-01
+  - pattern: pretrained_activity_brain
+    status: active
+    description: "Shipping or loading a pre-trained action network (a starter brain for activities). The action network is created blank in game by BrainFactory.CreateBlank; only the step network may come from a factory file."
+    why: "Pillar 1: a golem is born blank and only does an activity after seeing its master do it (user decision 2026-12-01)."
+    adr: docs/architecture/adr-0002-neural-brain-library.md
+    added: 2026-12-01
+  - pattern: adam_without_per_parameter_clock
+    status: active
+    description: "Growing the hidden layer with nonzero output weights for new neurons, or bias-correcting any parameter's Adam moments with the global step counter instead of k = (counter after increment) - ParamClockStart, where the start is set at the parameter's first confirmed nonzero gradient (covers grown neurons, released reserved inputs and new ResizeInputs columns)."
+    why: "Nonzero output weights change decisions at the upgrade; a parameter that starts learning late under the global counter takes steps 3.2 to 6.6 times the learning rate for hundreds of updates (TD-ADR, 2026-12-01)."
+    adr: docs/architecture/adr-0002-neural-brain-library.md
+    added: 2026-12-01
   - pattern: regularization_on_reserved_inputs
     status: active
     description: "Weight decay or any L1/L2 regularization applied to reserved-input weights; in the MVP the library applies no regularization at all."
