@@ -48,3 +48,67 @@ All 15 blocking items addressed in the GDD; registry updated (decision_doubt, ac
 User decisions of 2026-12-01 (game-concept.md): golems are built blank and only do an activity after seeing the master do it; walking and following are learned, with a minimal factory pretraining (Spike 4: YES); the mind grows with the tier without being replaced.
 GDD changes: new mask reason `NotDemonstrated` (#2, per golem and per activity, unlocked by `Demonstrated(golemId, activity)` from systems 11/12; counts as NoWork, not Stuck) — rule 5a; AC-23 rewritten from "starter brain" to "1 day of demonstration from blank"; rule 12 (step network: N/E/S/W/stay candidates, `Blocked` mask, own layout owned by locomotion.md, the only factory-trained part); rule 13 (hidden layer per tier, provisional 16/24/32/48/64, new neurons with zero output weight); new ACs 5a, 23b, 23c; Open Questions 14–17; dependencies on 11/12 and 28/29; system 19 renamed. Layout v1 and its hash are unchanged.
 Pending outside this GDD: ADR-0002 amendment 2 (grow hidden layer preserving scores and optimizer state; hidden size out of the hash; two networks per golem). Re-review required in a fresh session.
+
+## Review — 2026-12-01 — Verdict: NEEDS REVISION
+Review mode: full · Workflow: full
+Scope signal: L
+Specialists: game-designer, systems-designer, ai-programmer, qa-lead, network-programmer, creative-director (senior)
+Blocking items: 13 | Recommended: 9
+Summary: The core action contract holds (registry, formulas, worked examples and pruning arithmetic all verified by three agents), but the 2026-12-01 additions (blank brain, learned step network, growing mind) were written as rules without being carried through the FSM, RNG, failure handling and ACs. One hard contradiction (rule 1 vs rule 12), one never-ending state (walk with no timeout) and ACs whose expected results are wrong under rule 5a. CD-GDD-ALIGN re-stamped CONCERNS (replaces APPROVED-conditional), conditions C1–C3.
+Prior verdict resolved: Yes — the 15 blocking items of 2026-11-28 are addressed; new blockers come from the 2026-12-01 additions
+Findings:
+- [BLOCKING] Core Rules 1/12, D2, AC-1: action vs step decisions undefined; steps break "never while executing", max_decisions_per_tick and the decisionIndex RNG seed (AC-21); step sampling policy unspecified
+- [BLOCKING] Core Rule 12: learned walk has no trip budget / stuck detector / Failed(Lost); CD ruling: no silent scripted fallback
+- [BLOCKING] Core Rules 5a/6: observations not attributed to the master (farmhand can unlock activities or create host permissions); teacherId of farmhand-placed golems
+- [BLOCKING] Core Rule 5a: day-0 behaviour of the blank net unspecified (random autonomous action before first training); needs NotTrainedYet + ImitationBeside definition + day-0 AC
+- [BLOCKING] Core Rules 3/5a/6, Edge 13: BagFull with deliver NotDemonstrated gives an empty "não sei vender X" list (blocked state with no readable cause)
+- [BLOCKING] Core Rule 3: water 0 with refill legal but untrained idles silently; must read as Travada(NoWater)
+- [BLOCKING] States and Transitions: no Seguindo state; Demonstrated missing from wake events; ReserveFull missing from NoWork list; failure-counter reset undefined
+- [BLOCKING] Core Rules 9/13: grown neurons' input weights unspecified (reserved columns must be 0, used columns seeded random); AC-9/AC-23c extended
+- [BLOCKING] Core Rule 13: step-net vision radius growth changes feature count or values (hash or "nothing erased" broken); R-independent features, normalise by R_max
+- [BLOCKING] Acceptance Criteria: Section C ACs lack a demonstrated-golem fixture (wrong under rule 5a); AC-2 vs AC-7c, AC-4 vs AC-5 contradictions; undefined fixtures (AC-23, 10b, 15b, 23b, 7a/7b, generators); no ACs for rule 12; trainer-dependent ACs not provisional
+- [BLOCKING] Formulas D3: pre-mask counts vs post-mask pruning; one far mature crop gets T_harvest=0 and is pruned; per-kind floor; plus xorshift zero state, FNV byte encoding, absolute day
+- [BLOCKING] Edge Case 3: exception boundary must wrap the whole Decide incl. IWorldView (a throw today escapes to the kernel and disables every golem)
+- [BLOCKING] Core Rules 7/12: invariant test BFS-reachable vs step-walkable; direction-to-target source; CD conditions C1 (step net not a copy of the sense) and C2 (BFS never drives movement)
+- [RECOMMENDED] Visual/Audio: NoWork(Untaught) flag so an untaught golem reads "waiting to be taught", not "farm done"
+- [RECOMMENDED] Acceptance Criteria: step net learns from watching (only proof that walking is learned; CD near-blocking)
+- [RECOMMENDED] Cross-References: tier-up must be visible (systems 24, 27)
+- [RECOMMENDED] Core Rule 6: accidental teaching — permission toast + revoke rather than two-observation threshold
+- [RECOMMENDED] Multiplayer: contract never sends positions; summary carries actionType + target; snapshot on PeerConnected (walker sync owned by system 5)
+- [RECOMMENDED] Rule 11: Invalidated/Failed payloads enumerated; ImitationBeside defined; record size per tier (6.4 KB is Pedra only)
+- [RECOMMENDED] Game Feel / AC-20b: split simulated vs real snapshot, allocation budget, benchmark Irídio tier, Release + warmed JIT
+- [RECOMMENDED] Formulas D1/D4: n defined before the min_p cut; water_src_dist with no source = 1; HHMM→minutes; fractional AC-15 cases; AC-13 T=1e-6 tests the T=0 branch
+- [RECOMMENDED] Registry: hidden sizes per tier, vision radii, temperature, min_p, step T default (ask the user before adding)
+Reviewed-Content-Hash: design/gdd/brain-decision-contract.md 6c83edd29e946a974b0fc56c798a0e4fc489ed1c
+Reviewed-Content-Hash: design/registry/entities.yaml 971c8c5f923d818b8480fac4c7440c9de51f690f
+Reviewed-Content-Hash: .claude/skills/design-review/SKILL.md 4dcc8b81162613c757144532f1b72708ab3ba27f
+Reviewed-Content-Hash: design/gdd/game-concept.md e57d16f837a18530b90f406ccfed3e59bd27edd8
+Reviewed-Content-Hash: design/gdd/systems-index.md c4a6b1c8960a4e2214a9601c3be59ada12eb2e1e
+Reviewed-Content-Hash: docs/architecture/adr-0001-mod-foundation.md f073cc8a2e0d9789e2c9dc85ad972748df0aefb7
+Reviewed-Content-Hash: docs/architecture/adr-0002-neural-brain-library.md 025f4ec2d16a60d21b56d2fc2e67f294d457c0b2
+
+### User decisions — 2026-12-01 (after the review, before the revision)
+- Q1 Day 0: **act immediately** with the untrained action net after the first `Demonstrated` (CD recommended waiting one night; user chose the raw "clumsy apprentice"). AC-23 stays measured after 1 day of demonstration + 1 night of training, and the GDD documents that before training the golem acts near-randomly on purpose.
+- Q2 Walk failure: **visible "lost"** — `Failed(Lost)` + emote, gives up the target and decides again; after 3 in a row it waits and "asks for help"; being led in Follow Mode is training. No scripted fallback.
+- Q3 Co-op teaching: **any player can teach; permissions and unlocks are credited to the golem's master** (CD recommended master-only; consent risk: a farmhand can enable host sales).
+- Q4 Full bag without ever seeing a delivery: in the MVP the golem **stores in any chest on its own, without demonstration** (so it never sits stuck on a full bag). Learned **organization by category** (which chest is the right one; telling dump chests from chests the player deliberately opens) comes post-MVP with A8 (Cobre). Idea to keep: smart golems organize and scold novices that store wrongly.
+- Q5 Condition C1: **yes, provisional 95%** — at Pedra at most 95% of steps equal the vision's first step, and the walker improves after being led; calibrate in the Spike 4 follow-up.
+Notes for the revision: Q4's undemonstrated chest storage is a deliberate exception to Pillar 1 ("só faz o que viu") and must be written as such and re-checked by the creative director (anti-pillar "comportamento roteirizado"); it also brings a chest-store candidate source and chest queries into the MVP contract (`IWorldView`). Q1 and Q3 diverge from the CD recommendation and should be recorded in the GDD with their consequences.
+
+### Revision — 2026-12-01 (after the review; same day, authoring session)
+Applied all 13 blocking items and most recommendations, with the user's decisions Q1–Q5:
+- 1: rule 1 now defines action vs step decisions; steps don't advance the decision index, skip `max_decisions_per_tick`, use their own RNG stream (D2) and default to argmax (`step_temperature = 0`).
+- 2: rule 12a + D6 — trip budget, stuck detector, `Failed(Lost)`, Perdido after 3 (asks for help), being led is training; no scripted fallback (C2).
+- 3: rules 5a/6 — any player teaches, credited to the master (`demonstratorId` in events and record); master is always the host in the MVP; permission toast + revoke (rule 6, closes OQ 11).
+- 4: rule 5a "Dia 0" — acts at once with the untrained net, `untrained` flag; AC-5b; divergence from CD recorded in rule 6b.
+- 5: rule 6a — store in any chest without demonstration via a restricted `haul` source at Pedra (manifest change, hash unchanged; 33 used / 50 reserved); new mask reason `ChestFull`; full bag with no usable chest lists the missing exits, never empty (case 13b, AC-6d). Pillar 1 exception written and sent to the CD (OQ 18).
+- 6: rule 3 — `wait` chosen with work pending and a resolvable cut reads as Travada (`NoWater`); case 1a.
+- 7: states Seguindo and Perdido; `Demonstrated` and chest space added to wake events; `ReserveFull` in the no-work list; failure-counter reset defined.
+- 8: rule 13 — grown neurons' input weights 0 on reserved columns, seeded random on used ones; AC-23c extended.
+- 9: rule 12 — vision features fixed in count, normalised by `R_max` = 8; AC-23f.
+- 10: AC section rewritten — fixtures defined, `golem-demonstrado` default, AC-2/7c and AC-4/5 contradictions fixed, rule 12 ACs (AC-25..25d), trainer-dependent ACs marked provisional.
+- 11: D3 counts after the mask, per-kind floor `k_floor`; xorshift zero state, FNV byte encoding and absolute day in D2; AC-13b, AC-14.
+- 12: one exception boundary around the whole decision incl. `IWorldView` (`WorldError`, case 3a, AC-16b).
+- 13: C2 sentence in rule 7, geometric direction-to-target, invariant AC-25c, C1 AC-23d (≤ 95%), learning-from-watching AC-23e.
+- Recommended applied: `NoWork(Untaught)`, multiplayer summary with action type/target + snapshot on connect + no positions, record payloads and `ImitationBeside`, record size per tier, AC-20b split/Irídio/allocations, D1 `n`, `water_src_dist` with no source, HHMM, AC-15 fractional cases, AC-13 `T` fix. Not applied: registry additions (OQ 21, ask the user).
+- Also edited: `design/quick-specs/golem-activities-and-tiers.md` (MVP `haul` exception note).

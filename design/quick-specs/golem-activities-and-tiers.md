@@ -42,6 +42,8 @@
 | **Ouro** | **Cuidado e paciência** | A11 cuidar de animais, A12 máquinas, A13 pescar | Atividades delicadas e de rotina. Combina com o golem liso e refinado. |
 | **Irídio** | **Autonomia** | A15 expedições à mina, obstáculos mais duros | O único que vai sozinho para longe. Fecha a progressão. |
 
+> **Exceção do MVP (2026-12-01):** no Pedra, o tipo `haul` tem uma fonte restrita, **só guardar num baú com a bolsa cheia**, sem demonstração, para o golem não ficar parado com a bolsa cheia (decisão Q4, `brain-decision-contract.md` regra 6a). O A8 completo (transportar entre baús e organizar por categoria) continua no Cobre.
+
 **Teste do Pilar 3 ("capacidade nova, não só velocidade"):** cada tier abre uma família de atividades que o anterior **não pode aprender**. Nenhum tier é só um bônus numérico. Se algum ficar fraco na prática, fundir tiers (quatro fortes valem mais que cinco fracos).
 
 **Regra do upgrade:** subir de tier mantém o que o golem já aprendeu. As atividades novas começam sem treino: é preciso ensinar.
