@@ -1,0 +1,52 @@
+# Ideias do usuário (backlog de design)
+
+Ideias anotadas para entrar nos GDDs certos quando forem escritos. Não são decisões fechadas.
+
+## 1. Vida ociosa (2026-11-28)
+
+Quando acabam o trabalho principal, os golens brincam pela fazenda, "conversam" entre si, limpam entulho, pegam itens do chão e pescam (opcional), só com ações que não causem dano.
+- Decidido: o **enfeite** sem efeito no mundo (vagar, sentar, conversar por emote) fica no sistema 22 (`golem-feedback.md`, nota C6). As **tarefas com efeito** viram hobbies opcionais ensinados, no Vertical Slice. O contrato só marca `wait` com `NoWork`.
+
+## 2. Painel de atividades de lazer permitidas (2026-11-30)
+
+- Um painel com a **lista de atividades de lazer**, e para cada uma **duas checkboxes**: "dentro da fazenda" e "fora da fazenda".
+- O jogador decide. Se ele marcar, por exemplo, "cortar árvore dentro da fazenda", é vontade dele, e o golem pode.
+- Destino provável: menu do golem (25) ou uma tela própria; afeta a máscara do contrato (atividade de lazer não marcada = trava dura).
+
+## 3. Entulho: o que é e o que não é (2026-11-30)
+
+- **Entulho** = folhas, galhos e similares dentro da fazenda, que atrapalham andar.
+- **Grama NÃO é entulho:** o jogador colhe com a foice para virar feno no silo. Golens nunca mexem na grama.
+- Destino: quick-spec de Debris Clearing (A4) e a lista de alvos da limpeza.
+
+## 4. Organizar baús como atividade de lazer (2026-11-30)
+
+- Os golens organizam os baús agrupando itens parecidos, pelo critério que **eles** decidirem.
+- Isso deve gerar **discussão entre golens**, como jogadores discutiriam ("por que você deixou a madeira junto da pedra?").
+- **Cuidado com o mod Automate** (baús ligados a máquinas): o golem precisa **perceber se um baú está conectado** a alguma coisa e não mexer nele, e **aprender onde o jogador guarda itens com intenção** (lugar certo) versus onde joga de qualquer jeito só para os golens organizarem.
+- Destino: quick-spec de Transport & Hauling (A8) ou uma atividade nova; precisa de pesquisa sobre como detectar baús do Automate.
+
+## 5. Personalidade por golem (2026-11-30)
+
+- Cada golem tem uma **personalidade**, nascida com o núcleo embutido, (ex.: pescador, lenhador, explorador) que influencia as escolhas de lazer e talvez as de trabalho.
+- Ele **gosta mais** de certas atividades no lazer, e pode chegar ao ponto de **deixar de fazer outras** porque gostou.
+- Destino: sistema 28 (construção) e o sistema 41 (manias e "posse do cérebro"); no contrato, viraria um viés nas notas ou features de preferência.
+- **Como a personalidade nasce (usuário, 2026-12-01):** pelos **incentivos do lazer**. Quando uma atividade nova é liberada (ex.: pesca), o golem **experimenta** no tempo de lazer e "vê se gosta" pelo incentivo que recebe; depois de alguns dias, faz mais o que gostou. A personalidade emerge disso, e não de um rótulo dado na construção.
+- Leitura técnica (proposta): uma escolha de lazer do tipo "bandit" por golem, com um gosto inato pequeno e diferente em cada um (o que faz dois golens divergirem), exploração garantida de cada atividade recém-liberada e um teto para o lazer nunca tomar o lugar do trabalho ensinado.
+
+## 6. Construção pela Robin e casinha do golem (2026-12-01) — incorporada
+
+- A Robin constrói cada golem com a sua casinha; melhorar a casinha melhora o golem (nível da casinha = tier). O núcleo deixa de ser peça e vira **ingrediente raro** da receita, obtível desde o começo; Irídio pede barras de irídio + Fragmento Prismático.
+- **Incorporado** em `design/gdd/game-concept.md` (seção "Construção pela Robin"), no índice (sistemas 28 e 29) e no quick-spec de tiers.
+
+## 7. A mente cresce com o tier (2026-12-01) — incorporada no conceito
+
+- O golem de Pedra nasce com uma mente pequena e única; cada melhoria acrescenta **sensores** (features) e **neurônios** (camada escondida), sem apagar o aprendido.
+- Pendências: **emenda 2 do ADR-0002** (crescer a camada escondida preservando as notas: neurônios novos com peso de saída zero); o `brain-decision-contract.md` (D5) cita 16 neurônios fixos, que passam a ser por tier (ajustar depois da re-revisão).
+
+## Pontos de atenção para quando virar design
+
+- **Pilar 1 (Ensinado por Mim):** gosto de nascença não pode passar por cima do que o jogador ensinou; precisa ser viés, não comportamento pronto.
+- **Pilar 3 (Tiers):** atividades de lazer com efeito no mundo devem respeitar o tier (pescar é Ouro, cortar árvore é Ferro), mesmo marcadas no painel.
+- **"Deixar de fazer outras":** precisa de limite, para o golem não parar de cumprir o trabalho que o jogador ensinou e liberou.
+- **Discussão entre golens:** sem texto de "rede neural"; usar emotes vanilla e falas curtas em i18n (Pilar 4).

@@ -81,7 +81,7 @@ propósito, e cada um parece um ser inteligente, não um script.
 4. **Tiers de golem** — pedra, cobre, ferro, ouro, irídio, construídos com recursos vanilla; cada tier libera sensores, memória e tipos de tarefa (capacidade de aprender, nunca a habilidade pronta).
 5. **Aprendizado visível** — a dúvida da rede (quanto ela separa a melhor opção da típica — lição do protótipo: entropia faz um golem competente parecer perdido quando há várias tarefas igualmente boas) vira postura, ritmo e emotes; o núcleo do golem mostra o domínio da tarefa.
 6. **Corpo-ferramenta** — o golem *é* todas as ferramentas no nível do seu tier; nunca pega ou troca ferramenta. Ver seção abaixo.
-7. **Núcleos de golem** — cada golem precisa de um núcleo raro; o único limite de quantos golens o jogador tem. Ver seção abaixo.
+7. **Construção pela Robin** — cada golem é construído pela Robin, junto com a sua casinha, com uma receita de material do corpo mais um ingrediente raro (o "núcleo"); melhorar a casinha melhora o golem. Ver seção abaixo.
 
 ### Corpo-ferramenta (decisão do usuário, 2026-11-27)
 - **Todas as ferramentas, no nível do tier.** Pedra ≈ ferramentas básicas, cobre, ferro (≈ aço vanilla), ouro, irídio — espelhando os cinco níveis de ferramenta vanilla. Valores exatos a consultar na wiki/código descompilado antes do GDD, nunca de memória.
@@ -90,12 +90,16 @@ propósito, e cada um parece um ser inteligente, não um script.
 - **Obstáculos mais duros exigem tier maior** (como as ferramentas vanilla) — isso é *capacidade nova*, o que mantém o Pilar 3 de pé, além dos ganhos de velocidade/capacidade.
 - **Pedra é o tier inicial:** dá para brincar cedo, mas é lento — a ida até a água pesa.
 
-### Núcleos de golem — limite de golens (decisão do usuário, 2026-11-27)
-- **Objetivo:** impedir que o jogador tenha centenas de golens em uma semana (automação barata quebra *Pertence ao Vale*).
-- **Regra:** cada golem exige um **núcleo raro**; o corpo (material do tier) é barato, a mente não. É a única alavanca de limite escolhida — sem teto de vínculo, sem manutenção diária, sem custo crescente.
-- **Primeiro núcleo no início do jogo**, para o jogador brincar com o golem de pedra cedo; os seguintes chegam **com a progressão** (fontes e ritmo a definir no GDD de economia — ex.: marcos de progressão, missões, achados raros).
-- **Em aberto:** copiar um cérebro treinado (visão completa) para um golem novo ainda exige um núcleo novo — o núcleo limita corpos, não cérebros; decidir se copiar tem custo extra.
-- **Régua:** a curva de núcleos por estação deve ser calibrada contra aspersores e cabanas de Junimo (Pilar 4).
+### Construção pela Robin — limite de golens (decisão do usuário, 2026-12-01; substitui os "núcleos raros" de 2026-11-27)
+- **Objetivo (o mesmo):** impedir que o jogador tenha centenas de golens em uma semana. Um golem é mais forte que um aspersor, então a progressão precisa de freio (*Pertence ao Vale*).
+- **Quem constrói:** a **Robin**, no menu de construção dela, como os prédios vanilla. Cada golem vem com a sua **casinha** (um prédio por golem na fazenda). O **nível da casinha é o tier do golem**: melhorar a casinha na Robin melhora o golem junto, e ele mantém tudo o que aprendeu. Viável sem Harmony: `Data/Buildings` tem `Builder`, `BuildCost`, `BuildMaterials`, `BuildDays`, `BuildCondition` e a cadeia de melhoria `BuildingToUpgrade` (conferido no jogo 1.6.15).
+- **O núcleo é embutido:** não existe núcleo como peça que se coloca ou se troca. Cada golem nasce com o seu e aprende a partir dali; não há troca de núcleo entre golens. O núcleo âmbar continua visível no corpo (art bible).
+- **A receita da Robin** = material do corpo do tier + um **ingrediente de núcleo** raro. Ele pode ser um item novo do mod ou um item vanilla, mas precisa ser **possível de conseguir desde o começo do jogo, e raro**. Os ingredientes sobem de raridade com os tiers; âncora do usuário: o **golem de Irídio** pede barras de irídio **e um Fragmento Prismático**.
+- **Os freios:** dinheiro e material, os dias de obra da Robin (uma obra por vez, como no vanilla) e a raridade do ingrediente. Continua sem teto de golens, sem manutenção diária e sem custo crescente.
+- **A mente cresce com o tier, sem ser substituída (usuário, 2026-12-01):** ao ser construído de Pedra, o golem ganha a sua mente única, pequena (menos neurônios, menos sensores), que vai aprendendo. Cada melhoria da casinha deixa a mente **mais capaz**: mais **sensores** (features novas, liberadas nas posições reservadas do tier) e mais **neurônios** (camada escondida maior), sem apagar o que ele já aprendeu. É o Pilar 3 no corpo: o tier muda o que a mente consegue aprender. Tecnicamente viável: neurônios novos entram com peso de saída zero, então as decisões não mudam no momento da melhoria e o golem passa a usar a capacidade nova aprendendo (exige a emenda 2 do ADR-0002, que hoje trata mudar a camada escondida como troca de cérebro).
+- **O primeiro golem** também é construído pela Robin, com uma receita de Pedra que dá para juntar cedo (interpretação da decisão de 2026-12-01; confirmar).
+- **Régua:** os custos e a curva de golens por estação são calibrados contra aspersores e cabanas de Junimo (Pilar 4), no GDD de economia de construção.
+- **Em aberto:** os valores (preço, material, dias de obra e ingrediente de cada tier). **Resolvido (2026-12-01):** o golem recém-construído começa **em branco** e só faz uma atividade depois de ver o mestre fazê-la.
 
 ---
 
@@ -120,7 +124,7 @@ Perfil Quantic Foundry: primário **Creators/Otimizadores** (automação e build
 
 ### Flow State Design
 
-- **Onboarding curve**: o primeiro golem de pedra vem com cérebro inicial levemente pré-treinado; nos primeiros 10 minutos você o chama para seguir, rega uma fileira, vê ele tentar ao lado e o libera numa área pequena — um ciclo completo que funciona.
+- **Onboarding curve**: o primeiro golem de pedra nasce em branco: só segue, observa e descansa; nos primeiros 10 minutos você o chama para seguir, rega uma fileira, e ele passa a tentar ao lado (o Spike 3 mostrou 94% a 99% do seu estilo com 1 dia de demonstração, do zero), até você liberá-lo numa área pequena — um ciclo completo que funciona.
 - **Difficulty scaling**: tarefas novas exigem tiers novos e demonstrações mais ricas (transportar exige entender origem e destino; pescar exige paciência e local).
 - **Feedback clarity**: postura (curvado → ereto), hesitação ("?"), núcleo (apagado → piscando → firme), e taxa de acerto observável.
 - **Recovery from failure**: um golem que aprendeu errado é corrigido re-demonstrando ou editando a área; o cérebro pode ser apagado e retreinado. Errar é educativo, nunca destrutivo (travas duras).
@@ -154,11 +158,11 @@ De pedra a irídio, cada tier abre novos sentidos, memória e tarefas: regar →
 Pilares travados após o gate CD-PILLARS (CONCERNS → revisões aplicadas) e a decisão do Modo Seguir.
 
 ### Pillar 1: Ensinado por Mim
-Toda habilidade de um golem nasce de algo que você mostrou a ele (ou do cérebro inicial, que pode ser apagado). **Você mostra onde e como deixando-o te seguir; ele deduz o próprio papel.** Ele pode aperfeiçoar o que aprendeu, mas nunca recebe um comportamento pronto. Os movimentos básicos (andar até um tile, usar a ferramenta) são ferramentas honestas; as **decisões** (qual tile, ordem, prioridade, quando parar, onde entregar) são aprendidas.
+Toda habilidade de um golem nasce de algo que você mostrou a ele. **O golem nasce em branco e só faz uma atividade depois de ver você fazê-la.** **Você mostra onde e como deixando-o te seguir; ele deduz o próprio papel.** Ele pode aperfeiçoar o que aprendeu, mas nunca recebe um comportamento pronto. **Andar e seguir também são aprendidos** (revisão do usuário, 2026-12-01): ele reconhece se você quer que ele siga, lê a sua direção e escolhe cada passo do caminho. Só o andar vem com um **treino mínimo de fábrica**, o suficiente para os "primeiros passos": o golem recém-construído anda desajeitado na sua direção, como uma criança, e melhora vendo você andar. As atividades continuam em branco. Só **usar a ferramenta** continua sendo uma ferramenta honesta; as **decisões** (por onde andar, qual tile, ordem, prioridade, quando parar, onde entregar) são aprendidas.
 
 *Design test*: comportamento roteirizado vs. aprendido → aprendido vence, desde que alcance competência útil após treino razoável.
 
-*Por quê / alternativa rejeitada*: a leitura estrita (aprender até a andar) foi rejeitada como armadilha de escopo (CD-PILLARS, TD-FEASIBILITY).
+*Por quê / alternativa rejeitada*: a leitura estrita (aprender até a andar) tinha sido rejeitada como armadilha de escopo (CD-PILLARS, TD-FEASIBILITY). **Em 2026-12-01 o usuário escolheu o andar 100% aprendido**, para a sensação de um ser andando de verdade, e não de um algoritmo escolhendo caminho. O risco de escopo continua real: um Spike de locomoção aprendida (Spike 4) precisa provar a viabilidade antes do GDD de locomoção, e o pilar deve passar de novo pelo diretor criativo.
 
 ### Pillar 2: Mentes Visíveis
 Você vê o golem pensar: hesitar, errar, corrigir e, um dia, trabalhar com confiança. **Golens podem te surpreender** — as manias que pegam de você dão personalidade a cada um. O aprendizado aparece no comportamento, não em números.
@@ -248,7 +252,7 @@ Golens usam recursos, arte, ritmo e economia do Stardew. Na ficção é **magia 
 1. Rede de decisão que dá nota a ações candidatas discretas com features feitas à mão (MLP 1 camada oculta 16–32 ou linear + softmax). Nada de grade bruta nem controle motor aprendido.
 2. Travas duras como máscara no gerador de candidatos, com teste unitário.
 3. Clonagem de comportamento + REINFORCE/bandit com recompensa densa; treino em `DayEnding` com orçamento de tempo; decisão por evento, não por tick (alvo < 1 ms/frame com 8 golens).
-4. Biblioteca de rede em C# puro em assembly isolado e testável; cérebro inicial gerado por harness offline em C# com especialista roteirizado.
+4. Biblioteca de rede em C# puro em assembly isolado e testável; harness offline em C# para testar a rede (não há cérebro inicial no jogo: o golem nasce em branco).
 5. Golem como entidade do mod, autoritativa no host, desenhada via `RenderedWorld`, sincronizada por mensagens — sem subclasse de NPC no save.
 6. Pesos via `WriteSaveData`/`modData` como primitivos/base64 com `schemaVersion` e hash do layout de features; arquitetura da rede fixa entre tiers (tiers liberam grupos de features).
 7. Demarcação manual mínima construída primeiro; área aprendida como proposta editável.
@@ -259,7 +263,7 @@ Golens usam recursos, arte, ritmo e economia do Stardew. Na ficção é **magia 
 ## Risks and Open Questions
 
 ### Design Risks
-- A fase de novato frustrar em vez de encantar — mitigação: cérebro inicial competente, piso de competência no Pilar 1.
+- A fase de novato frustrar em vez de encantar — mitigação: o golem só faz o que já viu você fazer (nunca faz nada aleatório no mundo) e aprende o estilo com 1 dia de demonstração (Spike 3).
 - Área/papel deduzidos de forma errada parecer bug — mitigação: proposta editável com confirmação visual.
 - Tiers sem cinco capacidades realmente distintas — mitigação: fundir tiers se preciso.
 - Golens parecerem "aspersores espertos" sem personalidade — mitigação: manias aprendidas visíveis (Pilar 2).
@@ -278,7 +282,7 @@ Golens usam recursos, arte, ritmo e economia do Stardew. Na ficção é **magia 
 ### Scope Risks
 - Primeiro mod de um desenvolvedor solo com rigor `full` (overhead estimado em 20–30% pelo produtor).
 - Volume de animação (~600 frames na visão completa) — esqueleto compartilhado e recolor são obrigatórios.
-- O corte mais provável cai *dentro* do MVP (golem segue, mas a imitação não convence) — rede de segurança: cérebro inicial forte + demarcação de zona.
+- O corte mais provável cai *dentro* do MVP (golem segue, mas a imitação não convence) — rede de segurança: aprendizado rápido do zero (Spike 3) + demarcação de zona.
 - Scope: **OPTIMISTIC** (PR-SCOPE). Decisão do usuário: sem prazo fixo (hobby); estimativas rebaseadas registradas como referência, não compromisso.
 
 ### Open Questions
@@ -287,9 +291,9 @@ Golens usam recursos, arte, ritmo e economia do Stardew. Na ficção é **magia 
 - A rede de candidatos aprende a regar com ~20 demonstrações? → **Spike 3** (harness fora do jogo; critério: rega os tiles certos acima de um limiar definido no GDD do cérebro).
 - Quais são as cinco capacidades distintas por tier? → `/design-system` do sistema de tiers.
 - Como balancear golens contra aspersores e Junimos em cada fase? → GDD de economia/progressão.
-- Quantos núcleos por estação, e de onde vêm? → GDD de núcleos/economia.
+- Quanto custa construir e melhorar cada golem na Robin (dinheiro, material, dias, ingrediente raro por tier)? → GDD de economia de construção.
 - Valores de corpo-ferramenta por tier (água, golpes, velocidades) → GDD de tiers, a partir dos números das ferramentas vanilla consultados na wiki ou no código.
-- Lições do protótipo (2026-11-27): o cérebro pré-treinado aprende "extremamente rápido" (decidir se o do mod vem mais cru, para a fase de aprendiz aparecer); ele precisa conhecer o caso "nada a fazer → esperar"; vender é permissão ensinada por item; às vezes ainda rega tile já regado.
+- Lições do protótipo (2026-11-27): o cérebro pré-treinado aprende "extremamente rápido" (resolvido em 2026-12-01: o golem nasce em branco); ele precisa conhecer o caso "nada a fazer → esperar"; vender é permissão ensinada por item; às vezes ainda rega tile já regado.
 
 ---
 
@@ -298,10 +302,10 @@ Golens usam recursos, arte, ritmo e economia do Stardew. Na ficção é **magia 
 **Core hypothesis**: Ver um golem aprender seguindo o jogador dá a sensação de "mágica", e ele chega a uma competência útil (regar e colher) em tempo razoável.
 
 **Required for MVP**:
-1. Golem de pedra (entidade do mod, host autoritativo) com Modo Seguir; o primeiro núcleo é dado no início do jogo.
+1. Golem de pedra (entidade do mod, host autoritativo) com Modo Seguir. No MVP o primeiro golem aparece por um caminho provisório (stub); a construção pela Robin e a casinha entram com o sistema de construção (Vertical Slice).
 1b. Corpo-ferramenta mínimo: reserva de água limitada e reabastecimento numa fonte de água como decisão aprendida.
 2. Captura de demonstrações de regar e colher na fazenda.
-3. Cérebro de decisão em C# puro com cérebro inicial pré-treinado; imitação + prática.
+3. Cérebro de decisão em C# puro; o golem nasce em branco e aprende por imitação (+ prática onde fizer sentido).
 4. Área proposta pela demonstração, confirmada/editável, com demarcação mínima como rede de segurança.
 5. Aprendizado visível: postura (pelo menos novato/hábil ou hesitação via ritmo/emote), núcleo, emotes.
 6. Pesos salvos no save com versão de schema; i18n desde o início (`Helper.Translation`).
@@ -309,7 +313,7 @@ Golens usam recursos, arte, ritmo e economia do Stardew. Na ficção é **magia 
 **Explicitly NOT in MVP** (defer to later):
 - Tiers de cobre a irídio; plantar, transportar, árvores, pesca.
 - Golem nas minas e expedições simuladas.
-- Copiar cérebros, treino do zero como modo dedicado, manias/personalidade elaboradas.
+- Copiar cérebros, manias/personalidade elaboradas.
 - Teste profundo de co-op (a arquitetura já nasce pronta para ele).
 
 ### Scope Tiers (if budget/time shrinks)
@@ -317,10 +321,10 @@ Golens usam recursos, arte, ritmo e economia do Stardew. Na ficção é **magia 
 | Tier | Content | Features | Timeline |
 | ---- | ---- | ---- | ---- |
 | **Spikes** | Nenhum conteúdo jogável | Captura de demonstração, golem sincronizado, rede aprendendo a regar fora do jogo | ~2–3 semanas |
-| **MVP (0.x no Nexus)** | Golem de pedra, fazenda | Modo Seguir, regar + colher, cérebro pré-treinado, imitação + prática, área editável, save | ~3–4 meses (estimativa, sem prazo fixo) |
+| **MVP (0.x no Nexus)** | Golem de pedra, fazenda | Modo Seguir e andar aprendidos, regar + colher, cérebro em branco, imitação + prática, área editável, save | ~3–4 meses (estimativa, sem prazo fixo) |
 | **Vertical Slice** | Pedra + cobre | + transportar, primeira capacidade nova de tier, co-op testado | ~5–6 meses acumulados |
 | **1.0 (Alpha → lançamento)** | 5 tiers | + plantar, árvores, pesca, golem nas minas, expedições simuladas, limite de golens ativos, multiplayer completo | ~8–12 meses acumulados |
-| **Full Vision** | Conteúdo completo e polido | + copiar cérebros, manias/personalidade, modo treino do zero, rastro âmbar no Modo Seguir | ~12–18 meses acumulados |
+| **Full Vision** | Conteúdo completo e polido | + copiar cérebros, manias/personalidade, rastro âmbar no Modo Seguir | ~12–18 meses acumulados |
 
 **Se o tempo acabar:** lançar o MVP + tiers de cobre/ferro + transporte.
 
@@ -335,6 +339,8 @@ Golens usam recursos, arte, ritmo e economia do Stardew. Na ficção é **magia 
 - **Ajustes do PR-SCOPE**: o usuário disse que estourar prazo não é problema (hobby, não comercial). Aplicados os ajustes estruturais que não dependem de prazo — spikes antes do GDD do cérebro, host autoritativo e i18n no MVP, demarcação mínima cedo, publicação 0.x — e os prazos rebaseados registrados como estimativa, não compromisso. Rigor mantido em `full` (o produtor sugeriu avaliar `standard`; mudar com `/project-settings`).
 - **Área de trabalho**: proposta editável (usuário), revertendo a ideia inicial de "demonstração primeiro, demarcação só se falhar".
 - **Minas**: golem minera e carrega, sem combate (usuário).
+- **Cérebro em branco e andar aprendido (usuário, 2026-12-01):** o golem nasce em branco e só faz uma atividade depois de ver o mestre fazê-la (sem cérebro inicial no jogo); andar e seguir passam a ser aprendidos (revisão do Pilar 1, pendente de Spike 4 e de nova passada do diretor criativo); a personalidade nasce dos incentivos do lazer (`design/ideas-backlog.md`).
+- **Construção pela Robin (usuário, 2026-12-01):** os golens são construídos e melhorados pela Robin, cada um com a sua casinha (nível da casinha = tier); o núcleo deixa de ser peça e vira ingrediente raro da receita (Irídio pede Fragmento Prismático). Substitui a regra dos núcleos raros de 2026-11-27. Ideias de lazer e personalidade em `design/ideas-backlog.md`.
 
 ---
 

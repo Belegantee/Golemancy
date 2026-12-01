@@ -36,7 +36,7 @@
 
 | Tier | Família liberada | Atividades | Por que aqui |
 |---|---|---|---|
-| **Pedra** (início; o primeiro núcleo é dado) | **Lavoura básica** | A1 regar, A2 colher, A3 entregar e vender, A4 limpar ervas e galhos | Dá para brincar cedo. Lento e de reserva pequena, não compete com os aspersores. |
+| **Pedra** (início; construído pela Robin com ingrediente raro obtível cedo) | **Lavoura básica** | A1 regar, A2 colher, A3 entregar e vender, A4 limpar ervas e galhos | Dá para brincar cedo. Lento e de reserva pequena, não compete com os aspersores. |
 | **Cobre** | **Cultivo e coleta** | A5 arar, A6 plantar, A7 forragear, A8 transportar | Fecha o ciclo da lavoura (arar → plantar → regar → colher) e abre a logística. |
 | **Ferro** | **Força** | A9 quebrar pedras e obstáculos médios, A10 árvores, A14 minerar seguindo você | O primeiro tier "de força": bate em coisas duras. Combina com a silhueta segmentada. |
 | **Ouro** | **Cuidado e paciência** | A11 cuidar de animais, A12 máquinas, A13 pescar | Atividades delicadas e de rotina. Combina com o golem liso e refinado. |
@@ -71,4 +71,4 @@ As features de estilo (direção relativa, proximidade do último tile, ordem; C
 
 - **Papéis por golem:** um golem aprende uma família ou mistura várias? (Proposta acima: escala por tier.)
 - **Calibração contra o vanilla:** em que ponto da progressão cada família passa a ser mais eficiente que o equivalente vanilla. Isso vai para o GDD de economia de núcleos.
-- **Animais e máquinas no ouro:** confirmar se não liberam automação total cedo demais (antipilar), considerando quantos núcleos o jogador terá nessa altura.
+- **Animais e máquinas no ouro:** confirmar se não liberam automação total cedo demais (antipilar), considerando quantos golens o jogador terá nessa altura.
