@@ -15,7 +15,7 @@
 |---|---|---|---|---|---|
 | A1 | Regar | Despeja a água da reserva; enche numa fonte | Qual tile, ordem, quando ir encher | Aspersores | MVP |
 | A2 | Colher | Colhe culturas maduras para o inventário | Qual cultura, ordem, quando parar (bolsa) | Cabanas de Junimo | MVP |
-| A3 | Entregar e vender | Põe itens na caixa de envio ou num baú | Quando ir, o que entregar | — | MVP (permissão ensinada por item) |
+| A3 | Guardar no baú | Põe o que colheu num baú (**nunca** na caixa de envio: o golem nunca vende, decisão do usuário de 2026-12-01) | Qual baú, quando ir | — | MVP |
 | A4 | Limpar ervas e galhos | Arranca ou quebra detritos pequenos | Quais, em que ordem, dentro da área | — | Vertical Slice |
 | A5 | Arar | Cava até a terra ficar arada | Quais tiles, padrão do canteiro | — | Vertical Slice |
 | A6 | Plantar | Planta sementes do inventário | O que plantar, onde, espaçamento | — | Vertical Slice |
@@ -36,13 +36,15 @@
 
 | Tier | Família liberada | Atividades | Por que aqui |
 |---|---|---|---|
-| **Pedra** (início; construído pela Robin com ingrediente raro obtível cedo) | **Lavoura básica** | A1 regar, A2 colher, A3 entregar e vender, A4 limpar ervas e galhos | Dá para brincar cedo. Lento e de reserva pequena, não compete com os aspersores. |
+| **Pedra** (início; construído pela Robin com ingrediente raro obtível cedo) | **Lavoura básica** | A1 regar, A2 colher, A3 guardar no baú, A4 limpar ervas e galhos | Dá para brincar cedo. Lento e de reserva pequena, não compete com os aspersores. |
 | **Cobre** | **Cultivo e coleta** | A5 arar, A6 plantar, A7 forragear, A8 transportar | Fecha o ciclo da lavoura (arar → plantar → regar → colher) e abre a logística. |
 | **Ferro** | **Força** | A9 quebrar pedras e obstáculos médios, A10 árvores, A14 minerar seguindo você | O primeiro tier "de força": bate em coisas duras. Combina com a silhueta segmentada. |
 | **Ouro** | **Cuidado e paciência** | A11 cuidar de animais, A12 máquinas, A13 pescar | Atividades delicadas e de rotina. Combina com o golem liso e refinado. |
 | **Irídio** | **Autonomia** | A15 expedições à mina, obstáculos mais duros | O único que vai sozinho para longe. Fecha a progressão. |
 
-> **Exceção do MVP (2026-12-01):** no Pedra, o tipo `haul` tem uma fonte restrita, **só guardar num baú com a bolsa cheia**, sem demonstração, para o golem não ficar parado com a bolsa cheia (decisão Q4, `brain-decision-contract.md` regra 6a). O A8 completo (transportar entre baús e organizar por categoria) continua no Cobre.
+> **A3 no MVP (2026-12-01):** guardar no baú usa o tipo `haul`, com uma fonte restrita ao guardar o que está na bolsa. Depois de ver o mestre guardar algo num baú, o golem aprende **qual baú e quando**. Antes disso, só guarda **com a bolsa cheia**, num baú qualquer, para não ficar parado (decisão Q4, `brain-decision-contract.md` regra 6a). O A8 completo (transportar entre baús e organizar por categoria) continua no Cobre.
+>
+> **O golem nunca vende (usuário, 2026-12-01):** o tipo `deliver` fica reservado no layout e **nunca é liberado**; não existe atividade de venda em nenhum tier.
 
 **Teste do Pilar 3 ("capacidade nova, não só velocidade"):** cada tier abre uma família de atividades que o anterior **não pode aprender**. Nenhum tier é só um bônus numérico. Se algum ficar fraco na prática, fundir tiers (quatro fortes valem mais que cinco fracos).
 

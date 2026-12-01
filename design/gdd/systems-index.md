@@ -26,13 +26,13 @@ Golemancy é um mod de Stardew Valley 1.6 (SMAPI, C#) em que o jogador ensina go
   - o extrator de features;
   - o tempo de execução do cérebro, que emite o **DecisionRecord** (candidatos, notas, escolhido, cortados com motivo, resultado).
   É de propósito que tudo isso fique num documento só: candidatos e features são projetados juntos, mas não dependem um do outro, porque ambos dependem do contrato de tipos.
-- **Seguir e capturar (`follow-and-capture.md`).** O Modo Seguir, a observação de ações em eventos brutos e tipados (regar, colher, vender, encher água; diff de estado ou Harmony, a decidir no Spike 1) e a sessão de demonstração (ordem, `teacherId`, buffer). **A captura não rotula exemplos**: isso desfaz o ciclo captura → candidatos → área → captura.
+- **Seguir e capturar (`follow-and-capture.md`).** O Modo Seguir, a observação de ações em eventos brutos e tipados (regar, colher, guardar num baú, encher água; diff de estado ou Harmony, a decidir no Spike 1) e a sessão de demonstração (ordem, `teacherId`, buffer). **A captura não rotula exemplos**: isso desfaz o ciclo captura → candidatos → área → captura.
 - **Tarefas de fazenda (`farm-tasks.md`).** O corpo-ferramenta (primitivas honestas por tier, a partir de uma **tabela de tiers desde o MVP**, mesmo só com pedra), a reserva de água, o inventário do golem com a entrega, e o loop de trabalho autônomo. O loop **não depende do aprendizado**: pontua com os pesos atuais e grava DecisionRecords num log. Isso desfaz o ciclo trabalho ↔ aprendizado.
 - **Entidade (`golem-entity.md`).** O golem como entidade do mod, desenhada em evento de render e nunca como subclasse de NPC no save. É dona do **modelo de autoridade desde o MVP**: estado, comandos tipados, só o host muda o mundo, registro com ID e ciclo de vida. O MVP já passa pelo mesmo caminho de comando que o multiplayer usará. A persistência é uma **orquestradora** (`ISaveParticipant`): cada sistema serializa o próprio estado, e ela cuida de versão, migração e da política para hash de layout diferente. O primeiro golem do jogador nasce aqui como stub no MVP; a construção pela Robin é do sistema 28.
 - **Locomoção (`locomotion.md`).** **Aprendida** (revisão do Pilar 1, 2026-12-01): o golem reconhece se o mestre quer que ele siga, lê a direção e escolhe cada passo. O A* do Spike 2 fica como ferramenta de teste e de comparação. Depende do Spike 4 (locomoção aprendida por imitação dos passos do jogador).
 - **Aprendizado (`learning-pipeline.md`).** Rotulagem das demonstrações (com a área provisória; uma ação fora dos candidatos legais é descartada e contada), imitação, prática (REINFORCE ou bandit), a **função de recompensa**, o treino no `DayEnding` com orçamento, e o pipeline offline do cérebro inicial. Aberto para o GDD: se precisa haver um sinal imediato de "entendi" para a mágica não esperar a noite.
 - **Área (`work-area.md`).** O **modelo de área com demarcação manual vem primeiro** (o MVP continua jogável se a inferência falhar). A inferência de área e papel só *propõe* dentro desse modelo, e o editor (overlay de giz) edita o modelo.
-- **Retorno e apresentação (`golem-feedback.md`).** A expressão do aprendizado (postura, núcleo, emotes, hesitação pela separação das notas), o pipeline de sprites e animação (Seções 5 e 8 do art bible), os motivos de travamento (lidos do DecisionRecord: sem água, não pode vender X, fora da área) e o menu do golem. A **expressão não pode ser afinada demais no MVP**: ela é metade da hipótese.
+- **Retorno e apresentação (`golem-feedback.md`).** A expressão do aprendizado (postura, núcleo, emotes, hesitação pela separação das notas), o pipeline de sprites e animação (Seções 5 e 8 do art bible), os motivos de travamento (lidos do DecisionRecord: sem água, bolsa cheia sem baú, fora da área) e o menu do golem. A **expressão não pode ser afinada demais no MVP**: ela é metade da hipótese.
 - **Depois do MVP.**
   - **Vertical Slice:** tiers e capacidade; construção pela Robin com a curva de limite (receitas com ingrediente raro, dias de obra); orçamento global de golens ativos; transporte do multiplayer; as tarefas de plantar, arar e transportar como quick-specs; acessibilidade e onboarding como specs de UX.
   - **Alpha:** mina (seguir e expedições, num GDD só), árvores, obstáculos, pesca e áudio como quick-specs.
@@ -64,7 +64,7 @@ Golemancy é um mod de Stardew Valley 1.6 (SMAPI, C#) em que o jogador ensina go
 | 10 | Follow Mode (Modo Seguir) | Gameplay | MVP | Not Started | design/gdd/follow-and-capture.md | 5, 7 |
 | 11 | Action Observation — eventos brutos do jogador | Gameplay | MVP | Not Started | design/gdd/follow-and-capture.md | 1, 4 |
 | 12 | Demonstration Session | Gameplay | MVP | Not Started | design/gdd/follow-and-capture.md | 10, 11 |
-| 13 | Taught Permissions (vender só o ensinado) | Gameplay | MVP | In Review | design/gdd/brain-decision-contract.md | 3, 12 |
+| 13 | Chest Consent (o golem nunca vende; baú dos golens e baús excluídos) | Gameplay | MVP | In Review | design/gdd/brain-decision-contract.md | 3, 12 |
 | 14 | Candidate Generator & Hard-Rule Mask | Gameplay | MVP | In Review | design/gdd/brain-decision-contract.md | 3, 4, 8, 9, 13 |
 | 15 | Feature Extractor | Gameplay | MVP | In Review | design/gdd/brain-decision-contract.md | 3, 4 |
 | 16 | Brain Runtime & Decision Record (inferred) | Gameplay | MVP | In Review | design/gdd/brain-decision-contract.md | 2, 14, 15 |
@@ -131,7 +131,7 @@ Contagem por tier: **MVP 26** (em 8 GDDs, 2 ADRs, 1 quick-spec) · **Vertical Sl
 
 **Por que cada coisa está onde está:**
 - **MVP:** é a cadeia inteira de "seguir → aprender → trabalhar sozinho → mostrar", para regar e colher com o golem de pedra. Sem o contrato de decisão (3, 14, 15, 16) o golem não tem escolha a aprender (*Ensinado por Mim*); sem a expressão (22) a hipótese da mágica não pode ser testada (*Mentes Visíveis*); sem a demarcação manual (8) uma inferência ruim deixaria o MVP injogável.
-- **Permissões ensinadas (13)** ficam no MVP como uma regra da máscara, porque o playtest do protótipo mostrou um golem vendendo sem ser ensinado. O produtor sugeriu adiar, e a decisão foi mantê-las como regra barata.
+- **Consentimento dos baús (13)** fica no MVP como uma regra da máscara. Ele substitui as permissões de venda (2026-12-01): o golem **nunca vende** (antipilar), guarda o que colhe num baú, e o jogador escolhe o baú dos golens e exclui os que não quer que eles usem.
 - **Inspetor do cérebro (26)** sobe para o MVP em versão mínima de dev: depurar uma rede sem ver features, notas e máscara é trabalhar às cegas.
 - **Construção pela Robin (28)** tem só um stub no MVP: o primeiro golem aparece por um caminho provisório. A construção, a casinha e a economia de construção são Vertical Slice, junto com a curva de limite (*Pertence ao Vale*: calibrar contra aspersores e Junimos).
 - **Multiplayer (31)** no Vertical Slice cuida só do transporte. O **modelo de autoridade já está no MVP** (5).
@@ -227,7 +227,7 @@ Escrever cada documento **na hora em que for usado**. O ponto de decisão real �
 
 | Order | System | Priority | Layer | Agent(s) | Est. Effort |
 |-------|--------|----------|-------|----------|-------------|
-| 0 | Spikes 1-3 + mini-spike do corpo-ferramenta (captura de regar, colher e vender; entidade, warp e sync; rede aprendendo a regar no harness com IWorldView; colher e regar sem `Farmer`) | MVP | — | technical-director, gameplay-programmer, ai-programmer | M |
+| 0 | Spikes 1-3 + mini-spike do corpo-ferramenta (captura de regar, colher e guardar no baú; entidade, warp e sync; rede aprendendo a regar no harness com IWorldView; colher e regar sem `Farmer`) | MVP | — | technical-director, gameplay-programmer, ai-programmer | M |
 | 1 | ADR: Mod Foundation (1), incl. ordem do DayEnding e registro de conteúdo | MVP | Foundation | technical-director, lead-programmer | S |
 | 2 | ADR: Neural Brain Library (2) | MVP | Foundation | technical-director, ai-programmer | S |
 | 2b | Esboço de atividades e capacidades por tier (CD C7): `design/quick-specs/golem-activities-and-tiers.md` (aprovado em 2026-11-27) | MVP | — | systems-designer, game-designer | S |
@@ -280,7 +280,7 @@ Dois ciclos encontrados pelo gate TD-SYSTEM-BOUNDARY, **ambos desfeitos** neste 
 
 | System | Risk Type | Risk Description | Mitigation |
 |--------|-----------|-----------------|------------|
-| Action Observation (11) | Technical | Não existe evento "o jogador regou o tile X"; sem captura confiável, a imitação aprende lixo. Vender usa outro mecanismo (caixa de envio). | Spike 1 (regar, colher, vender); ADR se for Harmony |
+| Action Observation (11) | Technical | Não existe evento "o jogador regou o tile X"; sem captura confiável, a imitação aprende lixo. Guardar no baú usa outro mecanismo (o conteúdo do baú). | Spike 1 (regar, colher, guardar no baú); ADR se for Harmony |
 | Golem Entity, Authority & Registry (5) | Technical | Entidade fora do NPC vanilla: warp, troca de local, colisão, sync, split-screen. Quase tudo depende dela. | Spike 2; modelo de comando desde o MVP |
 | Area & Role Inference (20) | Design / Technical | Área ou papel deduzidos errado parecem bug. | Demarcação manual primeiro (8); proposta editável; testar offline sobre demonstrações gravadas |
 | Learning Pipeline (18) | Design | A imitação pode não convencer; treinar só à noite pode matar a mágica. | Spike 3 (do zero, 1 dia de demonstração dá 94% a 99%); o golem só faz o que já viu; sinal imediato pelo repasse da sessão |

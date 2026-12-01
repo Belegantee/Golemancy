@@ -158,7 +158,7 @@ De pedra a irídio, cada tier abre novos sentidos, memória e tarefas: regar →
 Pilares travados após o gate CD-PILLARS (CONCERNS → revisões aplicadas) e a decisão do Modo Seguir.
 
 ### Pillar 1: Ensinado por Mim
-Toda habilidade de um golem nasce de algo que você mostrou a ele. **O golem nasce em branco e só faz uma atividade depois de ver você fazê-la.** **Você mostra onde e como deixando-o te seguir; ele deduz o próprio papel.** Ele pode aperfeiçoar o que aprendeu, mas nunca recebe um comportamento pronto. **Andar e seguir também são aprendidos** (revisão do usuário, 2026-12-01): ele reconhece se você quer que ele siga, lê a sua direção e escolhe cada passo do caminho. Só o andar vem com um **treino mínimo de fábrica**, o suficiente para os "primeiros passos": o golem recém-construído anda desajeitado na sua direção, como uma criança, e melhora vendo você andar. As atividades continuam em branco. Só **usar a ferramenta** continua sendo uma ferramenta honesta; as **decisões** (por onde andar, qual tile, ordem, prioridade, quando parar, onde entregar) são aprendidas.
+Toda habilidade de um golem nasce de algo que você mostrou a ele. **O golem nasce em branco e só faz uma atividade depois de ver você fazê-la.** **Você mostra onde e como deixando-o te seguir; ele deduz o próprio papel.** Ele pode aperfeiçoar o que aprendeu, mas nunca recebe um comportamento pronto. **Andar e seguir também são aprendidos** (revisão do usuário, 2026-12-01): ele reconhece se você quer que ele siga, lê a sua direção e escolhe cada passo do caminho. Só o andar vem com um **treino mínimo de fábrica**, o suficiente para os "primeiros passos": o golem recém-construído anda desajeitado na sua direção, como uma criança, e melhora vendo você andar. As atividades continuam em branco. Só **usar a ferramenta** continua sendo uma ferramenta honesta; as **decisões** (por onde andar, qual tile, ordem, prioridade, quando parar, onde guardar) são aprendidas.
 
 *Design test*: comportamento roteirizado vs. aprendido → aprendido vence, desde que alcance competência útil após treino razoável.
 
@@ -185,7 +185,7 @@ Golens usam recursos, arte, ritmo e economia do Stardew. Na ficção é **magia 
 - **NOT automação total da fazenda no começo**: quebraria *Tiers que Importam* e *Pertence ao Vale*.
 - **NOT exigir Python, GPU ou bibliotecas externas de ML**: o mod deve instalar como qualquer mod SMAPI (*Pertence ao Vale*); também limita o tamanho do cérebro, o que é útil.
 - **NOT golens de combate**: desviaria o foco para outro jogo. Nas minas, o golem minera e carrega.
-- **NOT vender o que não foi ensinado**: vender (entregar na caixa de envio, ou em qualquer destino que gere dinheiro) é uma **permissão ensinada por item**, não um comportamento aprendido livremente. O golem só pode vender um tipo de item depois de ver o jogador entregar esse item no Modo Seguir; até lá a ação nem é oferecida ao cérebro (trava dura, como a área). Sem permissão, ele guarda o que colhe e, de bolsa cheia, para e mostra dúvida. *Origem: playtest do protótipo, 2026-11-27 — o cérebro pré-treinado vendia antes de ser ensinado, o que quebra Ensinado por Mim e pode vender itens que o jogador queria guardar.*
+- **NOT vender, nunca** (decisão do usuário, 2026-12-01; substitui "NOT vender o que não foi ensinado"): o golem **nunca** vende nada, nem por permissão. Ele nunca põe itens na caixa de envio nem em qualquer destino que gere dinheiro. O que ele colhe vai para um **baú**, e quem decide o que vender é sempre o jogador. *Por quê (usuário):* "ele pode acabar vendendo algo que ele aprendeu que era vendível, mas naquela ocasião o jogador precisava e queria." Uma permissão ensinada não resolve isso, porque o que o jogador quer guardar muda de um dia para o outro. *Origem: playtest do protótipo, 2026-11-27 (o cérebro vendia antes de ser ensinado), e a decisão de 2026-12-01 de tirar a venda de vez.*
 - **NOT um jogo de programação**: sem editor de nós, behavior trees ou scripts visuais. Você ensina com as mãos — é a tentação mais provável no meio da produção, porque é mais fácil de construir, e apagaria o Pilar 1.
 
 ---
@@ -293,7 +293,7 @@ Golens usam recursos, arte, ritmo e economia do Stardew. Na ficção é **magia 
 - Como balancear golens contra aspersores e Junimos em cada fase? → GDD de economia/progressão.
 - Quanto custa construir e melhorar cada golem na Robin (dinheiro, material, dias, ingrediente raro por tier)? → GDD de economia de construção.
 - Valores de corpo-ferramenta por tier (água, golpes, velocidades) → GDD de tiers, a partir dos números das ferramentas vanilla consultados na wiki ou no código.
-- Lições do protótipo (2026-11-27): o cérebro pré-treinado aprende "extremamente rápido" (resolvido em 2026-12-01: o golem nasce em branco); ele precisa conhecer o caso "nada a fazer → esperar"; vender é permissão ensinada por item; às vezes ainda rega tile já regado.
+- Lições do protótipo (2026-11-27): o cérebro pré-treinado aprende "extremamente rápido" (resolvido em 2026-12-01: o golem nasce em branco); ele precisa conhecer o caso "nada a fazer → esperar"; vender era permissão ensinada por item (substituído em 2026-12-01: o golem nunca vende); às vezes ainda rega tile já regado.
 
 ---
 
@@ -332,7 +332,7 @@ Golens usam recursos, arte, ritmo e economia do Stardew. Na ficção é **magia 
 
 ## Decision Log (modo autônomo)
 
-- **Escopo de atividades (usuário, 2026-11-27):** o golem faz praticamente tudo o que o jogador faz, exceto combate — regar, colher, entregar e vender, limpar ervas e galhos, arar, plantar, forragear, transportar, quebrar pedras e obstáculos, árvores, cuidar de animais, máquinas, pescar, minerar seguindo o jogador e expedições. Lista e proposta de tiers em `design/quick-specs/golem-activities-and-tiers.md`.
+- **Escopo de atividades (usuário, 2026-11-27):** o golem faz praticamente tudo o que o jogador faz, exceto combate e venda (2026-12-01) — regar, colher, guardar no baú, limpar ervas e galhos, arar, plantar, forragear, transportar, quebrar pedras e obstáculos, árvores, cuidar de animais, máquinas, pescar, minerar seguindo o jogador e expedições. Lista e proposta de tiers em `design/quick-specs/golem-activities-and-tiers.md`.
 - **Creative Brief** registrado sem confirmação explícita (modo `autonomous`).
 - **Pilares** travados pelo usuário com as revisões do CD-PILLARS; regra do Modo Seguir incluída no Pilar 1 por decisão do usuário.
 - **Pergunta de engine (Fase 6)** pulada: o projeto é um mod de Stardew com stack fixa no CLAUDE.md.
