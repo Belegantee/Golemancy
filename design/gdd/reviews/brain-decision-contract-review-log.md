@@ -112,3 +112,57 @@ Applied all 13 blocking items and most recommendations, with the user's decision
 - 13: C2 sentence in rule 7, geometric direction-to-target, invariant AC-25c, C1 AC-23d (≤ 95%), learning-from-watching AC-23e.
 - Recommended applied: `NoWork(Untaught)`, multiplayer summary with action type/target + snapshot on connect + no positions, record payloads and `ImitationBeside`, record size per tier, AC-20b split/Irídio/allocations, D1 `n`, `water_src_dist` with no source, HHMM, AC-15 fractional cases, AC-13 `T` fix. Not applied: registry additions (OQ 21, ask the user).
 - Also edited: `design/quick-specs/golem-activities-and-tiers.md` (MVP `haul` exception note).
+
+## Review — 2026-12-01 (re-review) — Verdict: NEEDS REVISION
+Review mode: full · Workflow: full
+Scope signal: L
+Specialists: game-designer, systems-designer, ai-programmer, qa-lead, network-programmer, creative-director (senior)
+Blocking items: 11 | Recommended: 11
+Summary: The 13 blockers of the first 2026-12-01 review are addressed, and the registry values and worked examples hold, but the revision opened new seams: the D3 per-type floor is never enforced (a lone far harvest is dropped, contradicting D3's example and AC-14), rule 3 shows Travado on mere hesitation, Seguindo/ImitationBeside and the fault/Lost/reservation lifecycle are undefined, and the vision feature and rule 6a claim more learning than the math supports. CD-GDD-ALIGN re-stamped CONCERNS with conditions C1′ (AC-23d on trips longer than R, with ablation), C2′ (vision is a sanctioned local sense), C3, C4 (rule 6a honest + consent) and C5 (day 0 reads as an apprentice). User decisions Q1, Q3 and Q5 upheld; Q4 upheld in substance, CD recommends revisiting toward a designated chest.
+Prior verdict resolved: Yes — the 13 prior blockers are addressed; new blockers come from the revision's additions
+Findings:
+- [BLOCKING] Formulas D3: floor f_k not enforced (q_k = 0 when T_k < 4, fill is nearest-overall); K = 0 divides by zero; allocation needs largest remainder with fixed tie order; align AC-14/AC-7
+- [BLOCKING] Core Rule 3: Travado only when every non-wait candidate is cut by a blocking cause; AC-19 and case 25 contradict the SemTrabalho rule; add a Travado AC
+- [BLOCKING] Core Rules 1/11, States: define ImitationBeside (executed or shadow, trigger, weight, Decide hint, race with Demonstrated); every transition into Seguindo; fault state per net; Lost counter reset on leaving Perdido; idempotent reservation release on every exit from Em execução
+- [BLOCKING] Core Rule 5a: `untrained` per activity, not per net; untrained activities mask wasteful actions (wet-tile watering)
+- [BLOCKING] Formulas D2, States: failed decision vs decision index; load mid-action = Interrupted; timers during pause; canonical generation order; exact xorshift64*/FNV constants, u = (x>>11)·2^-53, p in double
+- [BLOCKING] Formulas D6 / Rule 12a: stuck detector definition (best-so-far), reverse-BFS owner and cost, detours longer than stuck_steps, budget reset on target change, off-by-one vs AC-25b
+- [BLOCKING] Core Rule 7 vs AC-3/6a/6d: do unpermitted item types appear as NotTaughtToSell cuts and count toward the 4-type cap; enumerate cause codes (NoPermission(itemId), NeverSawDelivery, ChestsFull, NoChest)
+- [BLOCKING] Core Rule 12 / AC-23d: reword C2 as a sanctioned local sense; AC-23d on trips longer than R with an ablation and ties counted as matches
+- [BLOCKING] Core Rule 6a: write the store-in-chest fallback as scripted, with consent (designated chest preferred; minimum first-use toast + per-chest revoke) and ACs for exclusions and revoke
+- [BLOCKING] Multiplayer: host re-validates farmhand observations (dedup by event id, drop stale); pause semantics (host in menu); Saving/sleep/day end = Interrupted; invalidation counter not abusable by farmhands; Q3 toast on the host screen and revoke cancels an in-flight deliver
+- [BLOCKING] Acceptance Criteria: cotas-disjuntas feasible with oracle + self-check; AC-23 denominator; vetor-dourado hand-derived from D5 with a second reviewer; waiver for provisional [Unitário] ACs vs Logic=BLOCKING; AC-25c oracle independent
+- [RECOMMENDED] Multiplayer: transport, coalescing, sequence numbers, position-sync ordering, protocolVersion, no host migration, split-screen toast, trust flag (systems 5/11/12/22)
+- [RECOMMENDED] Core Rule 13: fan-in of seeded growth weights (83 vs 33) and bias of new neurons
+- [RECOMMENDED] Formulas D5/Rule 10: split work_left_frac by type; soften the rank-invariance claim
+- [RECOMMENDED] Acceptance Criteria: Lost rate below 1 per golem per day
+- [RECOMMENDED] Core Rule 3: cost of NoWork(Untaught) (masked sources must still find targets)
+- [RECOMMENDED] UI Requirements: per-golem unlock revoke and first-use onboarding prompt (system 25)
+- [RECOMMENDED] Acceptance Criteria: AC-1 Refused(Busy), AC-5b, AC-16/17 exact log counts, AC-21 label, AC-22b control rater, AC-23d tie rule, mundos-gerados PRNG and coverage self-check
+- [RECOMMENDED] Acceptance Criteria: record the Spike 3 numbers; locate the Spike 4 maps (not found in prototypes/)
+- [RECOMMENDED] Multiplayer: optional allow_farmhand_teaching host setting (activities on, sell off), user's call
+- [RECOMMENDED] Document scope: move step net, D6 and Lost rules to locomotion.md when it is written
+- [RECOMMENDED] Core Rule 5a: one soft-train step on the Demonstration at event time
+Reviewed-Content-Hash: design/gdd/brain-decision-contract.md 29137d7d8b01ede9b6210196f23296b70ed33978
+Reviewed-Content-Hash: design/registry/entities.yaml 91ec2a217dd26feb8f550cf77ceabafb51266f3f
+Reviewed-Content-Hash: .claude/skills/design-review/SKILL.md 4dcc8b81162613c757144532f1b72708ab3ba27f
+Reviewed-Content-Hash: design/gdd/game-concept.md e57d16f837a18530b90f406ccfed3e59bd27edd8
+Reviewed-Content-Hash: design/gdd/systems-index.md c4a6b1c8960a4e2214a9601c3be59ada12eb2e1e
+Reviewed-Content-Hash: docs/architecture/adr-0001-mod-foundation.md f073cc8a2e0d9789e2c9dc85ad972748df0aefb7
+Reviewed-Content-Hash: docs/architecture/adr-0002-neural-brain-library.md 025f4ec2d16a60d21b56d2fc2e67f294d457c0b2
+
+### Revision — 2026-12-01 (after the re-review; same day, authoring session)
+Applied all 11 blocking items. Decisions taken without a new user question are marked (default).
+- 1 (D3): largest-remainder allocation with fixed tie order (water before harvest); K = 0 skips the steps; the fill is per type up to T_k, so the floor is real (a lone far harvest enters with q = 0); worked example 60 water / 20 harvest; AC-14 rewritten (two-floor and K = 0 cases), AC-7b clarified.
+- 2 (rule 3): "work" = water/harvest with is_needed, deliver, haul (refill is support); a cut "hides work". Travado = ends in wait, no legal work, a resolvable cut hides work. SemTrabalho = no legal work and no hiding cut (refill legal does not prevent it, fixing the AC-19 / case 25 contradiction). Legal work + wait = short wait (hesitation). The CD's case 1a (Travado NoWater) still holds. New AC-3b and case 1b.
+- 3 (rules 1/11, States): new rule 11a ImitationBeside (executed, not shadow; triggered by a casador match of a liberated activity; Demonstrated processed first; Decide hint filters generation to the observed type plus wait; one at a time; returns to Seguindo; weight owned by system 18). Seguindo entered from any state (Em execução → Interrupted first; refused when the step net is in Falha). Falha per net with separate counters. Lost counter resets on leaving Perdido. Idempotent reservation release on every exit from Em execução. New AC-19e, AC-25e.
+- 4 (rule 5a): untrained per activity (training count per activity, system 6); new mask reason 10 `UntrainedWasteful` (no-work group) cuts wasteful candidates of untrained activities; TargetGone is now the 11th. AC-5, AC-5b updated.
+- 5 (D2, States): index advances once per accepted request at its start, including failures; Refused(Busy) does not advance. FNV-1a and xorshift64* constants, u = (out >> 11)·2^-53 on the first output, softmax in double. Canonical generation order (layout type order, then reading order / cost / quantity). Pause freezes the action and the timers; sleep/save/day end = Interrupted; a loaded in-flight action becomes Interrupted. AC-1, AC-13b, AC-19c updated.
+- 6 (D6, rule 12a): step-by-step check order (arrive, budget, best-so-far, stuck), at most `orçamento` steps; reverse BFS owned by the contract, once per trip and per revalidation (best resets, budget does not); a trip is one action, budget never resets; detours longer than stuck_steps are Lost (test maps keep detours shorter; OQ 20); following has no budget. AC-15c rewritten.
+- 7 (rule 7): deliver/haul/refill raw candidates for all; caps applied after the mask over legal ones; unpermitted types are NotTaughtToSell cuts and never take a cap slot. Cause codes NoPermission(itemId), NeverSawDelivery, ChestsFull, NoChest. AC-6a, AC-6d updated.
+- 8 (rule 12, AC-23d): vision written as a sanctioned local sense (C2′); AC-23d counts only steps with the target outside the window, ties count as matches, plus a reported ablation (vision features zeroed).
+- 9 (rule 6a): written as a scripted fallback; consent per C4 — designated "golem chest" preferred when usable (default; keeps the user's Q4 as fallback), per-chest exclude (cancels an in-flight haul), first-use toast per chest; chest state Designated/Allowed/Excluded stored by system 6. New AC-6e. OQ 18 resolved.
+- 10 (Multiplayer): host re-validates farmhand observations (event id dedup, `observation_max_age_ticks` = 120 new knob, world check); pause = game clock stopped on the host (menus do not pause golems in multiplayer; to verify in game code, OQ 23) (default); sleep/save/day end = Interrupted; player-caused TargetGone does not count toward the invalidation streak; toasts on the host screen; revoking cancels an in-flight deliver. New AC-25f.
+- 11 (Acceptance Criteria): cotas-disjuntas built from an oracle with a self-check; AC-23 denominator defined; vetor-dourado hand-derived from D4/D5 with a second reviewer; provisional [Unitário] ACs move to the owner document's stories (Logic = BLOCKING waiver); AC-25c uses an independent flood-fill oracle.
+- Recommended applied: AC-1 Refused(Busy); farmhand-teaching host setting recorded as OQ 22 (user's call); moving the step net to locomotion.md as OQ 24. Not applied: the other recommended items (multiplayer transport details, rule 13 fan-in, work_left_frac split, Lost-rate AC, NoWork(Untaught) cost, Spike 3 numbers and Spike 4 maps location, soft-train step at event time).
+- Systems 3, 4 and 13–16 back to In Review.
