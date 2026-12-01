@@ -64,8 +64,16 @@ Quando acabam o trabalho principal, os golens brincam pela fazenda, "conversam" 
   - **Materializar:** quando um jogador entra no andar do golem, o andar real é gerado normalmente e o golem aparece na entrada (a escada), e o que ele quebrou no simulado é descartado. Regra simples e sem dessincronia.
 - **Perguntas abertas:**
   - **Tier:** o quick-spec põe A14 "minerar seguindo você" no Ferro e A15 "expedições à mina" (sozinho) no Irídio. Uma opção que respeita o Pilar 3: no Ferro, ele desce em segundo plano só até uma profundidade pequena; cada tier acima vai mais fundo (profundidade como capacidade nova).
-  - **Até onde:** ele pode passar do andar mais fundo que o jogador já alcançou? (Proposta: não.)
+  - ~~**Até onde:** ele pode passar do andar mais fundo que o jogador já alcançou?~~ **Decidido abaixo: pode.**
+  - **Como ele percebe a necessidade (proposta):** pelo que entra e sai dos baús e pelas receitas que o mestre usa (ex.: o estoque de barras de ouro cai, ou o mestre crafta/melhora algo que pede ouro). Para ficar no Pilar 1, isso pode ser **ensinado**: o mestre levar o golem e minerar ouro mostra "ouro importa". Precisa decidir se é sentido calculado ou aprendido.
+  - **Spoiler e equilíbrio:** um golem que passa do jogador pode trazer coisas de andares que o jogador ainda não viu (minérios, gemas, itens raros). Decidir se ele traz tudo ou só o que o jogador já conhece.
   - **Economia:** o que ele traz de volta (tabela de minérios derivada das chances do jogo) e quanto, para não virar "dinheiro parado" que compete com o jogador.
   - **No andar real com monstros:** o golem é invulnerável, foge ou só segue o jogador? Ele não luta.
   - **Fim do dia:** ele volta para a casinha à noite, como os outros.
+- **Decisões do usuário (2026-12-01):**
+  - **Progressão própria por golem:** cada golem tem a sua profundidade na mina, independente do jogador e dos outros golens.
+  - **Pode ir mais fundo que o jogador.**
+  - **Escolhe o andar:** ele decide qual andar explorar, pela necessidade. Ex.: percebe que estamos precisando de ouro e vai para os andares que dão ouro (as faixas de andar de cada minério precisam ser conferidas na wiki ou no código do jogo).
+  - **Caverna da Caveira:** o golem de **Irídio** entra também na Caverna da Caveira, quando ela estiver liberada para o jogador.
+  - **Leitura para o contrato:** "qual andar" vira um candidato por andar (ou faixa de andares) até a profundidade dele, e a rede escolhe com features como "quanto falta de cada minério" e a distância. É a mesma forma das outras ações, sem regra roteirizada.
 - Destino: quick-spec de A14 e A15 (`golem-activities-and-tiers.md`) e um GDD de expedições quando chegar a vez delas (Vertical Slice ou depois).
