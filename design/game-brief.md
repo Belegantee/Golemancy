@@ -78,6 +78,7 @@ Sua energia acaba antes de cuidar de tudo a partir do dia 2, e um segundo cantei
 - comportamento roteirizado disfarçado de aprendizado
 - golens de combate
 - o golem vender itens que eu não ensinei ele a vender
+- o golem vender qualquer coisa: "ele pode acabar vendendo algo que ele aprendeu que era vendível, mas naquela ocasião, o jogador precisava e queria" *(you said, 2026-12-01)*
 - editor de nós, scripts ou programação visual para ensinar
 - arte, nomes ou UI do Stardew Valley copiados
 - texto de jogador falando em "rede neural" fora do painel do cérebro *(guessed)*

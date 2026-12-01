@@ -112,7 +112,7 @@ O vanilla é dono da luz do mundo. O mod nunca muda a luz ambiente, o tom da hor
 
 **Travado ou confuso.** Alvo: empatia, e a culpa ser do ensino, não do golem.
 - Luz herdada. Descritores: murcho, hesitante, olhando para o que falta, silencioso.
-- Leitura: o golem para, a postura cai (cabeça baixa, braços pendurados), aparece um "?" e o núcleo vai de tremulante a apagado em alguns segundos. **O olhar aponta a causa:** a bolsa cheia (vender não foi ensinado) ou a direção onde ele procurou água. Com o jogador longe, o aviso vai pela caixa de mensagem vanilla do HUD, com texto i18n.
+- Leitura: o golem para, a postura cai (cabeça baixa, braços pendurados), aparece um "?" e o núcleo vai de tremulante a apagado em alguns segundos. **O olhar aponta a causa:** a bolsa cheia (sem baú onde guardar) ou a direção onde ele procurou água. Com o jogador longe, o aviso vai pela caixa de mensagem vanilla do HUD, com texto i18n.
 - **Exclui:** vermelho, triângulo de alerta, ícone de exclamação próprio, golem tremendo ou piscando (lê como dano, e golem não leva dano), animação de raiva.
 
 **Revisão noturna ("o golem revisa o que viu").** Alvo: intimidade; o aprendizado acontece em silêncio.
@@ -378,7 +378,7 @@ Densidade **esparsa** de propósito: a fazenda continua sendo do jogador. O que 
 - **Diegético primeiro, tela depois.** O canal principal é o próprio golem (postura, núcleo, olhar, emotes vanilla). A interface em tela é secundária e entra só onde o corpo não basta: a proposta de área, os avisos com o jogador longe e o menu do golem. *Princípio 1.*
 - **Sem HUD fixo do mod.** Nada fica permanente na tela: nenhum contador de golens, nenhuma barra de núcleo, nenhum ícone de status nos cantos.
 - **Molduras e fontes vanilla** (Seção 3.7): madeira e pergaminho de `LooseSprites/Cursors`, as fontes do jogo, todo texto via `Helper.Translation`. Hierarquia de tamanho igual à do vanilla (título do menu, corpo, dica). Nenhuma fonte nova.
-- **Menu do golem** (aberto ao interagir com ele): retrato com o núcleo no estado real; nome dado pelo jogador; tier; **o que ele sabe fazer** (ícones 16x16 por tarefa); **o que pode vender** (ícone de cada item permitido, ou "nada ainda"); a área (botão para revê-la no overlay); renomear. Competência: só a postura do retrato e o núcleo (ver 7.3 para a opção de acessibilidade).
+- **Menu do golem** (aberto ao interagir com ele): retrato com o núcleo no estado real; nome dado pelo jogador; tier; **o que ele sabe fazer** (ícones 16x16 por tarefa); **onde guarda** (o baú dos golens marcado, ou "qualquer baú"); a área (botão para revê-la no overlay); renomear. Competência: só a postura do retrato e o núcleo (ver 7.3 para a opção de acessibilidade).
 - **Iconografia:** ícones de tarefa em 16x16 no estilo dos itens vanilla (contorno escuro colorido, 3-4 tons). Para representar tarefas, os ícones podem usar as ferramentas vanilla (regador, picareta, enxada, foice) **só dentro do menu**: são símbolos da tarefa, não ferramentas que o golem segura.
 - **Overlay de área:** cor de giz, borda tracejada animada, cantoneiras, X nos tiles inválidos (Seções 2.3 e 4).
 - **Avisos:** a caixa de mensagem vanilla do HUD, texto curto que nomeia a causa ("O Pedrinho está de bolsa cheia e não sabe o que fazer com as beterrabas"). Nunca um pop-up que pause o jogo.
@@ -394,7 +394,7 @@ Densidade **esparsa** de propósito: a fazenda continua sendo do jogador. O que 
   - Nada depende só de cor: o núcleo tem valor e animação; os tiles inválidos têm X; os tiers têm silhueta (Seção 4.5).
   - Nada pisca rápido: a tremulação do núcleo fica abaixo de 3 ciclos por segundo e não ocupa área grande.
   - Tudo funciona por teclado e por controle (gamepad), como os menus vanilla; a edição da área tem um cursor de tile navegável pelo controle, não só pelo mouse.
-- **Feedback:** cada ensino registrado tem resposta (o emote "!" e a menção na tarefa recém-aprendida do menu); cada permissão nova de venda tem um aviso; cada parada tem a causa escrita.
+- **Feedback:** cada ensino registrado tem resposta (o emote "!" e a menção na tarefa recém-aprendida do menu); cada primeiro uso de um baú tem um aviso; cada parada tem a causa escrita.
 - **Risco apontado:** para baixa visão, distinguir novato de mestre por deslocamentos de 1 a 3 px é frágil, e o núcleo exige perceber brilho e animação. Sem um equivalente em texto, a regra "o jogador sabe o que aconteceu e por quê" falha para esses jogadores.
 
 ### 7.3 Conflito e decisão

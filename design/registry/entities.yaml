@@ -214,7 +214,7 @@ constants:
       - docs/architecture/adr-0002-neural-brain-library.md   # BrainShape.Inputs for a v1 brain
     value: 83
     # was "30 used, 53 reserved"; 2 extension slots (last_dir_y, last_dir_x) now used, per brain-decision-contract.md review
-    unit: feature positions (33 used, 50 reserved at Pedra; haul freed by the 2026-12-01 revision)
+    unit: feature positions (32 used, 51 reserved at Pedra; haul used, deliver never released — the golem never sells, 2026-12-01)
     added: 2026-11-28
     revised: 2026-11-28
   - name: action_kinds_reserved
@@ -224,7 +224,7 @@ constants:
       - design/gdd/brain-decision-contract.md
       - design/quick-specs/golem-activities-and-tiers.md
     value: 18
-    unit: action kinds (6 used in the MVP incl. restricted haul, 12 reserved)
+    unit: action kinds (5 used in the MVP incl. restricted haul, 13 reserved; deliver never released)
     added: 2026-11-28
     revised: ""
   - name: wait_ticks
