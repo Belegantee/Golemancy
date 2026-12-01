@@ -73,7 +73,9 @@ Quando acabam o trabalho principal, os golens brincam pela fazenda, "conversam" 
 - **Decisões do usuário (2026-12-01):**
   - **Progressão própria por golem:** cada golem tem a sua profundidade na mina, independente do jogador e dos outros golens.
   - **Pode ir mais fundo que o jogador.**
-  - **Escolhe o andar:** ele decide qual andar explorar, pela necessidade. Ex.: percebe que estamos precisando de ouro e vai para os andares que dão ouro (as faixas de andar de cada minério precisam ser conferidas na wiki ou no código do jogo).
+  - **Só andares que ele já alcançou, com as regras do elevador, igual ao jogador:** ele **nunca** começa num andar que ainda não alcançou. Como o jogador, ele começa a exploração num **andar de elevador** (de 5 em 5) que ele mesmo já alcançou e desce andar por andar a partir dali. Cada golem tem o seu próprio "elevador": os andares de 5 em 5 que **ele** já alcançou, independentes dos do jogador. (Conferir no jogo o intervalo exato do elevador e se a Caverna da Caveira tem algum atalho. Pelo que se sabe, ela não tem elevador e sempre começa do andar 1, então o golem também começaria do 1 lá.)
+  - **Na leitura para o contrato:** os candidatos de "onde começar" são os andares de elevador até o recorde do golem. Um andar acima do recorde não é candidato (trava dura da máscara, como o tier).
+  - **Escolhe o andar:** entre os andares de elevador que já alcançou, ele decide de onde começar, pela necessidade. Ex.: percebe que estamos precisando de ouro e vai para os andares que dão ouro (as faixas de andar de cada minério precisam ser conferidas na wiki ou no código do jogo).
   - **Caverna da Caveira:** o golem de **Irídio** entra também na Caverna da Caveira, quando ela estiver liberada para o jogador.
   - **Leitura para o contrato:** "qual andar" vira um candidato por andar (ou faixa de andares) até a profundidade dele, e a rede escolhe com features como "quanto falta de cada minério" e a distância. É a mesma forma das outras ações, sem regra roteirizada.
 - Destino: quick-spec de A14 e A15 (`golem-activities-and-tiers.md`) e um GDD de expedições quando chegar a vez delas (Vertical Slice ou depois).
