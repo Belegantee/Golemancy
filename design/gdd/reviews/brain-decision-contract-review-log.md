@@ -228,3 +228,18 @@ All 9 blocking items applied. On the CD's recommendation, OQ 24 was done first: 
 9. ACs: `golem-a1-sem-treino` fixture for AC-5; AC-3 GIVEN has dry tiles; `mundos-gerados` with xorshift64* generator, shipping bin/fridge, chests outside the area, coverage self-check and brute-force quota oracle; AC-23d → AC-L5 with full-map BFS oracle, 85% arrival floor and ablation; Spike 3 numbers recorded in AC-10b; `spike4-mapas` exported to versioned files (`locomotion.md`).
 - Recommended items not applied in this pass, except: OQ 24 (done) and the "ask before first deposit" item, recorded as OQ 25 for the user.
 - Also edited: `systems-index.md` (systems 3, 4, 13–16 back to In Review; system 7 In Design; progress tracker).
+
+### Revision — 2026-12-02 (independent review by Codex; user: "Sim, aplica")
+Source: `design/gdd/reviews/codex-review-2026-12-02.md` (NEEDS REVISION for both documents: contract 5 blocking + 3 recommended; locomotion 3 blocking + 2 recommended). Every item was checked against the text and the prototype results before applying; all held.
+Contract:
+1. Day-0 watering: rule 8's "watered tile does not invalidate" now holds only when A1 is trained; untrained → `Invalidated(UntrainedWasteful)` before pouring (new closed reason). AC-8 case added.
+2. Full bag: new resolvable type-level reason `NoChest` (#10; `TargetGone` becomes the 11th); with a full bag the haul source never gives `NoTargetInArea`; Travado only when no other legal work exists; "usable" marked chest = permitted, reachable and accepts a stack. AC-3, AC-6d updated.
+3. Multiplayer authorship: the host attributes each journal change to the sender (position at the change tick, nobody else in range) or discards; the follow interval is checked at the change tick; latency tolerance applies only to arrival; one validation per action, delivered once per golem. AC-25f rewritten.
+4. Reservation key: `(tile, golemId, acquisitionId)` with a per-golem counter that never repeats (the previous key collided between the first autonomous and first imitation decision of the day; my error in the previous revision). AC-7d case added.
+5. Pause: the condition is the host clock (`Game1.shouldTimePass()`); in multiplayer and split-screen the clock stops when all players request pause (checked by Codex in the 1.6.15 binary). AC-25f split-screen cases.
+- Recommended: chest tie-break by the chest tile after the access point (rule 7, 6a, D5); Spike 3 references corrected to the from-scratch numbers (99.5/98.3, 99.5/98.4, 96.5/95.2; my earlier text was wrong), floor = new-farm reference − 5; mini shipping bin (`MiniShippingBin`) excluded and tested. Also: D1 example after the min_p cut; D2 computed from `Score` (Policy returns float); step cost 8.3 µs (results.txt), not 7.5.
+Locomotion:
+1. Master-step examples (new L7a): built from the master's snapshot before the step; destination = the action point of the master's next demonstrated action in the segment; segments without one are discarded (`max_segment_steps` 200). AC-L10.
+2. Vision values defined for every case (square window, border proxy when the target is outside, `vis_first_step` = 0 and `vis_dist` = 1 when there is no path). L-F2 and AC-L7 updated.
+3. Step-net recovery: after backoff a test scoring without moving; below the threshold, trip → contract Recuo, Seguir → stand still `wait_ticks` and stay Seguindo (contract Recuo row aligned). AC-L8 cases.
+- Recommended: Spike 4 references labelled with their run conditions (radius 4 for 93–94%); AC-L6 target lowered to 10 points (measured 9.7 and 13.5); `spike4-mapas` folder marked as not yet created; `follow_distance` given effect through a new `lead_close` feature (position 18) and AC-L11.

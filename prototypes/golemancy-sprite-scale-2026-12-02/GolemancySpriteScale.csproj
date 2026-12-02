@@ -1,0 +1,20 @@
+<!-- PROTOTYPE - NOT FOR PRODUCTION -->
+<!-- Question: How big does a PixelLab golem sprite look next to the farmer in the real game? -->
+<!-- Date: 2026-12-02 -->
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>GolemancySpriteScale</AssemblyName>
+    <RootNamespace>GolemancySpriteScale</RootNamespace>
+    <Version>0.0.1</Version>
+    <TargetFramework>net6.0</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <GamePath>D:\SteamLibrary\steamapps\common\Stardew Valley</GamePath>
+    <EnableModZip>false</EnableModZip>
+    <EnableHarmony>false</EnableHarmony>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Pathoschild.Stardew.ModBuildConfig" Version="4.4.0" />
+  </ItemGroup>
+</Project>
