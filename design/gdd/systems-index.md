@@ -58,7 +58,7 @@ Golemancy é um mod de Stardew Valley 1.6 (SMAPI, C#) em que o jogador ensina go
 | 4 | World Query — IWorldView + adaptador Stardew (inferred) | Core | MVP | In Review | design/gdd/brain-decision-contract.md | 1 (a interface; o adaptador do Stardew também depende de 5 e 9) |
 | 5 | Golem Entity, Authority & Registry | Core | MVP | Not Started | design/gdd/golem-entity.md | 1 |
 | 6 | Golem Persistence — orquestrador de save (inferred) | Persistence | MVP | Not Started | design/gdd/golem-entity.md | 1, 5 |
-| 7 | Learned Locomotion & Following (a rede escolhe cada passo; Spike 4) | Core | MVP | Not Started | design/gdd/locomotion.md | 4, 5 |
+| 7 | Learned Locomotion & Following (a rede escolhe cada passo; Spike 4) | Core | MVP | In Design | design/gdd/locomotion.md | 4, 5 |
 | 8 | Area Model & Manual Demarcation | Gameplay | MVP | Not Started | design/gdd/work-area.md | 1, 5 |
 | 9 | Tool Body, Water Reserve & Golem Inventory | Gameplay | MVP | Not Started | design/gdd/farm-tasks.md | 4, 5, 7 |
 | 10 | Follow Mode (Modo Seguir) | Gameplay | MVP | Not Started | design/gdd/follow-and-capture.md | 5, 7 |
@@ -298,8 +298,8 @@ Dois ciclos encontrados pelo gate TD-SYSTEM-BOUNDARY, **ambos desfeitos** neste 
 | Metric | Count |
 |--------|-------|
 | Total systems identified | 45 |
-| Design docs started | 1 |
-| Design docs reviewed | 0 |
+| Design docs started | 2 (contrato do cérebro; locomoção, parcial) |
+| Design docs reviewed | 1 (contrato do cérebro: 3 revisões, todas NEEDS REVISION, a última aplicada em 2026-12-01) |
 | Design docs approved | 0 |
 | MVP systems designed | 6/26 |
 | Vertical Slice systems designed | 0/11 |

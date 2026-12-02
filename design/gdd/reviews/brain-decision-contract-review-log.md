@@ -175,3 +175,56 @@ User: "eu acho melhor o golem nunca vender, pq ele pode acabar vendendo algo que
 - D3: nontile = refills + hauls ≤ 8, so `T_tile ≥ 7` at `max_candidates = 16`; AC-14 two-floor example recomputed (T_harvest = 2, T_water = 5).
 - Edge cases 11, 12, 13, 13b, 21d, 24, 25; Dependencies (6, 12, 24, 25), interfaces, UI, Visual, Tuning, ACs (AC-2, 3, 3b, 4, 5a, 6a–6d, 7a, 7c, 15b, 19, 19d, 20a, 25f) updated; OQ 3 and 11 obsolete; OQ 22 reworded.
 - Also edited: `game-concept.md` (anti-pillar "NOT vender, nunca"), `game-brief.md` (Avoid, user's words), `quick-specs/golem-activities-and-tiers.md` (A3 = guardar no baú), `systems-index.md` (system 13 = Chest Consent), `art/art-bible.md` (menu and feedback), `registry/entities.yaml` (unit text).
+
+## Review — 2026-12-01 (third round, after "the golem never sells") — Verdict: NEEDS REVISION
+Review mode: full · Workflow: full
+Scope signal: L
+Specialists: game-designer, systems-designer, ai-programmer, qa-lead, network-programmer, creative-director (senior)
+Blocking items: 9 | Recommended: 14
+Summary: The 11 blockers of the previous re-review and the "never sells" change hold, and the registry values and worked examples are correct, but text contradictions (rule 4 "6/12" vs 5/13, pause releasing the reservation while freezing the action, passability grid limited to the area, fixture with 1 lake vs AC-7a's 2 sources) and lifecycle holes remain. The worst: revalidation resets the stuck detector so a circling golem never gets Lost, two golems can pick the same tile in the same tick, and one-observation unlocks cannot be undone per activity. CD-GDD-ALIGN stays CONCERNS: C1′ not met (AC-23d oracle undefined outside the window, no arrival floor); C2′, C3, C4, C5 met (C5 with a visibility requirement for system 22). CD recommends doing OQ 24 (move step net, D6 and Lost to locomotion.md) now.
+Prior verdict resolved: Yes — the 11 prior blockers are addressed; new blockers come from deeper reading and the revision's additions
+Findings:
+- [BLOCKING] Core Rules 2/4, States, Fixtures: rule 4 says 6/12 (should be 5/13); pause both releases and keeps the reservation; passability grid must cover water and chests outside the area; canteiro-retangular-60 has 1 lake but AC-7a/AC-14/D3 assume 2 sources
+- [BLOCKING] States, Rule 7: reservation keyed (tile, golemId, actionId), reserved atomically in Decide or Invalidated(Reserved); same-tick tie rule
+- [BLOCKING] Rule 12a, D6: best-so-far is a running minimum and revalidation does not reset the no-progress counter; AC for a circling golem
+- [BLOCKING] Rule 5a: unlock vs matcher circularity (match against pre-action tile state, sources generate before unlock); define Revoked(golemId, activity) (mask, training count, examples); UI with system 25
+- [BLOCKING] States, Edge case 3, Rule 11a: state and timer for 1–2 failures below the threshold; step-net fault exit; LayoutMismatch retry vs table; ImitationBeside wait does not burn indices and hint-filtered sets never produce Travado/NoWork or count toward invalidation/Lost streaks
+- [BLOCKING] Formulas D3/D4/D5/D2: quotas take the first q surviving in ranking order; dist_rank and is_nearest tie rule and domain; values when has_last = 0; first index of the day (0) and seed index before increment; step-generator seed before any action decision and on re-entry into Seguindo
+- [BLOCKING] Core Rule 13: align new-neuron input rule and tolerance with ADR-0002, or amend the ADR
+- [BLOCKING] Multiplayer: event age by host receive tick; host keeps a Seguindo enter/exit history with tolerance; world check requires a change since the host's last snapshot; determinism promised only as same snapshot + same seed
+- [BLOCKING] Acceptance Criteria: fixture for AC-5 untrained case; AC-3 GIVEN with dry tiles; mundos-gerados with fixed PRNG, shipping bin/fridge, coverage self-check and quota oracle; AC-23d per C1′ (full-map BFS oracle, arrival floor, ablation); record Spike 3 numbers and put Spike 4 maps in the repo
+- [RECOMMENDED] Core Rule 6a: ask before the first deposit in an unmarked chest (CD middle ground for the user's Q4; game-designer wanted designated-only)
+- [RECOMMENDED] Core Rule 5a / system 22: visible "untrained" signal distinct from "trained but wrong"; NoWork(Untaught) "teach me" emote; second observation on a weak match (systems 11/12)
+- [RECOMMENDED] Core Rule 11a: day-0 imitation targets near the observed tile
+- [RECOMMENDED] Formulas: explicit float division; D3 remainders in integers; D6 ceil in integer hundredths; custo = 0 means no trip; d = ∞ handling; Σw order; absolute-day API; water_src_dist domain; D6 output range
+- [RECOMMENDED] Rule 10: last_row_dir for zigzag; blank net is near-uniform per candidate, not per action type (consider zero output weights at creation)
+- [RECOMMENDED] States: wake_min_ticks drop vs defer; events during pause; Seguindo at day end; recently-Lost target list
+- [RECOMMENDED] Multiplayer: day-end/ready-check event mapping (close OQ 23 before the story); no host migration; split-screen toast and PerScreen; mid-day join trigger; summary coalescing, sequence numbers, protocolVersion; version-mismatched farmhand events; host toast when a farmhand teaches
+- [RECOMMENDED] Acceptance Criteria: AC-20b deterministic asserts move to unit ACs; AC-22b statistics and control spec; AC-25d/25f are Integration; split compound ACs; AC-21 provisional label; untested rules (Falha exit, invalidation reset on Interrupted/day start, Perdido exit at day start, step_temperature > 0, non-zero last_dir, cases 21b/21e/8/24, Automate exclusion)
+- [RECOMMENDED] Acceptance Criteria: Lost rate below 1 per golem per day; style survival in large beds
+- [RECOMMENDED] Document scope: do OQ 24 now (move step net, D6, Lost to locomotion.md)
+- [RECOMMENDED] Acceptance Criteria: provisional thresholds keep an owner and calibration milestone
+- [RECOMMENDED] Multiplayer: allow_farmhand_teaching host setting (OQ 22) and toast on unlock by a farmhand
+- [RECOMMENDED] UI Requirements: per-golem revoke surface and first-use prompt in system 25
+- [RECOMMENDED] Dropped: qa-lead's "two 5×5 beds at 50% is impossible" (they are one 50-tile bed)
+Reviewed-Content-Hash: design/gdd/brain-decision-contract.md 4242a33058e19b4765eb4a311beca76a3189708a
+Reviewed-Content-Hash: design/registry/entities.yaml 8affacec68a62239a602b70f5bef48fa3b4f21fb
+Reviewed-Content-Hash: .claude/skills/design-review/SKILL.md 4dcc8b81162613c757144532f1b72708ab3ba27f
+Reviewed-Content-Hash: design/gdd/game-concept.md 696a18e0c2d0265d4a98b5160c26c6511dbb1122
+Reviewed-Content-Hash: design/gdd/systems-index.md 5cbf9c83163450865b20eb0b0b409e6a5b8290b6
+Reviewed-Content-Hash: docs/architecture/adr-0001-mod-foundation.md f073cc8a2e0d9789e2c9dc85ad972748df0aefb7
+Reviewed-Content-Hash: docs/architecture/adr-0002-neural-brain-library.md 025f4ec2d16a60d21b56d2fc2e67f294d457c0b2
+
+### Revision — 2026-12-01 (after the third review; user: "Separar e corrigir")
+All 9 blocking items applied. On the CD's recommendation, OQ 24 was done first: the step net, the trip budget (old D6), `Lost` and Perdido moved to the new `design/gdd/locomotion.md` (system 7, In Design: L1–L10, L-F1, AC-L1–AC-L9). The contract keeps only the step-decision pipeline (rule 12).
+1. Text contradictions: rule 4 now says 5 used / 13 reserved; the pause no longer releases the reservation (it freezes with it); the snapshot carries the passability grid of the whole map, with a version (`locomotion.md` L2); `canteiro-retangular-60` now has two water sources (2 `refill` candidates, matching AC-7a/AC-14).
+2. Reservation: reserved atomically in step 6 of Decide, keyed `(tile, golemId, actionId)`; release only with the same key; same-tick order = the 17 queue, ties by `golemId`; failure → `Invalidated(Reserved)` (new closed reason). New AC-7d, edge case 17c.
+3. Trip detector (`locomotion.md` L6, L-F1): `melhor` is a running minimum; revalidation never resets `sem_progresso`; the reverse search is redone only when the grid version changed; `d = ∞` → `Invalidated(Unreachable)`; cost 0 is not a trip; `trip_slack` stored as integer hundredths. AC-L2 (circling golem with revalidations).
+4. Rule 5a: the matcher generates candidates for all tier activities before the unlock mask and matches against the pre-action world state; `Revoked(golemId, activity)` defined (mask back to NotDemonstrated, training count 0, examples removed by system 18, weights not rolled back, in-progress action Interrupted). AC-5c, edge case 17d, interface for system 25.
+5. States: new **Recuo** state for failures below the threshold (`wait_ticks`, no wake, no cause shown); `LayoutMismatch` leaves Falha only on BrainState swap; step-net Falha exit defined (`locomotion.md` L9: after backoff the next action's first step is the trial; or restore factory walk); imitation decisions use their own index and seed label, never produce Travado/SemTrabalho and never count toward invalidation/Lost streaks.
+6. Formulas: D3 quotas take the first q surviving legal candidates in ranking order; `dist_rank` and `is_nearest` domain and tie rule (reading order; `is_nearest` = 0 for all when the rank-0 tile is not a candidate); `has_last = 0` → `last_dist = 1`, same-row/col 0; day index starts at 0 and seeds with the value before the increment; step generator defined for trips ("step"/"step-imitation") and for following ("follow" + entry count), including before any action decision.
+7. Rule 13 aligned with ADR-0002 amendment 2: bit-exact scores, zero in columns zero in all old neurons, `Random` seeded from FNV-1a("grow", golemId, net, tier), ParamClockStart = −1. AC-19b and AC-23c now use `==`.
+8. Multiplayer: event age measured by the host receive tick against a host-kept Seguindo enter/exit history (tolerance `observation_max_age_ticks`); world check needs a matching change in a host change journal, each change used once; determinism promised only as same snapshot + same BrainState + same seed.
+9. ACs: `golem-a1-sem-treino` fixture for AC-5; AC-3 GIVEN has dry tiles; `mundos-gerados` with xorshift64* generator, shipping bin/fridge, chests outside the area, coverage self-check and brute-force quota oracle; AC-23d → AC-L5 with full-map BFS oracle, 85% arrival floor and ablation; Spike 3 numbers recorded in AC-10b; `spike4-mapas` exported to versioned files (`locomotion.md`).
+- Recommended items not applied in this pass, except: OQ 24 (done) and the "ask before first deposit" item, recorded as OQ 25 for the user.
+- Also edited: `systems-index.md` (systems 3, 4, 13–16 back to In Review; system 7 In Design; progress tracker).
