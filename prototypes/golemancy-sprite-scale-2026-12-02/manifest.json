@@ -1,0 +1,9 @@
+{
+  "Name": "Golemancy Sprite Scale Test",
+  "Author": "Golemancy",
+  "Version": "%ProjectVersion%",
+  "Description": "PROTOTYPE - NOT FOR PRODUCTION. Draws a golem sprite next to the farmer at game scale, to judge its size.",
+  "UniqueID": "Golemancy.SpriteScale",
+  "EntryDll": "GolemancySpriteScale.dll",
+  "MinimumApiVersion": "4.0.0"
+}
