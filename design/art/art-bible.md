@@ -50,8 +50,8 @@ O núcleo significa **só a confiança na tarefa atual**, para não virar uma ba
 
 ### 1.3 Decisões e riscos registrados
 
-- **Ouro x âmbar (decidido, modo autônomo):** o âmbar quente e saturado fica reservado ao núcleo; o golem de ouro puxa para amarelo-claro, liso. Validar num teste de sprite no quadro de 32x32.
-- **Tamanho por tier (decisão do usuário, 2026-12-02):** depois de ver o golem do PixelLab no jogo, ao lado do fazendeiro, o usuário escolheu o golem de pedra **pequeno** (cerca de 18x15 pixels, metade da altura do fazendeiro, dentro de 1 tile) e pediu que os tiers avançados sejam **mais humanoides**. Isso substitui as regras anteriores de "quadro de 16x32, corpo de 24-28 px" e "cada tier varia o contorno, nunca a proporção". Evidência: `prototypes/golemancy-sprite-scale-2026-12-02/`. Ver Seção 3.3a.
+- **Ouro x âmbar (decidido, modo autônomo):** o âmbar quente e saturado fica reservado ao núcleo; o golem de ouro puxa para amarelo-claro, liso. Validar num teste de sprite na tela de 64x64 a 2x.
+- **Tamanho e escala do golem (decisões do usuário, 2026-12-02):** (1) depois do primeiro teste no jogo, o golem de pedra ficou menor que o fazendeiro e os tiers avançados ficam mais humanoides; (2) depois de comparar o golem do PixelLab reduzido com ele inteiro, o usuário escolheu desenhar os golens **a 2× em vez de 4×**: cada pixel de arte vira 2x2 pixels na escala do jogo, ou seja, pixels com metade do tamanho dos do mundo, para manter todo o detalhe gerado ("ficou perfeito"). É uma **exceção de estilo consciente** ao princípio de pixel do mesmo tamanho do jogo e vale só para os golens; o mundo, os ícones e os prédios do mod continuam no tamanho do jogo. Isso substitui as regras anteriores de quadro de 16x32 e de 32x32. Evidência: `prototypes/golemancy-sprite-scale-2026-12-02/` e `design/art/pixellab/golem-pedra/reducao/comparacao-2x.png`. Ver Seções 3.3a e 8.1.
 - **Ritmo custa animação:** com ~4 quadros por ação, a diferença novato/mestre tem de estar no tempo entre quadros e num conjunto pequeno de poses (ver Seções 5 e 8).
 - **PixelLab tende a suavizar assimetria e normalizar poses:** as poses de novato provavelmente precisarão de correção manual. Usar uma folha de referência com 3 níveis de postura por tier. O pior caso é o ferro, o mais simétrico.
 - **Rastro âmbar do Modo Seguir ("Ecos do Mestre"):** fora desta seção. Se voltar, conflita com a reserva do âmbar e precisa ser revisto.
@@ -148,7 +148,7 @@ O vanilla é dono da luz do mundo. O mod nunca muda a luz ambiente, o tom da hor
 
 Todo golem é um tronco retangular sólido com uma cabeça arredondada e o núcleo circular no peito. O retângulo diz "matéria, trabalho"; a cúpula diz "amigo, aprendiz"; o círculo diz "mente". Cada tier varia o **contorno** desse esqueleto e, desde 2026-12-02, também o **tamanho e a proporção**: do pequeno e atarracado (pedra) ao mais humanoide (irídio), Seção 3.3a.
 
-**Teste de silhueta:** preencha o sprite de preto e veja a 1x (o quadro de 32x32 em pixels reais) e a 4x. Três leituras precisam sobreviver: (1) o tier, (2) novato ou mestre, (3) "não é inimigo". Se uma cair, mude o contorno, não a cor.
+**Teste de silhueta:** preencha o sprite de preto e veja a 1x (a tela de 64x64 em pixels reais) e na escala em que o jogo desenha o golem (2x). Três leituras precisam sobreviver: (1) o tier, (2) novato ou mestre, (3) "não é inimigo". Se uma cair, mude o contorno, não a cor.
 
 ### 3.2 O golem e as outras figuras
 
@@ -158,7 +158,7 @@ Todo golem é um tronco retangular sólido com uma cabeça arredondada e o núcl
 | **Stone Golem / Wilderness Golem vanilla** (hostis) | Monte de pedra largo, sem cabeça, encurvado para atacar | **Cabeça separada do tronco**, postura vertical, núcleo visível, ombros abaixo da linha da cabeça. Nenhum golem do mod tem perfil de "monte". |
 | **Junimo** | Gota redonda pequena, uma cor, pula | Retangular, alto, cor por material, anda (nunca pula). Nenhum golem é redondo de corpo inteiro. |
 
-- **Regra de altura:** só o irídio pode chegar à altura do fazendeiro. Todos os tiers usam o mesmo quadro de 32x32 (Seção 8.1); o golem fica centrado, com os pés na última linha, e o tamanho dele dentro do quadro é o da Seção 3.3a.
+- **Regra de altura:** nenhum golem passa da altura do fazendeiro; só o irídio chega a ela. Os golens usam telas de 64x64 desenhadas a 2× (Seção 8.1), e o tamanho dentro da tela é o da Seção 3.3a.
 - **Exclui:** chifres, espinhos para fora, garras, olhos fendidos ou brilhantes, mandíbula, perfil de lado com a cabeça abaixo dos ombros (pose de investida dos hostis).
 - **Nota sobre o protótipo:** o protótipo desenha o golem maior que o fazendeiro (escala 1,4) para a postura ler nos desenhos provisórios. A arte do mod segue esta seção.
 
@@ -176,21 +176,24 @@ Ordem de leitura de longe: pedra (orgânica) → cobre (redonda) → ferro (reta
 
 ### 3.3a Tamanho e forma por tier (decisão do usuário, 2026-12-02)
 
-O golem de pedra foi testado no jogo ao lado do fazendeiro (`prototypes/golemancy-sprite-scale-2026-12-02/`): no tamanho em que o PixelLab gerou (37x30), ele tinha a altura do fazendeiro e cobria mais de 2 tiles de largura; o usuário escolheu a versão **pequena**. Os tiers avançados ficam **mais humanoides**. O tamanho passa a ser mais uma leitura do tier, junto com o contorno da Seção 3.3 (*Tiers que Importam*).
+O golem de pedra foi testado no jogo ao lado do fazendeiro (`prototypes/golemancy-sprite-scale-2026-12-02/`). Primeiro o usuário escolheu um golem menor que o fazendeiro e pediu tiers avançados mais humanoides; depois escolheu desenhar os golens **a 2×** (Seção 1.3), com o golem do PixelLab inteiro, sem reduzir. O tamanho também diz o tier, junto com o contorno da Seção 3.3 (*Tiers que Importam*).
 
-| Tier | Tamanho visível (largura x altura, pixels de arte) | Forma | Estado |
-|---|---|---|---|
-| **Pedra** | **~18x15** (metade da altura do fazendeiro; cabe em 1 tile, transborda ~1 px de cada lado) | Criatura atarracada: cabeça quase afundada nos ombros, pernas curtas, braços grossos | **Decidido** |
-| Cobre | ~18x19 | Ainda atarracado; pernas e braços um pouco mais longos | Proposta |
-| Ferro | ~18x22 | Pescoço e juntas visíveis; proporção de criança | Proposta |
-| Ouro | ~16x25 | Humanoide esguio, cintura estreita | Proposta |
-| Irídio | ~18x28 | O mais humanoide e o mais alto, perto da altura do fazendeiro, nunca acima | Proposta |
+Os tamanhos abaixo estão em **pixels de arte do golem**, que é desenhado a 2×. Na escala do jogo, cada um vale a metade: um golem de 52 pixels de altura fica com a altura de 26 pixels do mundo, e o fazendeiro tem cerca de 30.
 
-- **Quadro único de 32x32** para todos os tiers (Seção 8.1), para que o código troque o tier trocando só a textura. O golem fica centrado na largura e com os pés na última linha de pixels.
+| Tier | Tamanho visível na tela de 64x64 | Altura na escala do jogo | Forma | Estado |
+|---|---|---|---|---|
+| **Pedra** | **~52x52** (o personagem `078bd59b…` do PixelLab, estado Idle) | ~26 (um pouco abaixo do fazendeiro) | Atarracado e largo: cabeça em cúpula baixa entre os ombros, braços grossos, pernas curtas | **Decidido** |
+| Cobre | ~50x54 | ~27 | Ainda forte; pernas e braços um pouco mais longos | Proposta |
+| Ferro | ~48x56 | ~28 | Pescoço e juntas visíveis | Proposta |
+| Ouro | ~42x58 | ~29 | Humanoide esguio, cintura estreita | Proposta |
+| Irídio | ~46x60 | ~30 | O mais humanoide, na altura do fazendeiro, nunca acima | Proposta |
+
+- **Tela única de 64x64, desenhada a 2×,** para todos os tiers (Seção 8.1), para que o código troque o tier trocando só a textura. O golem fica centrado na largura e com os pés na última linha de pixels.
+- **Pouco espaço para crescer em altura:** da pedra (~26) ao irídio (~30) a altura muda pouco, então os tiers se distinguem mais pela **forma** (mais humanoide) e pelo contorno da Seção 3.3 do que pelo tamanho.
 - **Mais humanoide não quer dizer mais humano:** os tiers altos continuam sem boca, sem cabelo, com a cabeça em cúpula e o núcleo no peito. O que muda é a proporção (pernas, pescoço, cintura).
-- **Nenhum tier pode ler como monstro:** a pose de braços abertos e ombros largos do primeiro teste lembrava o golem inimigo das minas. Os braços ficam junto ao corpo em pé.
-- **O núcleo** continua de 3x3 a 4x4 em todos os tiers (Seção 3.5). No golem de pedra, de 15 px de altura, ele é proporcionalmente grande, e isso é bom: o núcleo é a leitura principal.
-- **Risco:** com 15 px de altura, a diferença novato/mestre (deslocamentos de 1 a 3 px, Seção 3.4) fica apertada. Validar no teste da folha de pedra; se não ler, aumentar a pedra para ~16-17 px de altura.
+- **Nenhum tier pode ler como monstro:** sem pose de investida, sem garras, sem cara brava.
+- **O núcleo** fica com 6x6 a 8x8 pixels de arte (3x3 a 4x4 na escala do jogo), no mesmo lugar do peito em todos os quadros (Seção 3.5).
+- **A diferença de tamanho de pixel** entre o golem e o mundo aparece de perto. É a exceção de estilo aceita pelo usuário (Seção 1.3).
 
 ### 3.4 Postura: novato, intermediário, mestre
 
@@ -289,7 +292,7 @@ Princípio: **o estado do núcleo nunca depende do matiz.** Ele se lê por valor
 | Cobre x pedra | Protanopia | Silhueta: barril com rebites contra contorno irregular com musgo. |
 | Ferro x pedra | Tons de cinza, baixa visão | Degraus nas juntas contra contorno grumoso. |
 | Ferro x ouro pálido | Tritanopia | Segmentado contra liso e afinado com crista. |
-| Irídio x ferro | Tritanopia | Facetas angulares contra blocos retos; só o irídio usa 32x32 de largura. |
+| Irídio x ferro | Tritanopia | Facetas angulares contra blocos retos; o irídio é o mais humanoide e o mais alto (Seção 3.3a). |
 | Overlay de giz x solo seco e solo molhado | Todos, baixa visão | **Valor:** o giz é mais claro que os dois. **Padrão:** borda tracejada animada e cantoneiras. O preenchimento translúcido deixa o solo visível. |
 | Overlay de giz x neve e andares de gelo | Todos | Contorno escuro `#2E2C3A` em volta do traço, mais o movimento da borda. Teste obrigatório nas 4 estações. |
 | Tile válido x inválido | Protanopia, deuteranopia | Um X desenhado em cada tile inválido; a cor nunca basta sozinha. |
@@ -352,10 +355,10 @@ Princípio: **o estado do núcleo nunca depende do matiz.** Ele se lê por valor
 
 ### 5.5 Detalhe na distância da câmera (LOD)
 
-Stardew não tem LOD: tudo é visto na mesma escala (o fazendeiro em 16x32 e o golem no quadro de 32x32, ambos a 4x). A regra é de **detalhe mínimo**:
+Stardew não tem LOD: tudo é visto na mesma escala (o fazendeiro em 16x32 a 4x; o golem na tela de 64x64 a 2x, Seção 1.3). A regra é de **detalhe mínimo**:
 - Nenhum detalhe menor que 1 pixel de arte; o detalhe interno (rachadura, rebite, friso) fica em 1 px e **nunca** passa o contraste do contorno nem do núcleo (Seção 3.8).
 - Rampa por material: **3-4 tons** mais o contorno escuro colorido; o núcleo à parte.
-- O que tem de sobreviver a 1x (o quadro de 32x32 em pixels reais): o tier (contorno), a postura (eixo) e o núcleo. Todo o resto é bônus para quem olha de perto.
+- O que tem de sobreviver na escala do jogo (a tela de 64x64 a 2x): o tier (contorno), a postura (eixo) e o núcleo. Todo o resto é bônus para quem olha de perto.
 - **PixelLab:** gerar a base na resolução nativa e corrigir à mão. Ver Seção 8 para o fluxo.
 
 ## 6. Environment Design Language
@@ -427,19 +430,19 @@ Densidade **esparsa** de propósito: a fazenda continua sendo do jogador. O que 
 ### 8.1 Visão de arte
 
 - **Formato:** PNG RGBA de 8 bits por canal, transparência real (canal alfa, nunca cor-chave), sem perfil de cor embutido, sem compressão com perda em nenhum passo.
-- **Resolução nativa, sempre:** a arte é feita e entregue em pixels de arte (1 pixel = 1 pixel do jogo antes da escala 4x). Nunca entregar arte ampliada, nunca reduzir arte grande. **Única exceção (2026-12-02):** uma folha gerada numa grade **exata**, em que cada pixel de arte é um bloco quadrado de N×N pixels da imagem, pode ser reduzida pelo fator inteiro N com o vizinho mais próximo, porque isso não perde nada. Antes de reduzir, conferir a grade (abaixo, "Fluxo com o ChatGPT"). *Tiles e ícones:* 16x16. *Golens:* quadros de **32x32 para todos os tiers**, com o golem do tamanho da Seção 3.3a dentro (decisão de 2026-12-02; antes, 16x32 e só o irídio em 32x32). *Altar:* 16x32.
-- **Nomes:** `[categoria]_[nome]_[variante]_[tamanho].png`, em minúsculas, inglês, sem acento: `golem_stone_sheet_32x32.png`, `golem_copper_sheet_32x32.png`, `golem_iridium_sheet_32x32.png`, `item_core_16x16.png`, `craftable_core-altar_16x32.png`, `overlay_area-chalk_16x16.png`.
+- **Resolução nativa, sempre:** a arte é feita e entregue em pixels de arte (1 pixel = 1 pixel do jogo antes da escala 4x). Nunca entregar arte ampliada, nunca reduzir arte grande. **Única exceção (2026-12-02):** uma folha gerada numa grade **exata**, em que cada pixel de arte é um bloco quadrado de N×N pixels da imagem, pode ser reduzida pelo fator inteiro N com o vizinho mais próximo, porque isso não perde nada. Antes de reduzir, conferir a grade (abaixo, "Fluxo com o ChatGPT"). *Tiles e ícones:* 16x16. *Golens:* telas de **64x64 desenhadas a 2×** (cada pixel de arte ocupa 2x2 pixels do jogo; decisão de 2026-12-02, Seção 1.3), com o golem do tamanho da Seção 3.3a dentro. Esta é a única arte do mod que não fica a 4×. *Altar:* 16x32.
+- **Nomes:** `[categoria]_[nome]_[variante]_[tamanho].png`, em minúsculas, inglês, sem acento: `golem_stone_sheet_64x64.png`, `golem_copper_sheet_64x64.png`, `golem_iridium_sheet_64x64.png`, `item_core_16x16.png`, `craftable_core-altar_16x32.png`, `overlay_area-chalk_16x16.png`.
 - **Folha de sprites por tier:** uma folha por tier, com o mesmo layout de linhas em todas (ação × direção × postura), para que o código troque o tier trocando só a textura. O irídio, por ter quadro maior, tem folha própria com o mesmo layout de linhas.
 - **Posturas por deslocamento:** o ciclo de cada ação é desenhado uma vez (postura de mestre). Novato e intermediário são **o mesmo ciclo com o tronco e a cabeça deslocados em 1-3 px**, mais um quadro de "braço parado" para o novato, em vez de três ciclos redesenhados (Seção 5.4). O timing (pausas) vem do código.
 - **Paleta:** cada folha usa só as rampas da Seção 4 (3-4 tons por material, contorno colorido, núcleo). Um arquivo de paleta de referência (`palette_golemancy.png`, amostras 1x1) fica junto dos assets.
-- **Fluxo com o ChatGPT (decisão do usuário, 2026-12-02; substitui o PixelLab):** toda a arte é gerada pelo ChatGPT em **folhas** (várias poses ou quadros por imagem), recortadas depois em quadros. As animações saem de várias folhas.
-  1. Cada pedido diz o tamanho do quadro em pixels de arte (por exemplo, 32x32 para o golem), quantos quadros, a ordem deles na folha e o fator de ampliação (por exemplo, 16x: cada pixel de arte vira um bloco de 16x16), com fundo transparente ou de uma cor lisa só.
+- **Fluxo com o ChatGPT (testado em 2026-12-02 e deixado como alternativa: o teste não saiu numa grade exata; serve para conceitos):** toda a arte é gerada pelo ChatGPT em **folhas** (várias poses ou quadros por imagem), recortadas depois em quadros. As animações saem de várias folhas.
+  1. Cada pedido diz o tamanho do quadro em pixels de arte (por exemplo, 64x64 para o golem), quantos quadros, a ordem deles na folha e o fator de ampliação (por exemplo, 16x: cada pixel de arte vira um bloco de 16x16), com fundo transparente ou de uma cor lisa só.
   2. **Conferir a grade antes de recortar:** cada bloco N×N tem de ser de uma cor só, e os blocos têm de cair alinhados. Se a grade for exata, reduzir pelo fator N com o vizinho mais próximo. Se não for (blocos de tamanhos diferentes, bordas suavizadas), a folha serve só de referência, e o quadro é redesenhado à mão no tamanho certo.
   3. Recortar cada quadro no tamanho fixo, com os pés na mesma linha de pixels em todos os quadros e o núcleo na mesma posição.
   4. Trocar as cores pelas da paleta da Seção 4 (o ChatGPT nunca acerta o hex exato), corrigir contorno e núcleo, e conferir no teste de silhueta (3.1) e de daltonismo (4.5).
   5. Registrar a origem de cada asset (gerado no ChatGPT e corrigido à mão) para o crédito na página do mod.
-- **Fluxo PixelLab (substituído em 2026-12-02; fica como alternativa):**
-  1. Gerar na resolução nativa (quadro de 32x32), a partir de uma folha de referência com o esqueleto de poses e a paleta da Seção 4. No criador de personagem do PixelLab, o personagem ocupa cerca de metade da tela: uma tela de 32x32 dá o golem de pedra de ~18x15 (medido em 2026-12-02).
+- **Fluxo PixelLab (decisão do usuário, 2026-12-02; o fluxo atual):**
+  1. Gerar no criador de personagem do PixelLab numa tela de **64x64**, com a vista "high top-down" do golem escolhido, e manter a mesma tela, vista e personagem em todas as direções e animações. O jogo desenha a tela a 2× (Seção 1.3), sem reduzir.
   2. Corrigir à mão: contorno, rampa, assimetria do novato (o PixelLab tende a normalizar), posição e tamanho fixos do núcleo, reserva de forma (Seção 3.5).
   3. Conferir no teste de silhueta (Seção 3.1) e no simulador de daltonismo (Seção 4.5) antes de aceitar.
   4. Registrar a origem de cada asset (gerado no PixelLab e corrigido à mão) para o crédito na página do mod.
@@ -458,7 +461,7 @@ Plataforma: Stardew Valley 1.6 com SMAPI 4.x, PC. O projeto **não define orçam
 | Desenho do golem | Entidade do próprio mod desenhada em evento de render (decisão do TD-FEASIBILITY), não uma subclasse de NPC no save | Estabilidade de save e multiplayer | Decidido no conceito; ADR pendente |
 | Golens na tela | Limitados pelos núcleos raros (decisão de design). Sem orçamento de draw calls ou de tempo de frame definido. O TD sugeriu menos de 1 ms por frame para todo o sistema com 8 golens ativos (CPU, não arte). | Tempo de frame | Orçamento a fixar em ADR |
 | Luz do núcleo | Uma luz vanilla por golem, raio fixo (Seção 2). Quantas luzes simultâneas o jogo suporta bem não está documentado aqui. | Tempo de frame | **Não verificado**: conferir no código ou na wiki |
-| Quadro de 32x32 para todos os tiers | O golem é mais largo que 1 tile em alguns tiers; o desenho é centrado no tile em que ele está, e a colisão continua de 1 tile (`locomotion.md`, L2) | Flexibilidade de layout | Requisito para a implementação |
+| Tela de 64x64 a 2x para todos os tiers | O desenho do golem usa escala 2 (e não 4) e é mais largo que 1 tile; ele é centrado no tile em que está, e a colisão continua de 1 tile (`locomotion.md`, L2) | Flexibilidade de layout | Requisito para a implementação |
 | Escalas de interface e zoom | O jogo tem zoom e escala de interface; a arte é feita em 1x e o jogo escala | Legibilidade | Testar a arte nos níveis de zoom extremos |
 
 ### 8.3 Conflitos entre arte e técnica

@@ -25,3 +25,9 @@
 Com a comparação em `comparacao-75.png` (o golem a 4×, a 2× e a 3×, montado sobre a foto), o usuário escolheu o **pequeno** (a 2×, cerca de 18×15 pixels) para o golem de pedra, e pediu que os tiers avançados sejam **mais humanoides**. Registrado no art bible (Seção 3.3a e 1.3), no `design/art/roteiro-artes.md` e no `design/art/prompts/golem-pedra.md`. Próximo passo: gerar de novo no PixelLab numa tela de 32×32 e conferir aqui com **J**.
 
 **Status:** a decisão de tamanho está tomada; o protótipo continua para conferir a próxima geração.
+
+## Decisão final (usuário, 2026-12-02)
+
+Depois de comparar o golem novo do PixelLab (personagem `078bd59b…`, 52×52 numa tela de 64×64) reduzido para a escala do jogo com ele inteiro desenhado a 2×, o usuário escolheu **a 2×** ("ficou perfeito"): os golens são desenhados com pixels de metade do tamanho dos do mundo e mantêm todo o detalhe. O mod agora mostra esse golem a 2× ao lado do fazendeiro (tecla **J**), sobre o contorno de 1 tile. Registrado no art bible (1.3, 3.3a e 8.1).
+
+**Status:** concluído. A pergunta (que tamanho fica bom no jogo) está respondida.

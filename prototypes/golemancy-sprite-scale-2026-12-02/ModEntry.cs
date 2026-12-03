@@ -2,9 +2,9 @@
 // Question: How big does a PixelLab golem sprite look next to the farmer in the real game?
 // Date: 2026-12-02
 //
-// Press J (with the player free) to toggle the comparison. It draws, with feet on the farmer's feet line:
-//   left of the farmer: the PixelLab frame as it is, at the game's 4x scale;
-//   right of the farmer: the target 16x32 frame (outline) with the same golem at 2x (half) inside it.
+// Press J (with the player free) to toggle. It draws the chosen stone golem (PixelLab 078bd59b, Idle,
+// 64x64) at 2x, right of the farmer, feet on the farmer's feet line (user decision 2026-12-02: golems
+// are drawn at 2x, half-size pixels, to keep all PixelLab detail).
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using StardewModdingAPI;
@@ -15,7 +15,7 @@ namespace GolemancySpriteScale
 {
     public sealed class ModEntry : Mod
     {
-        private const string SpritePath = "assets/golem_stone_pixellab_south_64x64.png";
+        private const string SpritePath = "assets/golem_stone_idle_south_64x64.png";
         private Texture2D sprite;
         private Rectangle visible;   // non-transparent box inside the frame
         private bool on;
@@ -60,21 +60,14 @@ namespace GolemancySpriteScale
             Rectangle bb = Game1.player.GetBoundingBox();
             float feetY = bb.Bottom;   // world pixels
 
-            // 1) PixelLab frame as it is, 4x, left of the farmer
-            float s = 4f;
-            float w = this.visible.Width * s, h = this.visible.Height * s;
-            var left = new Vector2(bb.Left - 24 - w, feetY - h);
-            b.Draw(this.sprite, Game1.GlobalToLocal(Game1.viewport, left), this.visible, Color.White, 0f, Vector2.Zero, s, SpriteEffects.None, 1f);
-            this.Label(b, $"PixelLab {this.visible.Width}x{this.visible.Height} (4x)", left);
-
-            // 2) the 16x32 target frame (64x128 on screen), right of the farmer, with the golem at 2x inside
-            var frame = new Rectangle(bb.Right + 24, (int)feetY - 128, 64, 128);
-            this.Outline(b, frame, Color.Yellow);
+            // the chosen golem at 2x, right of the farmer; a 1-tile outline under it shows the tile it stands on
             float s2 = 2f;
             float w2 = this.visible.Width * s2, h2 = this.visible.Height * s2;
-            var inside = new Vector2(frame.Center.X - w2 / 2f, feetY - h2);
-            b.Draw(this.sprite, Game1.GlobalToLocal(Game1.viewport, inside), this.visible, Color.White, 0f, Vector2.Zero, s2, SpriteEffects.None, 1f);
-            this.Label(b, "quadro 16x32 (golem a 2x)", new Vector2(frame.X, frame.Y));
+            var tile = new Rectangle(bb.Right + 40, (int)feetY - 64, 64, 64);
+            this.Outline(b, tile, Color.Yellow * 0.6f);
+            var pos = new Vector2(tile.Center.X - w2 / 2f, feetY - h2);
+            b.Draw(this.sprite, Game1.GlobalToLocal(Game1.viewport, pos), this.visible, Color.White, 0f, Vector2.Zero, s2, SpriteEffects.None, 1f);
+            this.Label(b, $"golem de pedra a 2x ({this.visible.Width}x{this.visible.Height})", pos);
         }
 
         private void Outline(SpriteBatch b, Rectangle world, Color c)
