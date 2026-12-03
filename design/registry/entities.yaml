@@ -151,7 +151,7 @@ formulas:
       - temperature
     output_range: [0, 1]
     expression: "exp((s_i - s_max)/T) / sum_j exp((s_j - s_max)/T), then zero every p_i < min_p * p_max and renormalize (min_p default 0.05); T < 1e-4 is treated as 0 and picks the best score (ties: not wait, then lowest cost, then generation order)"
-    notes: "In-game choice only. Sampled with a per-golem decision RNG seeded per decision by FNV-1a(golemId, day, decisionIndexOfDay). The training temperature belongs to TrainerSettings in learning-pipeline.md."
+    notes: "In-game choice only. Sampled with a per-golem decision RNG seeded per decision by FNV-1a("action", golemId, absolute day, decisionIndexOfDay). The training temperature belongs to TrainerSettings in learning-pipeline.md."
     added: 2026-11-28
     revised: 2026-11-28
 

@@ -58,7 +58,7 @@ Golemancy é um mod de Stardew Valley 1.6 (SMAPI, C#) em que o jogador ensina go
 | 4 | World Query — IWorldView + adaptador Stardew (inferred) | Core | MVP | In Review | design/gdd/brain-decision-contract.md | 1 (a interface; o adaptador do Stardew também depende de 5 e 9) |
 | 5 | Golem Entity, Authority & Registry | Core | MVP | Not Started | design/gdd/golem-entity.md | 1 |
 | 6 | Golem Persistence — orquestrador de save (inferred) | Persistence | MVP | Not Started | design/gdd/golem-entity.md | 1, 5 |
-| 7 | Learned Locomotion & Following (a rede escolhe cada passo; Spike 4) | Core | MVP | In Design | design/gdd/locomotion.md | 4, 5 |
+| 7 | Learned Locomotion & Following (a rede escolhe cada passo; Spike 4) | Core | MVP | In Design | design/gdd/locomotion.md | 2, 3, 4, 5, 10 |
 | 8 | Area Model & Manual Demarcation | Gameplay | MVP | Not Started | design/gdd/work-area.md | 1, 5 |
 | 9 | Tool Body, Water Reserve & Golem Inventory | Gameplay | MVP | Not Started | design/gdd/farm-tasks.md | 4, 5, 7 |
 | 10 | Follow Mode (Modo Seguir) | Gameplay | MVP | Not Started | design/gdd/follow-and-capture.md | 5, 7 |
@@ -79,7 +79,7 @@ Golemancy é um mod de Stardew Valley 1.6 (SMAPI, C#) em que o jogador ensina go
 | 25 | Golem Menu & Interaction (mínimo no MVP: nome, mestre, esquecer e voltar ao cérebro em branco) | UI | MVP | Not Started | design/gdd/golem-feedback.md | 5, 8, 13 |
 | 26 | Brain Inspector — ferramenta de dev (mínimo no MVP) | Meta | MVP | Not Started | design/quick-specs/brain-inspector.md | 16, 18 |
 | 27 | Golem Tiers & Capability Scaling | Progression | Vertical Slice | Not Started | design/gdd/golem-tiers.md | 3, 9, 15 |
-| 28 | Golem Construction at Robin & Golem House (receitas, casinha por golem, melhoria da casinha = tier; stub do MVP no 5) | Economy | Vertical Slice | Not Started | design/gdd/golem-economy.md | 1, 5 |
+| 28 | Golem Construction at Robin & Golem House (receitas, casinha por golem, melhoria da casinha = tier; casinha decorativa, sem interior; stub do MVP no 5) | Economy | Vertical Slice | Not Started | design/gdd/golem-economy.md | 1, 5 |
 | 29 | Construction Economy & Golem Limit Curve (ingredientes raros por tier) | Economy | Vertical Slice | Not Started | design/gdd/golem-economy.md | 27, 28 |
 | 30 | Active Golem Budget & Global Scheduler (inferred) | Core | Vertical Slice | Not Started | docs/architecture (ADR) | 7, 17 |
 | 31 | Multiplayer & Split-Screen Transport | Core | Vertical Slice | Not Started | design/gdd/multiplayer-sync.md | 5, 12, 17 |
@@ -284,7 +284,7 @@ Dois ciclos encontrados pelo gate TD-SYSTEM-BOUNDARY, **ambos desfeitos** neste 
 | Golem Entity, Authority & Registry (5) | Technical | Entidade fora do NPC vanilla: warp, troca de local, colisão, sync, split-screen. Quase tudo depende dela. | Spike 2; modelo de comando desde o MVP |
 | Area & Role Inference (20) | Design / Technical | Área ou papel deduzidos errado parecem bug. | Demarcação manual primeiro (8); proposta editável; testar offline sobre demonstrações gravadas |
 | Learning Pipeline (18) | Design | A imitação pode não convencer; treinar só à noite pode matar a mágica. | Spike 3 (do zero, 1 dia de demonstração dá 94% a 99%); o golem só faz o que já viu; sinal imediato pelo repasse da sessão |
-| Learned Locomotion & Following (7) | Technical / Design | Andar 100% aprendido (decisão do usuário, 2026-12-01): o golem pode andar torto e travar em cercas por muito tempo, e o custo de decidir cada passo multiplica pelo número de golens. | **Spike 4: SIM no harness (2026-12-01)** — com 40 a 60 passos de fábrica chega em 93% a 94%; a visão por tier (raio 2 a 8) controla o quão desajeitado ele anda; estilo do jogador com 200 a 600 passos; 7,5 µs por passo. Plano B: A* do Spike 2 |
+| Learned Locomotion & Following (7) | Technical / Design | Andar 100% aprendido (decisão do usuário, 2026-12-01): o golem pode andar torto e travar em cercas por muito tempo, e o custo de decidir cada passo multiplica pelo número de golens. | **Spike 4: SIM no harness (2026-12-01)** — com 40 a 60 passos de fábrica chega em 93% a 94%; a visão por tier (raio 2 a 8) controla o quão desajeitado ele anda; estilo do jogador com 200 a 600 passos; 8,3 µs por passo. Plano B: A* do Spike 2 |
 | Feature Extractor (15) + Tiers (27) | Technical | Mudar o layout de features invalida os cérebros salvos dos jogadores. | Reservar as posições de todos os tiers desde o MVP; migração com zero na persistência (6) |
 | Tool Body (9) | Technical | Colher e regar por uma entidade que não é um `Farmer`; detectar água para encher. | Mini-spike; conferir na wiki ou no código descompilado, nunca adivinhar assinatura |
 | Multiplayer Transport (31) | Technical | Sincronia de muitos golens e demonstrações de farmhands. | Autoridade no 5 desde o MVP; o 31 só transporta |
@@ -299,7 +299,7 @@ Dois ciclos encontrados pelo gate TD-SYSTEM-BOUNDARY, **ambos desfeitos** neste 
 |--------|-------|
 | Total systems identified | 45 |
 | Design docs started | 2 (contrato do cérebro; locomoção, parcial) |
-| Design docs reviewed | 1 (contrato do cérebro: 3 revisões, todas NEEDS REVISION, a última aplicada em 2026-12-01) |
+| Design docs reviewed | 2 (contrato do cérebro: 4 revisões, todas NEEDS REVISION, a última em 2026-12-02; locomoção: 1 revisão, NEEDS REVISION em 2026-12-02) |
 | Design docs approved | 0 |
 | MVP systems designed | 6/26 |
 | Vertical Slice systems designed | 0/11 |
