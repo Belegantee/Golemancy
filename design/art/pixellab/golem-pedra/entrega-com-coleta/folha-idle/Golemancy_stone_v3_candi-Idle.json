@@ -1,0 +1,173 @@
+{
+  "character": {
+    "id": "078bd59b-90d2-4f1f-a863-86cf7b38ecd0",
+    "name": "Idle",
+    "prompt": "tiny friendly stone golem apprentice, small and stocky, standing upright, front view, cozy farm game pixel art.\ncompact rounded-rectangle stone body, big rounded dome head sunk slightly into the shoulders,\nshort thick arms resting close to the sides of the body, short stubby legs, feet together.\nlumpy irregular rocky outline with small moss tufts on top of the head and shoulders, a few thin cracks.\ntwo tiny dark dot eyes, no mouth, calm and curious.\na small round dark brown core in the center of the chest with a thin dark ring around it.\ngray stone colors (#4A4740 shadow, #8A867A base, #B8B3A4 highlight), moss green #5E7A3A,\ncore #5A3A1A, dark colored outline, light from top-left.\nno horns, no spikes, no claws, no glowing eyes, no weapon, no tools,\nnot a brute, no wide stance, arms not spread, not hunched, not a pile of rocks",
+    "size": {
+      "width": 64,
+      "height": 64
+    },
+    "directions": 8,
+    "view": "high top-down"
+  },
+  "spritesheet": {
+    "path": "Golemancy_stone_v3_candi-Idle.png",
+    "cell_size": {
+      "width": 76,
+      "height": 76
+    },
+    "sheet_size": {
+      "width": 684,
+      "height": 1292
+    },
+    "columns": 9,
+    "pivot": "cell-center",
+    "rows": [
+      {
+        "row": 0,
+        "type": "rotations",
+        "frame_count": 8,
+        "directions": [
+          "south",
+          "south-east",
+          "east",
+          "north-east",
+          "north",
+          "north-west",
+          "west",
+          "south-west"
+        ]
+      },
+      {
+        "row": 1,
+        "type": "animation",
+        "frame_count": 9,
+        "animation": "Mexendo no ch\u00e3o",
+        "animation_group_id": "00d72496-f3aa-4c66-9863-634edbaaccad",
+        "direction": "south"
+      },
+      {
+        "row": 2,
+        "type": "animation",
+        "frame_count": 9,
+        "animation": "Mexendo no ch\u00e3o",
+        "animation_group_id": "00d72496-f3aa-4c66-9863-634edbaaccad",
+        "direction": "east"
+      },
+      {
+        "row": 3,
+        "type": "animation",
+        "frame_count": 9,
+        "animation": "Mexendo no ch\u00e3o",
+        "animation_group_id": "00d72496-f3aa-4c66-9863-634edbaaccad",
+        "direction": "north"
+      },
+      {
+        "row": 4,
+        "type": "animation",
+        "frame_count": 9,
+        "animation": "Mexendo no ch\u00e3o",
+        "animation_group_id": "00d72496-f3aa-4c66-9863-634edbaaccad",
+        "direction": "west"
+      },
+      {
+        "row": 5,
+        "type": "animation",
+        "frame_count": 9,
+        "animation": "Caminhando sem \u00e1gua",
+        "animation_group_id": "6f907f41-8942-48ed-ae17-89450e75ba96",
+        "direction": "south"
+      },
+      {
+        "row": 6,
+        "type": "animation",
+        "frame_count": 9,
+        "animation": "Caminhando sem \u00e1gua",
+        "animation_group_id": "6f907f41-8942-48ed-ae17-89450e75ba96",
+        "direction": "east"
+      },
+      {
+        "row": 7,
+        "type": "animation",
+        "frame_count": 9,
+        "animation": "Caminhando sem \u00e1gua",
+        "animation_group_id": "6f907f41-8942-48ed-ae17-89450e75ba96",
+        "direction": "north"
+      },
+      {
+        "row": 8,
+        "type": "animation",
+        "frame_count": 9,
+        "animation": "Caminhando sem \u00e1gua",
+        "animation_group_id": "6f907f41-8942-48ed-ae17-89450e75ba96",
+        "direction": "west"
+      },
+      {
+        "row": 9,
+        "type": "animation",
+        "frame_count": 9,
+        "animation": "Pegando \u00e1gua com as m\u00e3os",
+        "animation_group_id": "a38e28cb-295e-4785-a5bb-d74387e9e6d8",
+        "direction": "south"
+      },
+      {
+        "row": 10,
+        "type": "animation",
+        "frame_count": 9,
+        "animation": "Pegando \u00e1gua com as m\u00e3os",
+        "animation_group_id": "a38e28cb-295e-4785-a5bb-d74387e9e6d8",
+        "direction": "east"
+      },
+      {
+        "row": 11,
+        "type": "animation",
+        "frame_count": 9,
+        "animation": "Pegando \u00e1gua com as m\u00e3os",
+        "animation_group_id": "a38e28cb-295e-4785-a5bb-d74387e9e6d8",
+        "direction": "north"
+      },
+      {
+        "row": 12,
+        "type": "animation",
+        "frame_count": 9,
+        "animation": "Pegando \u00e1gua com as m\u00e3os",
+        "animation_group_id": "a38e28cb-295e-4785-a5bb-d74387e9e6d8",
+        "direction": "west"
+      },
+      {
+        "row": 13,
+        "type": "animation",
+        "frame_count": 9,
+        "animation": "Parado sem \u00e1gua",
+        "animation_group_id": "f84a216e-4648-4af0-9479-28e0c25058e1",
+        "direction": "south"
+      },
+      {
+        "row": 14,
+        "type": "animation",
+        "frame_count": 9,
+        "animation": "Parado sem \u00e1gua",
+        "animation_group_id": "f84a216e-4648-4af0-9479-28e0c25058e1",
+        "direction": "east"
+      },
+      {
+        "row": 15,
+        "type": "animation",
+        "frame_count": 9,
+        "animation": "Parado sem \u00e1gua",
+        "animation_group_id": "f84a216e-4648-4af0-9479-28e0c25058e1",
+        "direction": "north"
+      },
+      {
+        "row": 16,
+        "type": "animation",
+        "frame_count": 9,
+        "animation": "Parado sem \u00e1gua",
+        "animation_group_id": "f84a216e-4648-4af0-9479-28e0c25058e1",
+        "direction": "west"
+      }
+    ]
+  },
+  "export_version": "1.0",
+  "export_date": "2026-12-03T00:23:33.443049+00:00"
+}

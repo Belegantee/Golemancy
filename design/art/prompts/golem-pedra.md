@@ -1,6 +1,6 @@
 # Golem de pedra: o escolhido e como gerar o resto
 
-> **Status**: Approved pelo usuário (2026-12-02) para o golem parado; as animações estão em teste
+> **Status**: Approved pelo usuário (2026-12-02): golem parado e as animações de andar, regar, colher e encher água. Entrega atual: `design/art/pixellab/golem-pedra/entrega-com-coleta/`
 > **Escolhido:** o personagem `078bd59b-90d2-4f1f-a863-86cf7b38ecd0` do PixelLab, estado Idle, tela de **64×64**, vista "high top-down", 8 direções. Originais em `design/art/pixellab/golem-pedra/originals/Idle/rotations/`.
 > **Escala:** o jogo desenha o golem **a 2×** (o resto do jogo é a 4×), mantendo todo o detalhe do PixelLab (art bible 1.3, 3.3a e 8.1). O golem ocupa ~52×52 da tela e fica com ~26 pixels de altura na escala do mundo, um pouco abaixo do fazendeiro.
 > **Evidência:** `design/art/pixellab/golem-pedra/reducao/comparacao-2x.png` (o original a 2× ao lado do fazendeiro, comparado com uma versão reduzida) e o mod de teste `prototypes/golemancy-sprite-scale-2026-12-02/`.
@@ -17,11 +17,11 @@
 
 | Ação | Quadros | Estado |
 |---|---|---|
-| Parado | 2 | **Escolhido** (Idle) |
-| Andar | 4 | a gerar |
-| Regar (despejar água das mãos) | 4 | em teste: `Agua_nas_palmas_juntas` (andar com água, regar esvaziando, regar parcialmente). A vista norte da rega precisa ser refeita (o usuário quer só agachar e levantar, sem água) |
-| Colher e pegar | 3 | a gerar |
-| Encher água na fonte | 3 | a gerar |
+| Parado | 2 | **Feito:** `Idle/Parado_sem_agua` e `Agua_nas_palmas_juntas/Parado_com_agua_nas_maos` |
+| Andar | 4 | **Feito:** `Idle/Caminhando_sem_agua` e `Agua_nas_palmas_juntas/Andando_com_agua_nas_maos` |
+| Regar (despejar água das mãos) | 4 | **Feito:** `Regando_com_as_maos` (esvazia as mãos; a vista norte foi refeita) e `Regando_parcialmente_-_agua_nas_maos` (sobra água) |
+| Colher e pegar | 3 | **Feito (decisão do usuário, 2026-12-02):** `Idle/Mexendo_no_chao` (leste espelhado para oeste) |
+| Encher água na fonte | 3 | **Feito:** `Idle/Pegando_agua_com_as_maos` (começa sem água e termina com água nas mãos; a vista norte reaproveita a agachada de `Mexendo_no_chao`) |
 | Sentar ou descansar | 2 | a gerar |
 | Travado (murchar) | 2 | a gerar |
 
