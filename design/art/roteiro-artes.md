@@ -55,6 +55,8 @@ Os nomes de arquivo seguem o art bible: `[categoria]_[nome]_[variante]_[tamanho]
 | 12 | Retratos dos tiers | PixelLab | **64×64** | `portrait_golem-[tier]_64x64.png` |
 | 13 | Ícones das tarefas novas (limpar, arar, plantar, forragear, transportar) | PixelLab | **16×16** | `icon_task-[nome]_16x16.png` |
 
+> **Casinha decorativa (decisão do usuário, 2026-12-03):** a casinha não tem interior. É um prédio de fazenda como a cabana dos Junimos: o golem entra pela porta no fim do dia e sai de manhã. Conceito aprovado em `design/art/concepts/concept_golem-house_tiers.png` (gerado pelo ChatGPT; não está numa grade exata, então a versão do jogo é refeita no tamanho certo, **de frente**, como os prédios do Stardew, e com as pontas de cristal do irídio suavizadas).
+>
 > **A conferir antes da casinha final:** o tamanho de **32×48** é uma proposta (uma casinha pequena, menor que a cabana do Junimo). Antes de produzir o sprite final, conferir em `Data/Buildings` do jogo 1.6 o tamanho de um prédio vanilla parecido e decidir o tamanho da base no GDD de construção (sistema 28). Regra do projeto: conferir no jogo, não chutar.
 
 > **Talvez saiam:** o altar do núcleo (16×32) e o ponto de descanso (16×16) do art bible são de antes da casinha. Com a casinha, os dois podem não ser mais necessários. Decidir no GDD do sistema 28 antes de produzi-los.

@@ -243,3 +243,58 @@ Locomotion:
 2. Vision values defined for every case (square window, border proxy when the target is outside, `vis_first_step` = 0 and `vis_dist` = 1 when there is no path). L-F2 and AC-L7 updated.
 3. Step-net recovery: after backoff a test scoring without moving; below the threshold, trip → contract Recuo, Seguir → stand still `wait_ticks` and stay Seguindo (contract Recuo row aligned). AC-L8 cases.
 - Recommended: Spike 4 references labelled with their run conditions (radius 4 for 93–94%); AC-L6 target lowered to 10 points (measured 9.7 and 13.5); `spike4-mapas` folder marked as not yet created; `follow_distance` given effect through a new `lead_close` feature (position 18) and AC-L11.
+
+## Review — 2026-12-02 (fourth round, after the Codex revision) — Verdict: NEEDS REVISION
+Review mode: full · Workflow: full
+Scope signal: L
+Specialists: game-designer, systems-designer, ai-programmer, qa-lead, network-programmer, creative-director (senior)
+Blocking items: 11 | Recommended: 11
+Summary: The Codex items were applied and the arithmetic of D1–D5 is correct, but the demonstration still has no teacher's point of view: candidates and features of a `Demonstration` come from the golem's state (a golem with 0 water never matches a watering; dist/last features measured from the golem; `has_last` always 0 while following), so the teacher's style never reaches the action net. Leftovers of the Codex revision contradict their own rules (reservation key, Falha row vs L9, AC-25f), and the farmhand path still drops legitimate demonstrations (proximity counts the following golem; events arriving before their world change). CD-GDD-ALIGN stays CONCERNS with a new condition C6 (a demonstration teaches from the teacher's point of view); APPROVED needs C6 and blocking 5–7.
+Prior verdict resolved: Yes — the Codex 5 blocking + 3 recommended are applied; the new blockers come from leftovers of that revision and from deeper reading
+Findings:
+- [BLOCKING] Rule 5a, Interactions (18), case 18, AC-18: build `Demonstration` candidates and features from the demonstrator's pre-action snapshot; lift the golem's resource gates (NoWater, bag_full gate of haul, refill cap) for matching; match key per action type
+- [BLOCKING] Rule 10, D5: define "last tile acted on" (which actions update it, per activity or global; refill/haul must not pollute last_*)
+- [BLOCKING] States and Transitions, Interfaces (17): stale reservation key `(tile, golemId, actionId)` → `acquisitionId`
+- [BLOCKING] States table, Falha row: "a tentativa depois do recuo é o primeiro passo da próxima ação" contradicts locomotion L9 (test scoring)
+- [BLOCKING] AC-25f: remove "ou depois de o golem sair de Seguindo"; judge "seguia" and age at `t_mudança`, not at receipt (three cases)
+- [BLOCKING] Multiplayer (authorship): "nenhum outro jogador ou golem estava ao alcance" discards demonstrations whenever the following golem is near; attribute golem changes on the host and exclude them; tool reach in tiles; multi-tile tool use counted
+- [BLOCKING] Multiplayer: an event that arrives before its world change reaches the host is discarded; hold unmatched events up to `observation_max_age_ticks`
+- [BLOCKING] Rule 8, rule 11: `haul` revalidation after the bag is emptied (or no longer full without A3) gives a reason outside the closed `Invalidated` list
+- [BLOCKING] Rule 11a, States: imitation as a sub-state of Seguindo (error row, Seguindo history, follow-seed entry count, Lost reset); a step error during imitation currently goes Recuo → Pedida
+- [BLOCKING] Rule 7 vs AC-3, AC-3b, case 1: `refill` generated only for reachable sources, but the ACs expect `refill: Unreachable`
+- [BLOCKING] Fixtures, AC-5b, AC-6d, AC-7a, AC-7b: water reserve, crop maturity and non-tile candidates unstated; AC-5b "no wet tile" cannot fail; AC-6d first case lacks "no other legal work"
+- [RECOMMENDED] Rule 2, locomotion L2: grid version source (trellis crops `CropData.IsRaised`, resource clumps have no SMAPI event — verified in the installed files by ai-programmer); rebuild per decision as default, cache/events to an ADR (CD downgraded from blocking)
+- [RECOMMENDED] Rule 6a: with A3 and a non-full bag, "all chests full" gives Travado and "no chest" gives SemTrabalho; define causes for any bag
+- [RECOMMENDED] States table: Em execução row lacks `Failed(BrainError/WorldError)` exits; Seguindo entry list omits Recuo and names "Ociosa"
+- [RECOMMENDED] Rule 8, Multiplayer: define "caused by a player" (not our golems, not the game); Multiplayer bullet omits `UntrainedWasteful`; host copy of farmhand position lags
+- [RECOMMENDED] Formulas: D5 `work_left_frac` can reach 2; D4 vs D5 `last_dist` of `wait`; D2 index increments after seeding but the snapshot can throw first; D3 "p_k < N_k" should be ≤
+- [RECOMMENDED] Player Fantasy / system 22: throttle (not suppress) the day-0 "?" (doubt ≈ 1 on a blank net); count repeated short waits with legal work and surface them (CD modified the game-designer's proposal)
+- [RECOMMENDED] Rule 11a: day-0 imitation targets near the observed tile (round-3 item still not applied)
+- [RECOMMENDED] Multiplayer: PerScreen capture state in split-screen; "host screen" = main player; journal source and cost (no SMAPI watering/crop event) owned by system 11
+- [RECOMMENDED] Rule 8: haul revalidation when the designated chest changes; caps not reapplied on revalidation; step decisions should not take a full decision snapshot
+- [RECOMMENDED] Acceptance Criteria hygiene: AC-7d tie wording; AC-17 "exatamente 1"; AC-6a migration rule; 1e−6 vs bit-exact (AC-9, AC-21, AC-23c); Integração parts of AC-25d/25f; AC-19b untestable clause; AC-10b 20-point gap; matcher ownership AC-5c vs AC-18; uncovered rules (wake events, Revoked release, step-net growth, step seed labels, harvest/chest journal)
+- [RECOMMENDED] Header Status not updated for the Codex revision; registry seed note omits the "action" label; systems-index risk table says 7.5 µs (now 8.3)
+- [RECOMMENDED] Disagreement recorded: game-designer wanted the day-0 "?" suppressed; CD keeps it visible (condition C5) but throttled. ai-programmer and network-programmer differ on the journal mechanism (per-tick snapshot or Harmony vs unspecified); CD: name the owner, mechanism in follow-and-capture.md
+Reviewed-Content-Hash: design/gdd/brain-decision-contract.md d974444ebdf7edc87f7bc8a04ab8520b097e0a5b
+Reviewed-Content-Hash: design/registry/entities.yaml 8affacec68a62239a602b70f5bef48fa3b4f21fb
+Reviewed-Content-Hash: .claude/skills/design-review/SKILL.md 4dcc8b81162613c757144532f1b72708ab3ba27f
+Reviewed-Content-Hash: design/gdd/locomotion.md c880c13887494549b10e94d80313df3c77215272
+Reviewed-Content-Hash: design/gdd/systems-index.md f7e52f16d26f8a8c2072d7d4f03a4d8776d8f758
+Reviewed-Content-Hash: design/gdd/reviews/codex-review-2026-12-02.md 38d5665e11d6ce3627f1f14f96ac02071568381c
+Reviewed-Content-Hash: docs/architecture/adr-0002-neural-brain-library.md 025f4ec2d16a60d21b56d2fc2e67f294d457c0b2
+
+### Revision — 2026-12-03 (after the fourth review; user: "Sim, aplica")
+All 11 blocking and the recommended items applied, including CD condition C6.
+1. Demonstrations from the teacher's point of view (C6): the matcher builds candidates and features from the demonstrator's pre-action snapshot (position, the demonstrator's last two acted tiles, watering-can level; bag features 0); the golem's resource gates (NoWater, ReserveFull, BagFull, haul full-bag gate, caps) do not apply to matching; match key per type (tile, water body, chest). Interactions (18), case 18, AC-18 updated.
+2. "Last tile acted on" defined: the last two tile actions (water, harvest) that ended Done today, per golem; refill, haul, wait and cancelled actions never change it.
+3. Stale reservation key replaced by acquisitionId (States, Interfaces 17).
+4. Falha row: step-net retry is the test scoring at rest (locomotion L9).
+5. AC-25f: "seguia" and age judged at t_mudança; three timing cases.
+6. Authorship: golem changes are marked by the host and never match; golems near the tile do not count; tool reach in tiles with 1-tile lag tolerance; multi-tile tool use attributed to one use.
+7. Events that arrive before their world change wait up to observation_max_age_ticks.
+8. Haul revalidation: Invalidated(NoTargetInArea) and Invalidated(NoChest) added to the closed list (plus RecentlyLost); caps not reapplied on revalidation.
+9. Imitation is a sub-state of Seguindo: no Seguindo exit/entry, no follow-entry count, no Lost reset; errors below the threshold stay in Seguindo.
+10. refill generated for every source, unreachable ones cut with Unreachable (matches AC-3/3b).
+11. Fixtures: golem-demonstrado water 4/8 and empty bag; canteiro-retangular-60 has no mature crop and lists its non-tile candidates; AC-5b uses canteiro-80-misto so the wet-tile check can fail; AC-6d first case has no other legal work.
+- Recommended applied: grid rebuilt per decision (trellis/ResourceClump changes have no SMAPI event); haul is work only with a full bag (causes consistent for any bag); Em execução and Seguindo rows; "caused by a player" defined, PerScreen capture state, main player screen, journal owned by system 11; work_left_frac ≤ 1 and wait features; index increments at the start of an accepted request; D3 p_k ≤ N_k; day-0 "?" visible but spaced (CD over game-designer), hesitation streak surfaced; imitation within imitation_radius (3) of the observed tile; header Status; registry seed note ("action" label, absolute day); systems-index risk cost 8.3 µs; AC-17 "exactly 1". New mask reason RecentlyLost (#11; TargetGone is the 12th) from the locomotion review.
+- Not applied (AC hygiene, recorded for the next pass): AC-7d tie wording, AC-6a migration rule, 1e−6 vs bit-exact in AC-9/AC-21, Integração parts of AC-25d/25f, AC-19b untestable clause, AC-10b 20-point gap, matcher ownership AC-5c vs AC-18, and ACs for wake events, Revoked release, step-net growth, step seed labels and the harvest/chest journal.
