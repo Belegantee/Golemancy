@@ -2,7 +2,7 @@
 
 > **Status**: Draft (2026-12-02)
 > **Fonte das regras**: `design/art/art-bible.md` (Seções 3, 4, 5 e 8). Se este roteiro e o art bible discordarem, vale o art bible.
-> **Para quê**: guiar a produção de **toda** a arte com o **ChatGPT**, em folhas recortadas depois (decisão do usuário, 2026-12-02), já com o tamanho certo de cada imagem.
+> **Para quê**: guiar a produção da arte, já com o tamanho certo de cada imagem: golens no **PixelLab** (desenhados a 2×), conceitos no **ChatGPT** (decisões do usuário, 2026-12-02).
 
 ## 1. A escala do Stardew Valley (a resposta curta)
 
@@ -14,20 +14,17 @@
 
 **A imagem de exemplo (256×256) é muito maior que um golem do jogo.** Arte nesse tamanho, reduzida depois, vira borrão: o art bible proíbe reduzir arte grande (Seção 8.1). Cada sprite do jogo precisa ser feito **no tamanho final**.
 
-**Tamanho dos golens (decisão de 2026-12-02, testado no jogo):** todos os tiers usam um **quadro de 32×32**. O golem de pedra é **pequeno**, com cerca de **18×15** pixels visíveis (metade da altura do fazendeiro), e os tiers seguintes crescem e ficam mais humanoides até o irídio, perto da altura do fazendeiro (art bible, Seção 3.3a). No pedido ao ChatGPT, isso vira: **quadro de 32×32 pixels de arte, com o golem de ~18×15 dentro, pés na última linha**.
+**Tamanho dos golens (decisões de 2026-12-02, testadas no jogo):** os golens são gerados no PixelLab numa tela de **64×64** e o jogo os desenha **a 2×** (o resto do jogo é a 4×). O golem de pedra ocupa ~52×52 da tela, o que dá uma altura de ~26 pixels do mundo, um pouco abaixo do fazendeiro. Os tiers seguintes ficam mais humanoides, até o irídio na altura do fazendeiro (art bible, Seção 3.3a).
 
-## 2. Quem faz o quê (decisão do usuário, 2026-12-02: só o ChatGPT)
+## 2. Quem faz o quê (decisões do usuário, 2026-12-02)
 
-**Toda a arte é gerada pelo ChatGPT, em folhas.** Cada folha traz várias poses ou quadros alinhados numa grade. Depois a folha é recortada em quadros, e as animações saem de várias folhas. O PixelLab saiu do fluxo; fica só como alternativa se uma peça não der certo.
+**Golens: PixelLab, desenhados a 2×.** O golem de pedra escolhido é o personagem `078bd59b…` do PixelLab (tela de 64×64, vista "high top-down"). O jogo desenha essa tela **a 2×**, e não a 4× como o resto: os pixels do golem ficam com metade do tamanho dos do mundo e todo o detalhe do PixelLab é mantido, sem reduzir (art bible 1.3, 3.3a e 8.1). Os originais e as animações já exportadas estão em `design/art/pixellab/golem-pedra/`.
 
-O passo a passo (art bible, Seção 8.1, "Fluxo com o ChatGPT"):
-1. **Pedir a folha** com o tamanho do quadro em pixels de arte (32×32 para os golens), quantos quadros, a ordem deles e o fator de ampliação (16×: cada pixel de arte vira um bloco de 16×16).
-2. **Conferir a grade:** cada bloco tem de ser de uma cor só, e os blocos têm de cair alinhados. Se a grade estiver certa, a folha é reduzida pelo fator exato sem perder nada. Se não estiver, a folha vira só referência e o quadro é redesenhado à mão. (Dá para pedir ao Claude um script que confere a grade, reduz e recorta.)
-3. **Recortar** cada quadro no tamanho fixo, com os pés na mesma linha e o núcleo no mesmo lugar em todos.
-4. **Acertar as cores** com a paleta do art bible (o ChatGPT nunca acerta o hex exato), o contorno e o núcleo.
-5. **Testar no jogo** com o mod de teste (`prototypes/golemancy-sprite-scale-2026-12-02/`, tecla J).
+**Para manter o mesmo golem:** todas as direções e animações saem do mesmo personagem no PixelLab, na mesma tela de 64×64 e na mesma vista. Os pés ficam na mesma linha e o núcleo no mesmo lugar em todos os quadros.
 
-**Para manter o mesmo golem entre folhas:** anexe a folha anterior aprovada no pedido seguinte ("mesmo personagem desta folha, agora andando"). Imagens nossas podem entrar como referência; imagens de terceiros, nunca (art bible, Seção 9).
+**ChatGPT: conceitos.** O teste do ChatGPT para sprites não saiu numa grade exata de pixels, então ele fica para **conceitos** (como a casinha, ou ideias de forma dos tiers). Um sprite final que nasça de um conceito do ChatGPT é refeito no PixelLab ou à mão.
+
+**O resto do mod** (ícones, retratos, casinhas) continua no tamanho do jogo, a 4×. Só os golens são a 2×.
 
 ## 3. A lista de artes
 
@@ -37,11 +34,11 @@ Os nomes de arquivo seguem o art bible: `[categoria]_[nome]_[variante]_[tamanho]
 
 | # | Arte | Ferramenta | Tamanho por quadro | Quadros | Arquivo |
 |---|---|---|---|---|---|
-| 1 | **Golem de pedra**, parado, de frente (o **teste**: `design/art/prompts/golem-pedra.md`) | ChatGPT (folha) | **32×32** (golem de ~18×15 dentro) | 1 | `golem_stone_test_32x32.png` |
-| 2 | Golem de pedra, folha completa: parado (2), andar (4), regar (4), colher (3), encher água (3), sentar (2), travado (2), nas direções frente, lado e costas (o outro lado é o espelho) | ChatGPT (folhas) + recorte | **32×32** | 56 | `golem_stone_sheet_32x32.png` |
-| 3 | Retrato do golem de pedra (menu do golem) | ChatGPT (folha) | **64×64** | 1 | `portrait_golem-stone_64x64.png` |
-| 4 | Ícones de tarefa: regar, colher, guardar no baú | ChatGPT (folha) | **16×16** | 3 | `icon_task-water_16x16.png`, `icon_task-harvest_16x16.png`, `icon_task-store_16x16.png` |
-| 5 | Ícone do núcleo (ingrediente raro), **apagado** | ChatGPT (folha) | **16×16** | 1 | `item_core_16x16.png` |
+| 1 | **Golem de pedra**, parado, nas 4 direções (**escolhido**: personagem `078bd59b…`, `design/art/pixellab/golem-pedra/originals/Idle/`) | PixelLab | **64×64** (desenhado a 2×) | 4 | `golem_stone_idle_64x64.png` |
+| 2 | Golem de pedra, folha completa: parado (2), andar (4), regar (4), colher (3), encher água (3), sentar (2), travado (2), nas direções frente, lado e costas (o outro lado é o espelho) | PixelLab (mesmo personagem) | **64×64** | 56 | `golem_stone_sheet_64x64.png` |
+| 3 | Retrato do golem de pedra (menu do golem) | PixelLab | **64×64** | 1 | `portrait_golem-stone_64x64.png` |
+| 4 | Ícones de tarefa: regar, colher, guardar no baú | PixelLab | **16×16** | 3 | `icon_task-water_16x16.png`, `icon_task-harvest_16x16.png`, `icon_task-store_16x16.png` |
+| 5 | Ícone do núcleo (ingrediente raro), **apagado** | PixelLab | **16×16** | 1 | `item_core_16x16.png` |
 | 6 | Paleta de referência (amostras de 1×1 pixel) | à mão (ou pedir ao Claude) | — | — | `palette_golemancy.png` |
 
 **Posturas (novato, intermediário, mestre)** não são desenhos novos: são o mesmo quadro com o tronco e a cabeça deslocados de 1 a 3 pixels (art bible 3.4 e 8.1). Gere a postura de **mestre** e faça as outras no editor.
@@ -51,12 +48,12 @@ Os nomes de arquivo seguem o art bible: `[categoria]_[nome]_[variante]_[tamanho]
 | # | Arte | Ferramenta | Tamanho | Arquivo |
 |---|---|---|---|---|
 | 7 | **Casinha do golem**, conceito (5 níveis lado a lado: pedra, cobre, ferro, ouro, irídio) | **ChatGPT** | conceito | `concept_golem-house_tiers.png` (fica em `design/art/concepts/`, não vai para o jogo) |
-| 8 | Casinha de pedra (nível 1) | ChatGPT (folha) + recorte | **32×48** (proposta: base de 2×2 tiles e 1 tile de telhado) | `building_golem-house_stone_32x48.png` |
-| 9 | Casinhas de cobre, ferro, ouro e irídio (as melhorias) | ChatGPT (folha) + recorte | **32×48** cada | `building_golem-house_[tier]_32x48.png` |
-| 10 | Golem de cobre, de ferro e de ouro (folhas), cada um maior e mais humanoide que o anterior (art bible 3.3a) | ChatGPT (folha) | **32×32** | `golem_[tier]_sheet_32x32.png` |
-| 11 | Golem de irídio (folha), o mais humanoide, perto da altura do fazendeiro | ChatGPT (folha) | **32×32** | `golem_iridium_sheet_32x32.png` |
-| 12 | Retratos dos tiers | ChatGPT (folha) | **64×64** | `portrait_golem-[tier]_64x64.png` |
-| 13 | Ícones das tarefas novas (limpar, arar, plantar, forragear, transportar) | ChatGPT (folha) | **16×16** | `icon_task-[nome]_16x16.png` |
+| 8 | Casinha de pedra (nível 1) | PixelLab ou à mão, a partir do conceito | **32×48** (proposta: base de 2×2 tiles e 1 tile de telhado) | `building_golem-house_stone_32x48.png` |
+| 9 | Casinhas de cobre, ferro, ouro e irídio (as melhorias) | PixelLab ou à mão, a partir do conceito | **32×48** cada | `building_golem-house_[tier]_32x48.png` |
+| 10 | Golem de cobre, de ferro e de ouro (folhas), cada um maior e mais humanoide que o anterior (art bible 3.3a) | PixelLab | **64×64** | `golem_[tier]_sheet_64x64.png` |
+| 11 | Golem de irídio (folha), o mais humanoide, perto da altura do fazendeiro | PixelLab | **64×64** | `golem_iridium_sheet_64x64.png` |
+| 12 | Retratos dos tiers | PixelLab | **64×64** | `portrait_golem-[tier]_64x64.png` |
+| 13 | Ícones das tarefas novas (limpar, arar, plantar, forragear, transportar) | PixelLab | **16×16** | `icon_task-[nome]_16x16.png` |
 
 > **A conferir antes da casinha final:** o tamanho de **32×48** é uma proposta (uma casinha pequena, menor que a cabana do Junimo). Antes de produzir o sprite final, conferir em `Data/Buildings` do jogo 1.6 o tamanho de um prédio vanilla parecido e decidir o tamanho da base no GDD de construção (sistema 28). Regra do projeto: conferir no jogo, não chutar.
 
@@ -83,9 +80,9 @@ THE GOLEMS (shape rules):
 - A small round CORE in the middle of the chest, always the same place, with a dark 1px ring.
   It is the only round shape of that size on the golem.
 - Never taller than the farmer (the farmer is 16x32 px); the golem looks up to the player.
-- SIZE GROWS WITH THE TIER: Stone is a small stocky creature (about 18x15 px, half the farmer's height,
-  head sunk into the shoulders); each higher tier is taller and more humanoid (longer legs, a neck,
-  a waist), up to Iridium at almost the farmer's height. Arms stay close to the body, never a wide brute stance.
+- SIZE AND SHAPE BY TIER: Stone is a stocky, broad golem a bit shorter than the farmer, with a low dome head
+  between the shoulders; each higher tier is a little taller and more humanoid (longer legs, a neck,
+  a waist), up to Iridium at the farmer's height. Never a monster: no charging pose, no claws, no angry face.
 - Five tiers, each recognized by its outline:
   Stone = lumpy irregular outline with moss tufts and 1px cracks;
   Copper = barrel-shaped torso with horizontal bands and 1px rivets, green patina;
@@ -110,7 +107,7 @@ BUILDINGS: farm buildings built by the town carpenter, from known materials (sto
 metal bars), rounded top corners, vanilla farm-building feel. Magic, not technology:
 no gears, pipes, dials, runic circles or obelisks.
 
-OUTPUT (sprite sheets I will cut into game frames):
+OUTPUT (concept sheets; I redraw the final sprites at the exact game size):
 - Every image is a SHEET on an EXACT pixel grid: each art pixel is one solid square block of NxN screen
   pixels (I will tell you N, usually 16), all blocks the same size and aligned. No anti-aliasing, no blur,
   no soft shadows, no gradients, no noise, no blocks of mixed sizes.
@@ -141,18 +138,18 @@ same 3/4 top-down view as Stardew Valley farm buildings, transparent or flat lig
 
 ```text
 Model sheet: the five golem tiers standing side by side, front view, same pose, feet on the same line,
-master posture (upright, head raised). Each golem is drawn inside a 32x32 pixel frame:
-Stone about 18x15 px (small, stocky), Copper about 18x19, Iron about 18x22, Gold about 16x25 (slender),
-Iridium about 18x28 (the most humanoid). Next to them, a plain 16x32 human silhouette for scale.
+master posture (upright, head raised). Each golem is drawn inside a 64x64 pixel frame:
+Stone about 52x52 px (stocky, broad), Copper about 50x54, Iron about 48x56, Gold about 42x58 (slender),
+Iridium about 46x60 (the most humanoid). Next to them, a plain human silhouette 32x64 px (the farmer at this scale) for scale.
 Scaled up 12x with hard square pixels. Core unlit (#5A3A1A) on all of them.
 Transparent or flat light-gray background, no text.
 ```
 
 ## 6. Ordem sugerida
 
-1. Testar o **golem de pedra** no ChatGPT (`design/art/prompts/golem-pedra.md`) e fazer o teste de silhueta do art bible (3.1): preencher de preto e ver se ainda dá para ler "pedra", "aprendiz" e "não é inimigo".
+1. **Feito (2026-12-02):** o golem de pedra parado foi escolhido no PixelLab e testado no jogo a 2×. Fazer o teste de silhueta do art bible (3.1): preencher de preto e ver se ainda dá para ler "pedra", "aprendiz" e "não é inimigo".
 2. Se passar, a folha completa do golem de pedra (item 2) e o retrato (item 3).
 3. Os ícones do MVP (itens 4 e 5).
 4. Depois, no Vertical Slice: o conceito da casinha no ChatGPT, a casinha de pedra, os outros tiers.
 
-Registre a origem de cada arte (gerada no ChatGPT e corrigida à mão) para os créditos na página do mod (art bible 8.1).
+Registre a origem de cada arte (gerada no PixelLab ou no ChatGPT, e corrigida à mão) para os créditos na página do mod (art bible 8.1).

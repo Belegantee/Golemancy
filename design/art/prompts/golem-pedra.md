@@ -1,65 +1,32 @@
-# Prompt de teste: golem de pedra
+# Golem de pedra: o escolhido e como gerar o resto
 
-> **Status**: Draft (2026-12-02, revisto: só o ChatGPT, em folhas) · Item 1 do `design/art/roteiro-artes.md`
-> **Decisões do usuário (2026-12-02):** o golem de pedra é **pequeno**, com cerca de **18×15** pixels visíveis dentro de um quadro de **32×32** (metade da altura do fazendeiro, dentro de 1 tile); os tiers seguintes crescem e ficam mais humanoides (art bible 3.3a). **Toda a arte sai do ChatGPT**, em folhas recortadas depois (art bible 8.1).
-> **Evidência do tamanho:** `prototypes/golemancy-sprite-scale-2026-12-02/`.
+> **Status**: Approved pelo usuário (2026-12-02) para o golem parado; as animações estão em teste
+> **Escolhido:** o personagem `078bd59b-90d2-4f1f-a863-86cf7b38ecd0` do PixelLab, estado Idle, tela de **64×64**, vista "high top-down", 8 direções. Originais em `design/art/pixellab/golem-pedra/originals/Idle/rotations/`.
+> **Escala:** o jogo desenha o golem **a 2×** (o resto do jogo é a 4×), mantendo todo o detalhe do PixelLab (art bible 1.3, 3.3a e 8.1). O golem ocupa ~52×52 da tela e fica com ~26 pixels de altura na escala do mundo, um pouco abaixo do fazendeiro.
+> **Evidência:** `design/art/pixellab/golem-pedra/reducao/comparacao-2x.png` (o original a 2× ao lado do fazendeiro, comparado com uma versão reduzida) e o mod de teste `prototypes/golemancy-sprite-scale-2026-12-02/`.
 
-## 1. Como pedir
+## 1. Regras para as próximas gerações no PixelLab
 
-1. Numa conversa nova do ChatGPT, cole primeiro o **briefing** (Seção 4 do `roteiro-artes.md`). Ele já explica a grade exata, a paleta e as proibições.
-2. Depois, cole o pedido da Seção 2 abaixo.
-3. Para as próximas folhas (andar, regar, colher), **anexe a folha parada aprovada** e peça "o mesmo personagem desta folha", para o golem não mudar entre folhas.
+- **Sempre o mesmo personagem** (`078bd59b…`) ou um estado novo criado a partir dele, para o golem não mudar entre animações.
+- **Sempre a tela de 64×64 e a vista "high top-down".** Mudar a tela muda o tamanho do golem no jogo.
+- **Direções:** sul, leste, norte e oeste bastam (o jogo usa frente, lado e costas; o outro lado é o espelho). As 8 só se não custar mais.
+- **Pés na mesma linha e núcleo no mesmo lugar** em todos os quadros e direções. O núcleo fica apagado no sprite; o brilho âmbar é desenhado pelo código por cima.
+- **Não reduzir** nada: a escala do golem vem do jogo (2×), e não da imagem.
 
-## 2. O pedido: folha "parado" nas 4 direções
+## 2. O que falta (art bible 5.4)
 
-```text
-Sprite sheet: the Stone tier golem, IDLE pose, master posture (upright, head raised).
+| Ação | Quadros | Estado |
+|---|---|---|
+| Parado | 2 | **Escolhido** (Idle) |
+| Andar | 4 | a gerar |
+| Regar (despejar água das mãos) | 4 | em teste: `Agua_nas_palmas_juntas` (andar com água, regar esvaziando, regar parcialmente). A vista norte da rega precisa ser refeita (o usuário quer só agachar e levantar, sem água) |
+| Colher e pegar | 3 | a gerar |
+| Encher água na fonte | 3 | a gerar |
+| Sentar ou descansar | 2 | a gerar |
+| Travado (murchar) | 2 | a gerar |
 
-Grid and size (follow exactly):
-- 4 frames in one row: facing down (front), facing right, facing up (back), facing left.
-- Each frame is a 32x32 art-pixel cell. Draw every art pixel as a solid 16x16 block,
-  so each cell is 512x512 and the whole sheet is 2048x512. No gaps between cells.
-- Inside each cell the golem is about 18 art pixels wide and 15 tall, centered horizontally,
-  feet on the bottom row of the cell. Same size and same feet row in all 4 frames.
+As animações do PixelLab vêm com 9 quadros (o inicial mais 8). No jogo, usamos os quadros que lerem melhor, dentro do alvo de quadros da tabela.
 
-The golem:
-tiny friendly stone golem apprentice, small and stocky.
-compact rounded-rectangle stone body, big rounded dome head sunk slightly into the shoulders,
-short thick arms resting close to the sides of the body, short stubby legs, feet together.
-lumpy irregular rocky outline with small moss tufts on top of the head and shoulders, a few 1-pixel cracks.
-two 1-pixel dark eyes, no mouth, calm and curious.
-a round core of 3x3 or 4x4 art pixels in the center of the chest, dark brown #5A3A1A, with a 1-pixel dark ring;
-the core is visible in the front and side frames and hidden in the back frame; same spot in every frame.
-stone #4A4740 shadow, #8A867A base, #B8B3A4 highlight; moss #5E7A3A; dark colored outline (not black);
-light from the top-left.
-no horns, no spikes, no claws, no glowing eyes, no weapon, no tools,
-not a brute, no wide stance, arms not spread, not hunched, not a pile of rocks.
+## 3. Conferir no jogo
 
-Background: one flat solid color (pure magenta #FF00FF if you cannot do transparency). No text.
-```
-
-**Por que magenta:** se o ChatGPT não fizer fundo transparente, uma cor que nunca aparece no golem é fácil de apagar sem tocar no contorno.
-
-## 3. Como saber se passou
-
-Primeiro a **grade** (sem ela, a folha não serve para recortar):
-- [ ] A imagem tem 2048×512, ou um múltiplo exato de 32×4 por 32 na largura e na altura.
-- [ ] Cada bloco de 16×16 é de uma cor só, sem borda suavizada.
-
-Depois o **golem** (art bible 3.3a, 3.5 e 5.3):
-- [ ] Cerca de **18 de largura × 15 de altura** em pixels de arte, pés na última linha, igual nas 4 direções.
-- [ ] Braços junto ao corpo, em pé, sem cara de brutamontes nem de golem inimigo das minas.
-- [ ] Cabeça em cúpula, separada do tronco mesmo afundada nos ombros.
-- [ ] Núcleo de 3×3 ou 4×4 no meio do peito, com anel escuro, no mesmo lugar nas vistas de frente e de lado.
-- [ ] Dois pixels de olho, sem boca. Contorno irregular com musgo no topo.
-- [ ] **Teste de silhueta:** pintado de preto, ainda lê "pedra", "aprendiz de pé" e "não é inimigo".
-
-## 4. Testar no jogo
-
-Mande a folha. Eu confiro a grade, reduzo pelo fator exato (16), recorto os 4 quadros, troco a imagem do mod de teste e você aperta **J** no jogo (reiniciando o jogo antes, para o mod carregar a imagem nova).
-
-**O núcleo fica apagado** no sprite. O brilho âmbar (apagado, tremulante, firme) é desenhado e animado pelo código por cima, na posição fixa do peito.
-
-## 5. Alternativa (fora do fluxo)
-
-Se uma peça não der certo no ChatGPT, o PixelLab continua como alternativa: tela de 32×32 (o criador de personagem desenha o golem ocupando cerca de metade da tela), a vista mais baixa ("low top-down") e a descrição do golem da Seção 2.
+O mod de teste mostra o golem parado a 2× ao lado do fazendeiro: reinicie o jogo e aperte **J**. Para testar outra imagem, troque o PNG em `prototypes/golemancy-sprite-scale-2026-12-02/assets/` e rode `dotnet build` nessa pasta.
