@@ -79,7 +79,7 @@ Golemancy é um mod de Stardew Valley 1.6 (SMAPI, C#) em que o jogador ensina go
 | 25 | Golem Menu & Interaction (mínimo no MVP: nome, mestre, esquecer e voltar ao cérebro em branco) | UI | MVP | Not Started | design/gdd/golem-feedback.md | 5, 8, 13 |
 | 26 | Brain Inspector — ferramenta de dev (mínimo no MVP) | Meta | MVP | Not Started | design/quick-specs/brain-inspector.md | 16, 18 |
 | 27 | Golem Tiers & Capability Scaling | Progression | Vertical Slice | Not Started | design/gdd/golem-tiers.md | 3, 9, 15 |
-| 28 | Golem Construction at Robin & Golem House (receitas, casinha por golem, melhoria da casinha = tier; casinha decorativa, sem interior; stub do MVP no 5) | Economy | Vertical Slice | Not Started | design/gdd/golem-economy.md | 1, 5 |
+| 28 | Golem Construction at Robin & Golem House (receitas, casinha por golem, melhoria da casinha = tier; casinha decorativa, sem interior, base de 4×3 tiles, desenhada a 2×; stub do MVP no 5) | Economy | Vertical Slice | Not Started | design/gdd/golem-economy.md | 1, 5 |
 | 29 | Construction Economy & Golem Limit Curve (ingredientes raros por tier) | Economy | Vertical Slice | Not Started | design/gdd/golem-economy.md | 27, 28 |
 | 30 | Active Golem Budget & Global Scheduler (inferred) | Core | Vertical Slice | Not Started | docs/architecture (ADR) | 7, 17 |
 | 31 | Multiplayer & Split-Screen Transport | Core | Vertical Slice | Not Started | design/gdd/multiplayer-sync.md | 5, 12, 17 |
