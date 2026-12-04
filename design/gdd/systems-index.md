@@ -26,7 +26,7 @@ Golemancy é um mod de Stardew Valley 1.6 (SMAPI, C#) em que o jogador ensina go
   - o extrator de features;
   - o tempo de execução do cérebro, que emite o **DecisionRecord** (candidatos, notas, escolhido, cortados com motivo, resultado).
   É de propósito que tudo isso fique num documento só: candidatos e features são projetados juntos, mas não dependem um do outro, porque ambos dependem do contrato de tipos.
-- **Seguir e capturar (`follow-and-capture.md`).** O Modo Seguir, a observação de ações em eventos brutos e tipados (regar, colher, guardar num baú, encher água; diff de estado ou Harmony, a decidir no Spike 1) e a sessão de demonstração (ordem, `teacherId`, buffer). **A captura não rotula exemplos**: isso desfaz o ciclo captura → candidatos → área → captura.
+- **Seguir e capturar (`follow-and-capture.md`).** O Modo Seguir, a observação de ações em eventos brutos e tipados (regar, colher, guardar num baú, encher água; diff de estado mais prova no jogador, sem Harmony, como validou o Spike 1) e a sessão de demonstração (ordem, `teacherId`, gravação de passos e trechos). **A captura não rotula exemplos**: quem rotula é o casador do contrato, chamado pela sessão; e a área não impede a liberação (S3), o que desfaz o ciclo captura → candidatos → área → captura. Escrito em 2026-12-03 (Designed, aguarda `/design-review`); 📌 UX: mensagens do HUD, a opção `others_can_teach` e "quem ensinou" no menu do golem pedem `/ux-design`.
 - **Tarefas de fazenda (`farm-tasks.md`).** O corpo-ferramenta (primitivas honestas por tier, a partir de uma **tabela de tiers desde o MVP**, mesmo só com pedra), a reserva de água, o inventário do golem com a entrega, e o loop de trabalho autônomo. O loop **não depende do aprendizado**: pontua com os pesos atuais e grava DecisionRecords num log. Isso desfaz o ciclo trabalho ↔ aprendizado.
 - **Entidade (`golem-entity.md`).** O golem como entidade do mod, desenhada em evento de render e nunca como subclasse de NPC no save. É dona do **modelo de autoridade desde o MVP**: estado, comandos tipados, só o host muda o mundo, registro com ID e ciclo de vida. O MVP já passa pelo mesmo caminho de comando que o multiplayer usará. A persistência é uma **orquestradora** (`ISaveParticipant`): cada sistema serializa o próprio estado, e ela cuida de versão, migração e da política para hash de layout diferente. O primeiro golem do jogador nasce aqui como stub no MVP; a construção pela Robin é do sistema 28.
 - **Locomoção (`locomotion.md`).** **Aprendida** (revisão do Pilar 1, 2026-12-01): o golem reconhece se o mestre quer que ele siga, lê a direção e escolhe cada passo. O A* do Spike 2 fica como ferramenta de teste e de comparação. Depende do Spike 4 (locomoção aprendida por imitação dos passos do jogador).
@@ -61,9 +61,9 @@ Golemancy é um mod de Stardew Valley 1.6 (SMAPI, C#) em que o jogador ensina go
 | 7 | Learned Locomotion & Following (a rede escolhe cada passo; Spike 4) | Core | MVP | In Design | design/gdd/locomotion.md | 2, 3, 4, 5, 10 |
 | 8 | Area Model & Manual Demarcation | Gameplay | MVP | Not Started | design/gdd/work-area.md | 1, 5 |
 | 9 | Tool Body, Water Reserve & Golem Inventory | Gameplay | MVP | Not Started | design/gdd/farm-tasks.md | 4, 5, 7 |
-| 10 | Follow Mode (Modo Seguir) | Gameplay | MVP | Not Started | design/gdd/follow-and-capture.md | 5, 7 |
-| 11 | Action Observation — eventos brutos do jogador | Gameplay | MVP | Not Started | design/gdd/follow-and-capture.md | 1, 4 |
-| 12 | Demonstration Session | Gameplay | MVP | Not Started | design/gdd/follow-and-capture.md | 10, 11 |
+| 10 | Follow Mode (Modo Seguir; sinal = falar com o golem) | Gameplay | MVP | Designed | design/gdd/follow-and-capture.md | 5, 7 |
+| 11 | Action Observation — eventos brutos do jogador (diff de estado + prova, sem Harmony; diário do anfitrião) | Gameplay | MVP | Designed | design/gdd/follow-and-capture.md | 1, 4 |
+| 12 | Demonstration Session | Gameplay | MVP | Designed | design/gdd/follow-and-capture.md | 10, 11 |
 | 13 | Chest Consent (o golem nunca vende; baú dos golens e baús excluídos) | Gameplay | MVP | In Review | design/gdd/brain-decision-contract.md | 3, 12 |
 | 14 | Candidate Generator & Hard-Rule Mask | Gameplay | MVP | In Review | design/gdd/brain-decision-contract.md | 3, 4, 8, 9, 13 |
 | 15 | Feature Extractor | Gameplay | MVP | In Review | design/gdd/brain-decision-contract.md | 3, 4 |
@@ -298,10 +298,10 @@ Dois ciclos encontrados pelo gate TD-SYSTEM-BOUNDARY, **ambos desfeitos** neste 
 | Metric | Count |
 |--------|-------|
 | Total systems identified | 45 |
-| Design docs started | 2 (contrato do cérebro; locomoção, parcial) |
+| Design docs started | 3 (contrato do cérebro; locomoção, parcial; follow-and-capture, escrito em 2026-12-03, aguarda revisão) |
 | Design docs reviewed | 2 (contrato do cérebro: 4 revisões, todas NEEDS REVISION, a última em 2026-12-02; locomoção: 1 revisão, NEEDS REVISION em 2026-12-02) |
 | Design docs approved | 0 |
-| MVP systems designed | 6/26 |
+| MVP systems designed | 9/26 |
 | Vertical Slice systems designed | 0/11 |
 
 ---

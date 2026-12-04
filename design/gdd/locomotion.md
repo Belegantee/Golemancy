@@ -1,6 +1,6 @@
 # Learned Locomotion & Following
 
-> **Status**: In Design → correções da primeira revisão aplicadas em 2026-12-02 (revisão do Codex e `/design-review`: NEEDS REVISION, 7 bloqueantes e 12 recomendados, todos tratados). Falta: como o golem reconhece **se** o mestre quer ser seguido (Open Questions L1) e a tabela de passabilidade por objeto (L3). Log: `design/gdd/reviews/locomotion-review-log.md`
+> **Status**: In Design → correções da primeira revisão aplicadas em 2026-12-02 (revisão do Codex e `/design-review`: NEEDS REVISION, 7 bloqueantes e 12 recomendados, todos tratados). Falta: a tabela de passabilidade por objeto (L3). Log: `design/gdd/reviews/locomotion-review-log.md`
 > **Author**: Christian + Claude
 > **Last Updated**: 2026-12-02 (revisão do Codex aplicada)
 > **Implements Pillar**: Ensinado por Mim; Mentes Visíveis; Tiers que Importam
@@ -99,13 +99,13 @@ Três exigências, vindas do diretor criativo:
 - **O que é guardado por passo:** a posição e os vizinhos do mestre, a memória dos passos dele, o rótulo e uma **janela local da grade** de (2·R_max + 1)² tiles em volta dele, com a versão da grade naquele tick. Assim, à noite, as features da visão são calculadas para o raio que o golem tiver, sem depender de como o mapa ficou depois.
 - **O destino de cada trecho** (revisto na revisão de 2026-12-02, item 1): os passos do mestre são agrupados em **trechos**. Um trecho começa na entrada em Seguindo, na ação demonstrada anterior ou no fim da parada anterior, e termina no **primeiro** destes: (1) uma **ação demonstrada** do mestre (uma rega, uma colheita, guardar num baú, encher água): o destino é o ponto de ação dela; (2) uma **parada longa**, o mestre parado no mesmo tile por `segment_stop_ticks` (60): o destino é esse tile; (3) o **fim do Seguir**: o destino é o último tile do mestre. Com o destino, `goal_dy`/`goal_dx` e a visão são calculados como num trajeto do golem, e `lead_dy`, `lead_dx` e `lead_close` valem 0 (ele não segue ninguém). Antes, só o caso (1) valia, e o resgate de um golem Perdido, em que o mestre só anda, era todo descartado; o diretor criativo ficou do lado do game-designer: esses trechos ficam.
 - **Trechos descartados (e contados):** os mais curtos que `min_segment_steps` (3) passos, os que passam de `max_segment_steps` (200) sem fechar, e os interrompidos por troca de mapa.
-- **Quem monta:** a captura (sistemas 11 e 12) grava os passos e as ações do mestre; o aprendizado (18) fecha os trechos e monta os exemplos. Este documento define só o que o exemplo contém.
+- **Quem monta:** a sessão de demonstração (sistema 12) grava os passos e as ações de quem é seguido e **fecha os trechos** (`follow-and-capture.md`, S5); o aprendizado (18) monta os exemplos. Este documento define só o que o exemplo contém.
 - **O contador de `Lost` seguidos** zera quando o golem chega a um ponto de ação, ao entrar em Seguindo, ao sair de Perdido por qualquer caminho e no começo do dia. Uma ação de imitação ao lado que termina em `Lost` **não** conta para esse contador (regra 11a do contrato).
 
 **L8. Seguir.**
 - Enquanto segue, o alvo da rede de passo é **a pessoa seguida**: `goal_dy`/`goal_dx` apontam para ela, e `lead_dy`/`lead_dx` dizem para onde ela anda.
 - O golem tenta ficar a até `follow_distance` tiles dela (padrão 2), medido em **distância de Manhattan**. A rede recebe isso pela feature `lead_close` (L3), e aprende a ficar parada perto e andar longe com o treino de fábrica, que segue a mesma regra. A meta de qualidade é o AC-L4, e o efeito do botão é o AC-L11.
-- **Reconhecer se a pessoa quer ser seguida** e o que fazer quando ela some (troca de mapa, entra em casa) são do Modo Seguir (sistema 10) e da Open Question L1. No MVP, o Modo Seguir é um comando.
+- **Reconhecer se a pessoa quer ser seguida** e o que fazer quando ela some (troca de mapa, entra em casa) são do Modo Seguir (sistema 10) e da Open Question L1. No MVP, o sinal é **falar com o golem** (o botão de ação liga e desliga; decisão do usuário, 2026-12-03; `follow-and-capture.md`, F1), uma exceção consciente ao Pilar 1.
 
 **L9. Falha da rede de passo** (contrato, States and Transitions; correção da terceira revisão, item 5):
 - Um erro numa decisão de passo (exceção, nota não finita ou `WorldError`) conta para o contador de falhas **da rede de passo**. Abaixo do limite (revisão do Codex, bloqueante 3: antes o contrato e este documento diziam coisas diferentes):
@@ -288,7 +288,7 @@ Os tipos de evidência são os do contrato: **[Unitário]** em `tests/unit/locom
 
 | # | Pergunta | Dono | Resolver antes de |
 |---|---|---|---|
-| L1 | Como o jogador sinaliza **se** quer ser seguido, e qual rede decide isso (antiga Open Question 17 do contrato). | game-designer, ai-programmer | `follow-and-capture.md` |
+| L1 | ~~Como o jogador sinaliza **se** quer ser seguido.~~ **Resolvida em 2026-12-03 (usuário):** falar com o golem (`follow-and-capture.md`, F1); o reconhecimento aprendido ficou para depois do MVP (FC-OQ-7). | game-designer, ai-programmer | — |
 | L2 | Calibrar `trip_slack_pct`, `trip_slack_min`, `stuck_steps`, `max_consecutive_lost` e `lost_wait_ticks` com a taxa de `Lost` real; meta inicial: menos de 1 `Lost` por golem por dia depois de uma semana de jogo (antiga Open Question 20 do contrato). Calibrar também os limiares do AC-L5. | ai-programmer, game-designer | o seguimento do Spike 4 |
 | L3 | Conferir no código do jogo a passabilidade por tipo de objeto (L2) e como o golem se move entre tiles sem atravessar objetos no meio do caminho. | lead-programmer | implementar o sistema 7 |
 | L4 | Obstáculos que se movem (jogador, golens, NPCs, animais): passar por eles (MVP) ou desviar. | game-designer | Vertical Slice |
