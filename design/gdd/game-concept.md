@@ -302,7 +302,8 @@ Golens usam recursos, arte, ritmo e economia do Stardew. Na ficção é **magia 
 **Core hypothesis**: Ver um golem aprender seguindo o jogador dá a sensação de "mágica", e ele chega a uma competência útil (regar e colher) em tempo razoável.
 
 **Required for MVP**:
-1. Golem de pedra (entidade do mod, host autoritativo) com Modo Seguir. No MVP o primeiro golem aparece por um caminho provisório (stub); a construção pela Robin e a casinha entram com o sistema de construção (Vertical Slice).
+1. Golem de pedra (entidade do mod, host autoritativo) com Modo Seguir. **O jogador começa com um golem** (decisão de 2026-12-04): ele mora numa casinha de pedra posta, por padrão, colada à casa principal da fazenda (ao lado da casa do jogador), o que funciona também em mods que mudam o mapa da fazenda; a Robin muda a casinha de lugar depois. Construir mais golens pela Robin continua no Vertical Slice.
+1a. Interação pelo diálogo com o golem: falar com ele abre as opções (Seguir, Trabalhar, editar a área, dar um nome). O golem tem um nome escolhido pelo jogador, que dá identidade e carinho.
 1b. Corpo-ferramenta mínimo: reserva de água limitada e reabastecimento numa fonte de água como decisão aprendida.
 2. Captura de demonstrações de regar e colher na fazenda.
 3. Cérebro de decisão em C# puro; o golem nasce em branco e aprende por imitação (+ prática onde fizer sentido).
@@ -311,7 +312,10 @@ Golens usam recursos, arte, ritmo e economia do Stardew. Na ficção é **magia 
 6. Pesos salvos no save com versão de schema; i18n desde o início (`Helper.Translation`).
 
 **Explicitly NOT in MVP** (defer to later):
-- Tiers de cobre a irídio; plantar, transportar, árvores, pesca.
+- Tiers de cobre a irídio (o MVP só tem o golem de pedra); plantar, transportar, árvores, pesca.
+- Construir golens extras pela Robin.
+
+**Questão aberta (MVP):** como posicionar a casinha em mods que mudam a fazenda. Padrão proposto: colada à casa principal, procurando um espaço livre de 4×3 tiles em volta dela; se não houver, o golem mora sem casinha visível até a Robin mudá-la.
 - Golem nas minas e expedições simuladas.
 - Copiar cérebros, manias/personalidade elaboradas.
 - Teste profundo de co-op (a arquitetura já nasce pronta para ele).

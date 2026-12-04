@@ -1,0 +1,1211 @@
+// PROTOTYPE - NOT FOR PRODUCTION
+// Question: Inside the real game, does watching a golem learn by following you feel like magic, and
+// does it reach useful watering/harvesting in your own style in reasonable time?
+// Date: 2026-12-04
+//
+// Glues the spikes together: entity + A* + follow (Spike 2), capture by state diff + evidence (Spike 1),
+// the MLP brain (Spike 3), watering and harvesting through game code (tool-body spike), and the PixelLab
+// stone golem drawn at 2x. The whole stone tier: water (A1, with learned refill), harvest (A2), store in a
+// chest (A3, learned; full-bag fallback) and clear weeds and twigs (A4, only in idle time).
+// Keys: G spawn/remove, K follow on/off, L edit area, J summary, F7 ripen crops, F6 reset brain.
+using Microsoft.Xna.Framework;
+using Microsoft.Xna.Framework.Graphics;
+using StardewModdingAPI;
+using StardewModdingAPI.Events;
+using StardewValley;
+using StardewValley.Buildings;
+using StardewValley.Characters;
+using StardewValley.GameData.Buildings;
+using StardewValley.Menus;
+using StardewValley.Mods;
+using StardewValley.Objects;
+using StardewValley.TerrainFeatures;
+using StardewValley.Tools;
+using SObject = StardewValley.Object;
+
+namespace GolemancyApprentice
+{
+    /// <summary>The golem's hands as far as Crop.harvest is concerned. Never placed in the world (tool-body spike).</summary>
+    internal sealed class GolemHands : JunimoHarvester
+    {
+        public readonly List<Item> Got = new();
+        public override void tryToAddItemToHut(Item i) => this.Got.Add(i);
+    }
+
+    internal struct Soil { public bool HasCrop, Watered, Ready; public string HarvestId; }
+
+    internal sealed class SaveModel
+    {
+        public Mlp Net { get; set; }
+        public List<Demo> Demos { get; set; } = new();
+        public List<string> Unlocked { get; set; } = new();
+        public int AreaX0 { get; set; } = int.MaxValue;
+        public int AreaY0 { get; set; } = int.MaxValue;
+        public int AreaX1 { get; set; } = int.MinValue;
+        public int AreaY1 { get; set; } = int.MinValue;
+        public List<string> AreaTiles { get; set; } = new();
+        public bool GolemExists { get; set; }
+        public int Nights { get; set; }
+        public string GolemName { get; set; }
+        public bool HousePlaced { get; set; }
+    }
+
+    public sealed class ModEntry : Mod
+    {
+        // tuning (prototype: hardcoded on purpose)
+        private const float Speed = 2.5f;
+        private const double Temperature = 0.35, MinP = 0.05, DoubtEmote = 0.55;
+        private const int FollowStop = 2, RepathTicks = 30, MatchWindow = 6, PendingExpiry = 12, WaterReach = 6, HandReach = 2;
+        private const int FrameTicks = 6, ActFrames = 9, DecideEvery = 20;
+        private const int WaterCap = 8;      // stone golem: water for 8 tiles in cupped hands
+        private const int BagCap = 10;       // ITEMS the stone golem can carry in its hands and arms (user decision 2026-12-04)
+        private const int LeisureRadius = 12; // how far it notices weeds and twigs in its free time
+        private const int CurfewTime = 1900;  // the golem walks home at 7 pm (unless it is following you)
+        private const string HouseId = "Golemancy.ApprenticePrototype_GolemHouse";
+        private const string HouseAsset = "Mods/Golemancy.ApprenticePrototype/GolemHouse";
+
+        // house: a real building (Robin can move it; collision and save come from the game), drawn by us at 2x
+        private Texture2D houseArt;
+        private bool inside, goingHome;
+        private Action deferred;              // opened on the next free tick (a dialogue cannot open another from its callback)
+
+        private static readonly Point[] Dirs = { new(1, 0), new(-1, 0), new(0, 1), new(0, -1) };
+        private readonly Random rng = new(12345);
+
+        // golem
+        private bool exists, following, editArea, refilling, spilling;
+        private int water;
+        private Point refillWater;
+        private readonly HashSet<Point> area = new();
+        private string golemLoc;
+        private Vector2 pixel;
+        private readonly Queue<Point> path = new();
+        private string facing = "south";
+        private string anim = "idle";
+        private int animTick, actTicksLeft, pauseTicks, bubbleTicks, lastRepath;
+        private string bubble;
+        private Cand pending;
+        private bool pendingScripted;                     // a fallback action, not chosen by the net
+        private Point? golemLast, golemPrev;
+        private readonly List<Item> bag = new();
+        private GolemHands hands;
+        private string stuckReason;
+        private Point Tile => new((int)((this.pixel.X + 32) / 64), (int)((this.pixel.Y + 32) / 64));
+
+        // capture
+        private readonly Dictionary<Vector2, Soil> soil = new();
+        private readonly Dictionary<Vector2, string> debris = new();          // weeds/twigs per tile
+        private readonly Dictionary<Vector2, Dictionary<string, int>> chestSnap = new();
+        private string soilLoc;
+        private int lastWater = -1; private long lastCanDropTick = -999; private int canDropBudget; private float lastCanFrac = 1f;
+        private long lastToolTick = -999;
+        private readonly List<(long Tick, string Id)> recentAdds = new();
+        private readonly List<(long Tick, string Id)> recentRemoves = new();
+        private readonly List<(long Tick, Point Tile, string Id, View View)> pendingHarvests = new();
+        private Point? teacherLast, teacherPrev;
+        private long tick;
+
+        // brain
+        private SaveModel data = new();
+        private int demosToday, decisionsToday, doubtfulToday;
+
+        // art
+        private readonly Dictionary<string, List<(Texture2D Tex, int Feet, float Cx)>> frames = new();
+
+        public override void Entry(IModHelper helper)
+        {
+            helper.Events.GameLoop.GameLaunched += (_, _) => this.LoadArt();
+            helper.Events.GameLoop.SaveLoaded += (_, _) => this.LoadData();
+            helper.Events.GameLoop.DayStarted += this.OnDayStarted;
+            helper.Events.GameLoop.DayEnding += this.OnDayEnding;
+            helper.Events.GameLoop.ReturnedToTitle += (_, _) => { this.exists = false; this.data = new SaveModel(); };
+            helper.Events.GameLoop.UpdateTicked += this.OnUpdateTicked;
+            helper.Events.Player.InventoryChanged += this.OnInventoryChanged;
+            helper.Events.Input.ButtonPressed += this.OnButtonPressed;
+            helper.Events.Display.RenderedStep += (_, e) => { if (e.Step == RenderSteps.World_Sorted) this.Draw(e.SpriteBatch); };
+            helper.Events.Display.RenderedHud += (_, e) => this.DrawHoverName(e.SpriteBatch);
+            helper.Events.Content.AssetRequested += this.OnAssetRequested;
+            this.Monitor.Log("Golem aprendiz pronto. Clique com o botão direito no golem para falar com ele. Atalhos: G cria/remove, K Seguir, L área, J resumo, F7 amadurece, F6 apaga o cérebro.", LogLevel.Info);
+        }
+
+        // ---------------------------------------------------------------- house (a Data/Buildings entry)
+        private void OnAssetRequested(object sender, AssetRequestedEventArgs e)
+        {
+            if (e.NameWithoutLocale.IsEquivalentTo("Data/Buildings"))
+                e.Edit(asset =>
+                {
+                    var dict = asset.AsDictionary<string, BuildingData>().Data;
+                    dict[HouseId] = new BuildingData
+                    {
+                        Name = "Casinha do golem",
+                        Description = "Onde o seu golem de pedra dorme.",
+                        Texture = HouseAsset,
+                        Size = new Point(4, 3),
+                        Builder = "Robin",          // Robin is the one who moves it
+                        BuildCondition = "FALSE",   // not in her construction list: the first one comes with the farm
+                        FadeWhenBehind = false,     // our 2x art on top does not fade, so neither does the base
+                        DrawShadow = false,         // the game's shadow band showed under the 2x art; the art has its own base
+                    };
+                });
+            else if (e.NameWithoutLocale.IsEquivalentTo(HouseAsset))
+                e.LoadFrom(this.SmallHouse, AssetLoadPriority.Exclusive);
+        }
+
+        /// <summary>
+        /// The building's own texture: the 2x art halved (64x80), so Robin's menu shows it at the right size. In the
+        /// world we draw the full 128x160 art on top at 2x (art bible 3.3a), covering this one exactly.
+        /// </summary>
+        private Texture2D SmallHouse()
+        {
+            this.houseArt ??= this.Helper.ModContent.Load<Texture2D>("assets/house/house.png");
+            int w = this.houseArt.Width, h = this.houseArt.Height;
+            var src = new Color[w * h]; this.houseArt.GetData(src);
+            var dst = new Color[(w / 2) * (h / 2)];
+            for (int y = 0; y < h / 2; y++)
+                for (int x = 0; x < w / 2; x++)
+                {
+                    // a pixel only when the whole 2x2 block is solid: the small silhouette stays inside the big art,
+                    // so the 2x drawing on top covers it completely (no jagged rim around the house)
+                    bool solid = true;
+                    foreach (var (ox, oy) in new[] { (0, 0), (1, 0), (0, 1), (1, 1) })
+                        if (src[(y * 2 + oy) * w + x * 2 + ox].A < 255) solid = false;
+                    dst[y * (w / 2) + x] = solid ? src[(y * 2) * w + x * 2] : Color.Transparent;
+                }
+            var tex = new Texture2D(Game1.graphics.GraphicsDevice, w / 2, h / 2);
+            tex.SetData(dst);
+            return tex;
+        }
+
+        private static Building FindHouse(Farm farm) => farm?.buildings.FirstOrDefault(b => b.buildingType.Value == HouseId);
+
+        /// <summary>The tile in front of the house door, where the golem comes out in the morning and goes in at night.</summary>
+        private static Point HouseDoor(Building b) => new(b.tileX.Value + 1, b.tileY.Value + b.tilesHigh.Value);
+
+        /// <summary>
+        /// The starting house, glued to the main farmhouse (user decision 2026-12-04): tries the right side, then the left,
+        /// bottom-aligned with the farmhouse, then moving up and away a little. Works on farm maps changed by other mods
+        /// because it only looks at where the farmhouse is and which tiles are free.
+        /// </summary>
+        private Building PlaceHouse(Farm farm)
+        {
+            Building home = farm.GetMainFarmHouse();
+            if (home == null) return null;
+            int hx = home.tileX.Value, hy = home.tileY.Value, hw = home.tilesWide.Value, hh = home.tilesHigh.Value;
+            for (int gap = 0; gap <= 2; gap++)
+                for (int up = 0; up <= hh; up++)
+                    foreach (var at in new[] { new Point(hx + hw + gap, hy + hh - 3 - up), new Point(hx - 4 - gap, hy + hh - 3 - up) })
+                    {
+                        if (!this.FootprintFree(farm, at)) continue;
+                        for (int x = at.X; x < at.X + 4; x++)
+                            for (int y = at.Y; y < at.Y + 3; y++)
+                            { var v = new Vector2(x, y); farm.objects.Remove(v); farm.terrainFeatures.Remove(v); }
+                        Building b = Building.CreateInstanceFromId(HouseId, new Vector2(at.X, at.Y));
+                        farm.buildings.Add(b);
+                        this.Monitor.Log($"[CASA] casinha posta em {at}, colada à casa principal ({hx},{hy} {hw}x{hh}).", LogLevel.Info);
+                        return b;
+                    }
+            this.Monitor.Log("[CASA] não achei 4x3 tiles livres ao lado da casa principal; o golem fica sem casinha até a Robin pôr uma.", LogLevel.Warn);
+            return null;
+        }
+
+        private bool FootprintFree(Farm farm, Point at)
+        {
+            var area = new Rectangle(at.X * 64, at.Y * 64, 4 * 64, 4 * 64);   // the footprint plus the row in front of the door
+            if (farm.largeTerrainFeatures.Any(l => l.getBoundingBox().Intersects(area))) return false;
+            for (int x = at.X; x < at.X + 4; x++)
+                for (int y = at.Y; y < at.Y + 4; y++)
+                {
+                    var v = new Vector2(x, y);
+                    if (!farm.isTileOnMap(v) || farm.isWaterTile(x, y) || !farm.isTilePassable(v) || farm.getBuildingAt(v) != null) return false;
+                    if (farm.resourceClumps.Any(r => r.occupiesTile(x, y))) return false;
+                    if (farm.objects.TryGetValue(v, out SObject o) && DebrisKind(o) == null) return false;   // only weeds, twigs and stones are cleared
+                    if (farm.terrainFeatures.TryGetValue(v, out TerrainFeature tf) && tf is not Grass) return false;
+                }
+            return true;
+        }
+
+        private void DrawHouse(SpriteBatch b)
+        {
+            if (Game1.currentLocation is not Farm farm || FindHouse(farm) is not Building house || house.daysOfConstructionLeft.Value > 0) return;
+            this.houseArt ??= this.Helper.ModContent.Load<Texture2D>("assets/house/house.png");
+            float bottom = (house.tileY.Value + house.tilesHigh.Value) * 64f;
+            var at = new Vector2(house.tileX.Value * 64f, bottom - this.houseArt.Height * 2);
+            b.Draw(this.houseArt, Game1.GlobalToLocal(Game1.viewport, at), null, Color.White, 0f, Vector2.Zero, 2f, SpriteEffects.None,
+                Math.Clamp((bottom - 16) / 10000f + 0.0001f, 0f, 1f));
+        }
+
+        // ---------------------------------------------------------------- talking to the golem (system 25, MVP)
+        private bool CursorOnGolem(ICursorPosition cursor, bool needNear)
+        {
+            if (!this.exists || this.inside || Game1.currentLocation?.NameOrUniqueName != this.golemLoc) return false;
+            if (needNear && Manhattan(Game1.player.TilePoint, this.Tile) > 3) return false;
+            var body = new Rectangle((int)this.pixel.X - 8, (int)this.pixel.Y - 88, 80, 152);   // the 2x sprite is about two tiles tall
+            Vector2 px = cursor.AbsolutePixels;
+            return body.Contains((int)px.X, (int)px.Y) || cursor.GrabTile == new Vector2(this.Tile.X, this.Tile.Y);
+        }
+
+        private string GolemName => string.IsNullOrEmpty(this.data.GolemName) ? "O golem" : this.data.GolemName;
+
+        private void Talk()
+        {
+            this.FaceTowards(Game1.player.TilePoint);
+            if (string.IsNullOrEmpty(this.data.GolemName)) { this.AskName(first: true); return; }
+            var r = new List<Response>
+            {
+                this.following ? new Response("work", "Pode trabalhar sozinho agora.") : new Response("follow", "Me siga e veja como eu faço."),
+                new Response("area", this.editArea ? "Pronto, terminei de marcar a sua área." : "Vamos marcar onde você trabalha."),
+                new Response("know", "O que você já sabe fazer?"),
+                new Response("name", "Quero te dar outro nome."),
+                new Response("bye", "Nada, só passei para dar oi."),
+            };
+            Game1.currentLocation.createQuestionDialogue($"{this.GolemName} olha para você, o núcleo brilhando.", r.ToArray(), (_, key) => this.OnAnswer(key));
+        }
+
+        private void OnAnswer(string key)
+        {
+            switch (key)
+            {
+                case "follow": this.SetFollow(true); break;
+                case "work": this.SetFollow(false); break;
+                case "area": this.ToggleEditArea(); break;
+                case "name": this.deferred = () => this.AskName(first: false); break;
+                case "know":
+                    string knows = this.data.Unlocked.Count == 0
+                        ? $"{this.GolemName} ainda não sabe fazer nada. Peça para ele te seguir e mostre como você faz."
+                        : $"{this.GolemName} já sabe: {string.Join(", ", this.data.Unlocked.Select(u => Enum.TryParse<Act>(u, out var a) ? Name(a) : u))}. Viu {this.data.Demos.Count} exemplos e treinou {this.data.Nights} noites.";
+                    this.deferred = () => Game1.drawObjectDialogue(knows);
+                    break;
+                default: this.Say("♥", 60); break;
+            }
+        }
+
+        private void AskName(bool first)
+        {
+            Game1.activeClickableMenu = new NamingMenu(name =>
+            {
+                string n = name?.Trim();
+                if (!string.IsNullOrEmpty(n))
+                {
+                    this.data.GolemName = n; this.SaveData();
+                    this.Monitor.Log($"[NOME] o golem agora se chama {n}.", LogLevel.Info);
+                    this.Say("!", 60);
+                }
+                Game1.exitActiveMenu();
+                if (first && !string.IsNullOrEmpty(this.data.GolemName)) this.deferred = this.Talk;
+            }, first ? "Um golem de pedra acordou. Como ele vai se chamar?" : $"Novo nome para {this.GolemName}:", this.data.GolemName ?? "");
+        }
+
+        private void SetFollow(bool on)
+        {
+            this.following = on;
+            this.goingHome = false;
+            this.ResetAction();
+            this.Say(on ? "..." : null, 60);
+            this.Monitor.Log(on ? $"[SEGUIR] ligado: {this.GolemName} observa o que você faz." : $"[SEGUIR] desligado: {this.GolemName} trabalha sozinho.", LogLevel.Info);
+        }
+
+        private void ToggleEditArea()
+        {
+            this.editArea = !this.editArea;
+            if (!this.editArea) this.SaveData();
+            this.Monitor.Log(this.editArea ? $"[ÁREA] modo de edição: clique nos tiles para pôr ou tirar ({this.area.Count} tiles). Fale com o golem (ou L) para terminar." : $"[ÁREA] edição fechada: {this.area.Count} tiles.", LogLevel.Info);
+        }
+
+        private const string DoneLabel = "Pronto, terminar a área";
+
+        /// <summary>The on-screen "done" button while marking the area, in UI coordinates (top centre of the screen).</summary>
+        private Rectangle DoneButton()
+        {
+            Vector2 size = Game1.dialogueFont.MeasureString(DoneLabel);
+            int w = (int)size.X + 48, h = (int)size.Y + 32;
+            return new Rectangle(Game1.uiViewport.Width / 2 - w / 2, 24, w, h);
+        }
+
+        private void DrawEditHud(SpriteBatch b)
+        {
+            if (!this.editArea || !Context.IsWorldReady) return;
+            Rectangle r = this.DoneButton();
+            bool hover = r.Contains(Game1.getMouseX(true), Game1.getMouseY(true));
+            IClickableMenu.drawTextureBox(b, r.X, r.Y, r.Width, r.Height, hover ? Color.Wheat : Color.White);
+            Utility.drawTextWithShadow(b, DoneLabel, Game1.dialogueFont, new Vector2(r.X + 24, r.Y + 18), Game1.textColor);
+            string hint = $"Clique nos tiles para pôr ou tirar da área de {this.GolemName} ({this.area.Count} tiles)";
+            Vector2 hs = Game1.smallFont.MeasureString(hint);
+            Utility.drawTextWithShadow(b, hint, Game1.smallFont, new Vector2(Game1.uiViewport.Width / 2 - hs.X / 2, r.Bottom + 8), Color.White);
+        }
+
+        private void DrawHoverName(SpriteBatch b)
+        {
+            this.DrawEditHud(b);
+            if (Game1.activeClickableMenu != null || string.IsNullOrEmpty(this.data.GolemName) || !Context.IsWorldReady) return;
+            if (this.CursorOnGolem(this.Helper.Input.GetCursorPosition(), needNear: false))
+                IClickableMenu.drawHoverText(b, this.data.GolemName, Game1.smallFont);
+        }
+
+        private bool Has(Act a) => this.data.Unlocked.Contains(a.ToString());
+        private static string Name(Act a) => a switch { Act.Water => "regar", Act.Harvest => "colher", Act.Clear => "limpar", Act.Refill => "pegar água", Act.Store => "guardar no baú", _ => a.ToString() };
+
+        // ---------------------------------------------------------------- data
+        private string DataPath => $"data/{Constants.SaveFolderName}.json";
+
+        private void LoadData()
+        {
+            this.data = this.Helper.Data.ReadJsonFile<SaveModel>(this.DataPath) ?? new SaveModel();
+            this.data.Net ??= Mlp.Create(Features.Count, 16, 7);
+            if (this.data.Net.F < Features.Count)
+            {
+                // features were added: grow the net with zero weights and pad old demonstrations (no learning lost)
+                this.data.Net.ExpandInputs(Features.Count);
+                foreach (Demo d in this.data.Demos)
+                    for (int i = 0; i < d.X.Count; i++)
+                        if (d.X[i].Length < Features.Count) { var f = new float[Features.Count]; Array.Copy(d.X[i], f, d.X[i].Length); d.X[i] = f; }
+                this.Monitor.Log($"[DATA] cérebro ampliado para {Features.Count} entradas, sem perder o que aprendeu.", LogLevel.Info);
+            }
+            this.area.Clear();
+            foreach (string s in this.data.AreaTiles)
+            {
+                string[] xy = s.Split(',');
+                if (xy.Length == 2 && int.TryParse(xy[0], out int x) && int.TryParse(xy[1], out int y)) this.area.Add(new Point(x, y));
+            }
+            if (this.area.Count == 0 && this.data.AreaX0 != int.MaxValue)
+                for (int x = this.data.AreaX0; x <= this.data.AreaX1; x++) for (int y = this.data.AreaY0; y <= this.data.AreaY1; y++) this.area.Add(new Point(x, y));
+            this.Monitor.Log($"[DATA] {this.data.Demos.Count} demonstrações, sabe: {string.Join(", ", this.data.Unlocked)}, área: {this.area.Count} tiles, noites: {this.data.Nights}.", LogLevel.Info);
+        }
+
+        private void SaveData()
+        {
+            this.data.AreaTiles = this.area.Select(p => $"{p.X},{p.Y}").ToList();
+            this.Helper.Data.WriteJsonFile(this.DataPath, this.data);
+        }
+
+        // ---------------------------------------------------------------- art
+        private void LoadArt()
+        {
+            foreach (string a in new[] { "idle", "walk", "dig", "water", "sit", "idlewater", "walkwater", "waterpartial", "refill", "stuck" })
+                foreach (string d in new[] { "south", "east", "north", "west" })
+                {
+                    string dir = Path.Combine(this.Helper.DirectoryPath, "assets", a, d);
+                    if (!Directory.Exists(dir)) continue;
+                    var list = new List<(Texture2D, int, float)>();
+                    foreach (string file in Directory.GetFiles(dir, "*.png").OrderBy(x => x))
+                    {
+                        var tex = this.Helper.ModContent.Load<Texture2D>(Path.GetRelativePath(this.Helper.DirectoryPath, file));
+                        var px = new Color[tex.Width * tex.Height]; tex.GetData(px);
+                        int feet = 0, minX = tex.Width, maxX = 0;
+                        for (int y = 0; y < tex.Height; y++) for (int x = 0; x < tex.Width; x++)
+                            if (px[y * tex.Width + x].A > 0) { feet = Math.Max(feet, y); minX = Math.Min(minX, x); maxX = Math.Max(maxX, x); }
+                        list.Add((tex, feet, (minX + maxX) / 2f));
+                    }
+                    this.frames[$"{a}/{d}"] = list;
+                }
+        }
+
+        // ---------------------------------------------------------------- input
+        private void OnButtonPressed(object sender, ButtonPressedEventArgs e)
+        {
+            if (!Context.IsPlayerFree) return;
+            if (e.Button.IsActionButton() && this.CursorOnGolem(e.Cursor, needNear: true))
+            {
+                this.Helper.Input.Suppress(e.Button);
+                this.Talk();
+                return;
+            }
+            switch (e.Button)
+            {
+                case SButton.G:
+                    if (this.exists) { this.exists = false; this.data.GolemExists = false; this.Monitor.Log("[GOLEM] removido.", LogLevel.Info); }
+                    else this.Spawn(Game1.player.currentLocation, Game1.player.TilePoint);
+                    break;
+                case SButton.K:
+                    if (!this.exists) { this.Monitor.Log("Crie o golem com G primeiro.", LogLevel.Info); break; }
+                    this.SetFollow(!this.following);
+                    break;
+                case SButton.J: this.Summary(); break;
+                case SButton.L: this.ToggleEditArea(); break;
+                case SButton.MouseLeft:
+                    if (!this.editArea) return;
+                    if (this.DoneButton().Contains(Game1.getMouseX(true), Game1.getMouseY(true)))
+                    {
+                        this.ToggleEditArea();
+                        Game1.playSound("smallSelect");
+                        break;
+                    }
+                    {
+                        var t = new Point((int)e.Cursor.Tile.X, (int)e.Cursor.Tile.Y);
+                        if (!this.area.Remove(t)) this.area.Add(t);
+                    }
+                    break;
+                case SButton.F7:
+                    foreach (var pair in Game1.player.currentLocation.terrainFeatures.Pairs)
+                        if (pair.Value is HoeDirt { crop: not null } dirt) dirt.crop.growCompletely();
+                    this.Monitor.Log("[DEBUG] plantas amadurecidas.", LogLevel.Info);
+                    break;
+                case SButton.F6:
+                    this.data = new SaveModel { Net = Mlp.Create(Features.Count, 16, 7), GolemExists = this.exists, GolemName = this.data.GolemName, HousePlaced = this.data.HousePlaced };
+                    this.area.Clear();
+                    this.SaveData();
+                    this.Monitor.Log("[DEBUG] cérebro, demonstrações e área apagados: o golem nasce em branco de novo.", LogLevel.Info);
+                    break;
+                default: return;
+            }
+            this.Helper.Input.Suppress(e.Button);
+        }
+
+        private void ResetAction()
+        {
+            this.path.Clear(); this.pending = null; this.pendingScripted = false; this.anim = "idle"; this.actTicksLeft = 0;
+            this.refilling = this.spilling = false; this.stuckReason = null;
+        }
+
+        private void Spawn(GameLocation loc, Point near)
+        {
+            Point at = near;
+            foreach (Point d in Dirs) { var n = new Point(near.X + d.X, near.Y + d.Y); if (this.Passable(loc, n)) { at = n; break; } }
+            this.exists = true; this.data.GolemExists = true; this.golemLoc = loc.NameOrUniqueName;
+            this.pixel = new Vector2(at.X * 64, at.Y * 64);
+            this.ResetAction();
+            this.Monitor.Log("[GOLEM] criado ao seu lado. K para ele te seguir.", LogLevel.Info);
+        }
+
+        // ---------------------------------------------------------------- day cycle
+        private void OnDayStarted(object sender, DayStartedEventArgs e)
+        {
+            this.teacherLast = this.teacherPrev = this.golemLast = this.golemPrev = null;
+            this.demosToday = this.decisionsToday = this.doubtfulToday = 0;
+            this.soilLoc = null; this.water = 0;
+            this.inside = this.goingHome = false;
+            Farm farm = Game1.getFarm();
+            Building house = FindHouse(farm);
+            // one golem from the start (user decision 2026-12-04): the first day with the mod puts its house by the farmhouse
+            if (house == null && Context.IsMainPlayer && !this.data.HousePlaced)
+            {
+                house = this.PlaceHouse(farm);
+                this.data.GolemExists = this.data.HousePlaced = true;
+                this.SaveData();
+            }
+            if (this.data.GolemExists)
+            {
+                // the golem comes out of its house in the morning (or, with no house, by the farmhouse door)
+                Point entry = farm.GetMainFarmHouseEntry();
+                Point door = house != null ? HouseDoor(house) : new Point(entry.X, entry.Y + 2);
+                this.Spawn(farm, door);
+                this.following = false;
+                this.facing = "south";
+            }
+        }
+
+        private void OnDayEnding(object sender, DayEndingEventArgs e)
+        {
+            if (!Context.IsMainPlayer) return;
+            if (this.data.Demos.Count > 0)
+            {
+                var sw = System.Diagnostics.Stopwatch.StartNew();
+                double acc = Learn.Clone(this.data.Net, this.data.Demos, 30, this.rng);
+                this.data.Nights++;
+                this.Monitor.Log($"[NOITE] treino com {this.data.Demos.Count} demonstrações em {sw.ElapsedMilliseconds} ms; acerta a escolha do professor em {acc:P0} delas.", LogLevel.Info);
+            }
+            if (this.bag.Count > 0)
+            {
+                Chest ch = this.Chests(Game1.getFarm()).Select(p => p.Chest).FirstOrDefault();
+                if (ch != null) this.PutInChest(ch);
+                this.Monitor.Log(this.bag.Count == 0 ? "[GUARDAR] fim do dia: o que sobrou na bolsa foi para um baú (roteirizado)." : $"[GUARDAR] fim do dia: {this.bag.Count} pilhas continuam com o golem.", LogLevel.Info);
+            }
+            this.SaveData();
+        }
+
+        // ---------------------------------------------------------------- tick
+        private void OnUpdateTicked(object sender, UpdateTickedEventArgs e)
+        {
+            if (this.deferred != null && Game1.activeClickableMenu == null && Context.IsPlayerFree)
+            { Action a = this.deferred; this.deferred = null; a(); }
+            if (!Context.IsWorldReady || !this.exists || this.inside) return;
+            this.tick = e.Ticks;
+            this.animTick++;
+            if (this.bubbleTicks > 0) this.bubbleTicks--;
+            if (!Game1.shouldTimePass()) return;
+
+            Farmer p = Game1.player;
+            if (this.following)
+            {
+                if (p.currentLocation?.NameOrUniqueName != this.golemLoc) this.Spawn(p.currentLocation, p.TilePoint);
+                this.Capture(p);
+                if (this.tick - this.lastRepath >= RepathTicks && Manhattan(this.Tile, p.TilePoint) > FollowStop)
+                {
+                    this.PathTo(p.TilePoint, FollowStop);
+                    this.lastRepath = (int)this.tick;
+                }
+            }
+            else if (Game1.timeOfDay >= CurfewTime && this.GoHome()) { }
+            else
+                this.Work();
+            this.Move();
+        }
+
+        /// <summary>
+        /// Curfew: at 7 pm the golem finishes what it is doing, spills the water and walks into its house. Returns false when
+        /// there is no house to go to (then it keeps its normal day). Following you overrides the curfew.
+        /// </summary>
+        private bool GoHome()
+        {
+            Building house = this.golemLoc == "Farm" ? FindHouse(Game1.getFarm()) : null;
+            if (house == null) return false;
+            if (!this.goingHome)
+            {
+                if (this.actTicksLeft > 0 || this.pauseTicks > 0) { this.Work(); return true; }   // finish the current action first
+                this.ResetAction();
+                this.goingHome = true;
+                if (this.water > 0) { this.StartSpill("vai para casa"); }
+                this.Monitor.Log($"[CASA] {Game1.timeOfDay}: hora de recolher; {this.GolemName} vai para a casinha.", LogLevel.Info);
+                return true;
+            }
+            if (this.actTicksLeft > 0) { if (--this.actTicksLeft == 0 && this.spilling) this.FinishSpill(); return true; }
+            if (this.path.Count > 0) return true;
+            Point door = HouseDoor(house);
+            if (this.Tile != door)
+            {
+                this.PathTo(door, 0);
+                if (this.path.Count > 0) return true;
+            }
+            this.inside = true;
+            this.Monitor.Log($"[CASA] {this.GolemName} entrou na casinha. Sai de novo de manhã.", LogLevel.Info);
+            return true;
+        }
+
+        // ---------------------------------------------------------------- world reads
+        private static Dictionary<Vector2, Soil> ReadSoil(GameLocation loc)
+        {
+            var world = new Dictionary<Vector2, Soil>();
+            foreach (var pair in loc.terrainFeatures.Pairs)
+                if (pair.Value is HoeDirt dirt)
+                    world[pair.Key] = new Soil { HasCrop = dirt.crop != null, Watered = dirt.isWatered(), Ready = dirt.readyForHarvest(), HarvestId = dirt.crop?.indexOfHarvest.Value };
+            return world;
+        }
+
+        private static Dictionary<Vector2, string> ReadDebris(GameLocation loc)
+        {
+            var d = new Dictionary<Vector2, string>();
+            foreach (var pair in loc.objects.Pairs)
+                if (pair.Value is SObject o && DebrisKind(o) is string kind) d[pair.Key] = kind;
+            return d;
+        }
+
+        /// <summary>
+        /// What the stone golem can clear in its free time: weeds, twigs and the plain small stones the most basic
+        /// pickaxe breaks (not ore nodes, not big boulders, which are resource clumps).
+        /// </summary>
+        private static string DebrisKind(SObject o)
+        {
+            if (o.IsWeeds()) return "weeds";
+            if (o.IsTwig()) return "twig";
+            if (o.IsBreakableStone() && o.Name == "Stone") return "stone";
+            return null;
+        }
+
+        private IEnumerable<(Point Tile, Chest Chest)> Chests(GameLocation loc)
+        {
+            foreach (var pair in loc.objects.Pairs)
+                if (pair.Value is Chest ch && ch.playerChest.Value && ch.SpecialChestType == Chest.SpecialChestTypes.None)
+                    yield return (new Point((int)pair.Key.X, (int)pair.Key.Y), ch);
+        }
+
+        private static Point? NearestWaterTile(GameLocation loc, Point from)
+        {
+            // scan a box around the viewpoint for a refillable water tile (enough for a farm)
+            Point? best = null; int bd = int.MaxValue;
+            for (int x = from.X - 30; x <= from.X + 30; x++)
+                for (int y = from.Y - 30; y <= from.Y + 30; y++)
+                {
+                    int d = Math.Abs(x - from.X) + Math.Abs(y - from.Y);
+                    if (d >= bd || !loc.CanRefillWateringCanOnTile(x, y)) continue;
+                    bd = d; best = new Point(x, y);
+                }
+            return best;
+        }
+
+        private int BagItems() => this.bag.Sum(i => i.Stack);
+        private float BagFrac() => Math.Min(1f, this.BagItems() / (float)BagCap);
+
+        private static float PlayerBagFrac(Farmer p) => Math.Min(1f, p.Items.Count(i => i != null) / (float)Math.Max(1, p.MaxItems));
+
+        // ---------------------------------------------------------------- capture (Spike 1)
+        private void OnInventoryChanged(object sender, InventoryChangedEventArgs e)
+        {
+            if (!e.IsLocalPlayer) return;
+            foreach (Item item in e.Added) this.recentAdds.Add((this.tick, item.ItemId));
+            foreach (Item item in e.Removed) this.recentRemoves.Add((this.tick, item.ItemId));
+            foreach (ItemStackSizeChange c in e.QuantityChanged)
+            {
+                if (c.NewSize > c.OldSize) this.recentAdds.Add((this.tick, c.Item.ItemId));
+                else if (c.NewSize < c.OldSize) this.recentRemoves.Add((this.tick, c.Item.ItemId));
+            }
+        }
+
+        private void Capture(Farmer p)
+        {
+            GameLocation loc = p.currentLocation;
+            if (loc == null) return;
+            if (p.UsingTool) this.lastToolTick = this.tick;
+
+            bool rebuild = this.soilLoc != loc.NameOrUniqueName;
+            Dictionary<Vector2, Soil> before = rebuild ? null : new Dictionary<Vector2, Soil>(this.soil);
+            Dictionary<Vector2, string> debrisBefore = rebuild ? null : new Dictionary<Vector2, string>(this.debris);
+            float canFracBefore = this.lastCanFrac;
+
+            // the watering can: pours (water) and refills
+            if (p.CurrentTool is WateringCan can)
+            {
+                int w = can.WaterLeft;
+                if (this.lastWater >= 0 && w < this.lastWater) { this.lastCanDropTick = this.tick; this.canDropBudget += this.lastWater - w; }
+                if (this.lastWater >= 0 && w > this.lastWater && before != null)
+                {
+                    Vector2 grab = p.GetGrabTile();
+                    if (loc.CanRefillWateringCanOnTile((int)grab.X, (int)grab.Y))
+                    {
+                        View v = this.BuildTeacherView(loc, before, debrisBefore, p, canFracBefore);
+                        this.RecordDemo(Act.Refill, new Point((int)grab.X, (int)grab.Y), v);
+                    }
+                }
+                this.lastWater = w;
+                this.lastCanFrac = can.waterCanMax > 0 ? Math.Clamp(w / (float)can.waterCanMax, 0f, 1f) : 1f;
+            }
+            else this.lastWater = -1;
+
+            if (rebuild) { this.soil.Clear(); this.debris.Clear(); this.chestSnap.Clear(); this.soilLoc = loc.NameOrUniqueName; }
+
+            var soilNow = ReadSoil(loc);
+            var debrisNow = ReadDebris(loc);
+            foreach (var (k, s) in soilNow) this.soil[k] = s;
+            foreach (var k in this.soil.Keys.Where(k => !soilNow.ContainsKey(k)).ToList()) this.soil.Remove(k);
+            this.debris.Clear(); foreach (var (k, s) in debrisNow) this.debris[k] = s;
+            if (before == null) { this.SnapChests(loc); return; }
+
+            // watering and harvesting
+            foreach (var (tile, now) in soilNow)
+            {
+                if (!before.TryGetValue(tile, out Soil was)) continue;
+                var pt = new Point((int)tile.X, (int)tile.Y);
+                if (!was.Watered && now.Watered && was.HasCrop)
+                {
+                    bool near = Vector2.Distance(tile, p.Tile) <= WaterReach;
+                    bool evidence = this.tick - this.lastCanDropTick <= MatchWindow && this.canDropBudget > 0;
+                    if (near && evidence)
+                    {
+                        this.canDropBudget--;
+                        this.RecordDemo(Act.Water, pt, this.BuildTeacherView(loc, before, debrisBefore, p, canFracBefore));
+                    }
+                }
+                if (was.Ready && !now.Ready)
+                    this.pendingHarvests.Add((this.tick, pt, was.HarvestId, this.BuildTeacherView(loc, before, debrisBefore, p, canFracBefore)));
+            }
+            if (this.tick - this.lastCanDropTick > MatchWindow) this.canDropBudget = 0;
+
+            for (int i = this.pendingHarvests.Count - 1; i >= 0; i--)
+            {
+                var h = this.pendingHarvests[i];
+                int hit = this.recentAdds.FindIndex(a => a.Id == h.Id && Math.Abs(a.Tick - h.Tick) <= MatchWindow);
+                if (hit >= 0) { this.recentAdds.RemoveAt(hit); this.pendingHarvests.RemoveAt(i); this.RecordDemo(Act.Harvest, h.Tile, h.View); }
+                else if (this.tick - h.Tick > PendingExpiry) this.pendingHarvests.RemoveAt(i);
+            }
+
+            // clearing weeds and twigs is leisure (user decision 2026-12-04): not learned, so it is not captured
+
+            // storing in a chest: a chest gains an item the player just lost, and the player is next to it
+            foreach (var (ctile, chest) in this.Chests(loc))
+            {
+                var key = new Vector2(ctile.X, ctile.Y);
+                var now = ChestCounts(chest);
+                if (this.chestSnap.TryGetValue(key, out var was) && Manhattan(p.TilePoint, ctile) <= HandReach)
+                    foreach (var (id, qty) in now)
+                        if (qty > was.GetValueOrDefault(id) && this.recentRemoves.Any(r => r.Id == id && this.tick - r.Tick <= MatchWindow * 2))
+                        {
+                            this.RecordDemo(Act.Store, ctile, this.BuildTeacherView(loc, before, debrisBefore, p, canFracBefore));
+                            break;
+                        }
+                this.chestSnap[key] = now;
+            }
+
+            this.recentAdds.RemoveAll(a => this.tick - a.Tick > PendingExpiry);
+            this.recentRemoves.RemoveAll(a => this.tick - a.Tick > PendingExpiry * 2);
+        }
+
+        private void SnapChests(GameLocation loc)
+        {
+            foreach (var (ctile, chest) in this.Chests(loc)) this.chestSnap[new Vector2(ctile.X, ctile.Y)] = ChestCounts(chest);
+        }
+
+        private static Dictionary<string, int> ChestCounts(Chest chest)
+        {
+            var d = new Dictionary<string, int>();
+            foreach (Item i in chest.Items) if (i != null) d[i.ItemId] = d.GetValueOrDefault(i.ItemId) + i.Stack;
+            return d;
+        }
+
+        /// <summary>The teacher's viewpoint (condition C6): the world before the action, seen from the teacher.</summary>
+        private View BuildTeacherView(GameLocation loc, Dictionary<Vector2, Soil> before, Dictionary<Vector2, string> debrisBefore, Farmer p, float canFrac)
+        {
+            return this.BuildView(loc, before, debrisBefore, p.TilePoint, this.teacherLast, this.teacherPrev, canFrac, PlayerBagFrac(p), forTeacher: true);
+        }
+
+        private void RecordDemo(Act act, Point tile, View v)
+        {
+            if (Features.IsTileAct(act)) this.GrowArea(tile);
+            int label = v.Cands.FindIndex(c => c.Act == act && (act == Act.Refill || c.Tile == tile));
+            if (act is Act.Water or Act.Harvest) { this.teacherPrev = this.teacherLast; this.teacherLast = tile; }
+            if (label < 0)
+            {
+                // the area grew with this action: rebuild the candidates once so the acted tile is in them
+                v = this.BuildView(Game1.getLocationFromName(this.soilLoc), this.soil, this.debris, v.From, v.Last, v.Prev, v.WaterFrac, v.BagFrac, forTeacher: true);
+                label = v.Cands.FindIndex(c => c.Act == act && (act == Act.Refill || c.Tile == tile));
+            }
+            if (label < 0) { this.Monitor.Log($"[DEMO] {Name(act)} em {tile}: sem candidato correspondente (descartada).", LogLevel.Trace); return; }
+            this.data.Demos.Add(new Demo { X = Features.Extract(v), Label = label, Act = act.ToString() });
+            this.demosToday++;
+            if (!this.Has(act))
+            {
+                this.data.Unlocked.Add(act.ToString());
+                this.Say("!", 90);
+                this.Monitor.Log($"[APRENDEU] o golem viu você {Name(act)} e agora pode fazer isso.", LogLevel.Info);
+            }
+            var recent = this.data.Demos.Skip(Math.Max(0, this.data.Demos.Count - 200)).ToList();
+            double acc = Learn.Clone(this.data.Net, recent, 2, this.rng);
+            this.Monitor.Log($"[DEMO] {Name(act)} em {tile} ({v.Cands.Count} candidatos). Total: {this.data.Demos.Count}. Acerto recente: {acc:P0}.", LogLevel.Info);
+        }
+
+        /// <summary>A demonstration adds the tile and its 8 neighbours to the area; the player can edit it with L.</summary>
+        private void GrowArea(Point t)
+        {
+            for (int dx = -1; dx <= 1; dx++) for (int dy = -1; dy <= 1; dy++) this.area.Add(new Point(t.X + dx, t.Y + dy));
+        }
+
+        /// <summary>
+        /// Candidates from one viewpoint. For the teacher: every activity (the matcher ignores unlocks and the golem's
+        /// own limits). For the golem: only what it has learned, with the hard rules (no wet tiles, no water without
+        /// water when refill is learned, no picking up with a full bag, clearing only when there is nothing else to do).
+        /// </summary>
+        private View BuildView(GameLocation loc, Dictionary<Vector2, Soil> world, Dictionary<Vector2, string> deb, Point from, Point? last, Point? prev, float waterFrac, float bagFrac, bool forTeacher)
+        {
+            var v = new View { From = from, Last = last, Prev = prev, TimeOfDay = Game1.timeOfDay, WaterFrac = waterFrac, BagFrac = bagFrac };
+            bool bagFull = !forTeacher && this.BagItems() >= BagCap;
+            bool canWater = forTeacher || (this.Has(Act.Water) && (!this.Has(Act.Refill) || this.water > 0));
+            bool canHarvest = forTeacher || (this.Has(Act.Harvest) && !bagFull);
+            foreach (var (tile, s) in world)
+            {
+                var pt = new Point((int)tile.X, (int)tile.Y);
+                if (!s.HasCrop || !this.area.Contains(pt)) continue;
+                v.CropTiles++;
+                if (canWater && (forTeacher || !s.Watered)) v.Cands.Add(new Cand(Act.Water, pt, !s.Watered, s.Ready));
+                if (canHarvest && s.Ready) v.Cands.Add(new Cand(Act.Harvest, pt, !s.Watered, true));
+            }
+            // clearing weeds and twigs is leisure, not a learned choice: it never enters the net's candidates
+            if (loc != null && (forTeacher ? waterFrac < 1f : this.Has(Act.Refill) && this.water < WaterCap))
+            {
+                Point? w = NearestWaterTile(loc, from);
+                if (w.HasValue) v.Cands.Add(new Cand(Act.Refill, w.Value, false, false));
+            }
+            if (loc != null && (forTeacher ? bagFrac > 0 : this.Has(Act.Store) && this.bag.Count > 0))
+                foreach (var (ctile, _) in this.Chests(loc))
+                    v.Cands.Add(new Cand(Act.Store, ctile, false, false));
+            return v;
+        }
+
+        // ---------------------------------------------------------------- working alone
+        private void Work()
+        {
+            if (this.pauseTicks > 0) { this.pauseTicks--; return; }
+            if (this.actTicksLeft > 0)
+            {
+                if (--this.actTicksLeft == 0)
+                {
+                    if (this.spilling) this.FinishSpill();
+                    else if (this.refilling) this.FinishRefill();
+                    else this.Finish();
+                }
+                return;
+            }
+            if (this.path.Count > 0) return;
+            if (this.pending != null)
+            {
+                if (this.refilling) this.StartRefill();
+                else if (Manhattan(this.Tile, this.pending.Tile) > 1) { this.PathTo(this.pending.Tile, 1); if (this.path.Count == 0) this.pending = null; }
+                else this.StartAct();
+                return;
+            }
+            if (this.tick % DecideEvery != 0) return;
+            this.Decide();
+        }
+
+        private void Decide()
+        {
+            GameLocation loc = Game1.getLocationFromName(this.golemLoc);
+            if (loc == null) return;
+            if (this.data.Unlocked.Count == 0) { this.anim = "idle"; return; }
+            this.stuckReason = null;
+
+            // full-bag fallback (user decision Q4): without having learned to store, it stores only when the bag is full
+            if (this.BagItems() >= BagCap && !this.Has(Act.Store))
+            {
+                var c = this.Chests(loc).OrderBy(x => Manhattan(x.Tile, this.Tile)).FirstOrDefault();
+                if (c.Chest != null) { this.Begin(new Cand(Act.Store, c.Tile, false, false), loc, scripted: true); return; }
+            }
+
+            var world = ReadSoil(loc);
+            var deb = ReadDebris(loc);
+            View v = this.BuildView(loc, world, deb, this.Tile, this.golemLast, this.golemPrev, this.water / (float)WaterCap, this.BagFrac(), forTeacher: false);
+            v.Cands.RemoveAll(c => !Features.Needed(c, v));
+
+            // a refill alone is not work: with nothing to water, it would only go fill up
+            bool hasWork = v.Cands.Any(c => c.Act is Act.Water or Act.Harvest or Act.Store);
+            bool dryTiles = this.Has(Act.Water) && world.Any(kv => kv.Value.HasCrop && !kv.Value.Watered && this.area.Contains(new Point((int)kv.Key.X, (int)kv.Key.Y)));
+            if (!hasWork && !(dryTiles && v.Cands.Any(c => c.Act == Act.Refill)))
+            {
+                if (this.StuckCheck(loc, world, dryTiles)) return;
+                if (this.Leisure(loc, deb)) return;
+                // the end of leisure: what it picked up on its own it also puts away on its own, before resting
+                if (this.bag.Count > 0)
+                {
+                    var c = this.Chests(loc).OrderBy(x => Manhattan(x.Tile, this.Tile)).FirstOrDefault();
+                    if (c.Chest != null)
+                    {
+                        this.Monitor.Log($"[LAZER] acabou o lazer; leva o que juntou ({this.bag.Sum(i => i.Stack)} itens) para o baú em {c.Tile}.", LogLevel.Trace);
+                        this.Begin(new Cand(Act.Store, c.Tile, false, false), loc, scripted: true);
+                        return;
+                    }
+                }
+                if (this.water > 0) { this.StartSpill("vai sentar"); return; }
+                this.anim = "sit";
+                return;
+            }
+
+            var xs = Features.Extract(v);
+            double[] p = this.data.Net.Probs(xs, Temperature, MinP);
+            var sorted = p.OrderByDescending(x => x).ToArray();
+            double doubt = sorted.Length < 2 ? 0 : 1 - (sorted[0] - sorted[1]);
+            double u = this.rng.NextDouble(), acc = 0; int pick = p.Length - 1;
+            for (int i = 0; i < p.Length; i++) { acc += p[i]; if (acc > u) { pick = i; break; } }
+            this.decisionsToday++;
+            if (doubt > DoubtEmote) { this.doubtfulToday++; this.Say("?", 50); this.pauseTicks = (int)(doubt * 60); }
+            this.Monitor.Log($"[DECIDE] {Name(v.Cands[pick].Act)} {v.Cands[pick].Tile} entre {v.Cands.Count} (p={p[pick]:F2}, dúvida={doubt:F2}, água={this.water}, bolsa={this.bag.Count}).", LogLevel.Trace);
+            this.Begin(v.Cands[pick], loc, scripted: false);
+        }
+
+        /// <summary>
+        /// Leisure (user decision 2026-12-04): once every chore in the area is done, the golem notices a weed or a twig
+        /// nearby, inside or outside its area, and decides to clear it. Not learned and not scored by the net.
+        /// </summary>
+        private bool Leisure(GameLocation loc, Dictionary<Vector2, string> deb)
+        {
+            if (this.BagItems() >= BagCap || deb.Count == 0) return false;
+            var near = deb.Keys.Select(k => new Point((int)k.X, (int)k.Y))
+                .Where(t => Manhattan(t, this.Tile) <= LeisureRadius)
+                .OrderBy(t => Manhattan(t, this.Tile)).Take(3).ToList();
+            if (near.Count == 0) return false;
+            Point pick = near[this.rng.Next(near.Count)];
+            this.Monitor.Log($"[LAZER] terminou os afazeres; viu {(deb[new Vector2(pick.X, pick.Y)] switch { "twig" => "um galho", "stone" => "uma pedrinha", _ => "uma erva" })} em {pick} e resolveu tirar.", LogLevel.Trace);
+            this.Begin(new Cand(Act.Clear, pick, false, false), loc, scripted: true);
+            return true;
+        }
+
+        /// <summary>Travado: there is work, but a resolvable problem hides it (no water reachable, no chest with a full bag).</summary>
+        private bool StuckCheck(GameLocation loc, Dictionary<Vector2, Soil> world, bool dryTiles)
+        {
+            string reason = null;
+            if (dryTiles && this.water == 0 && (!this.Has(Act.Refill) || NearestWaterTile(loc, this.Tile) == null) && !this.PathToWater(loc, dryRun: true))
+                reason = "sem água";
+            bool ripe = this.Has(Act.Harvest) && world.Any(kv => kv.Value.Ready && this.area.Contains(new Point((int)kv.Key.X, (int)kv.Key.Y)));
+            if (reason == null && this.BagItems() >= BagCap && ripe && !this.Chests(loc).Any())
+                reason = "sem baú";
+            if (reason == null) return false;
+            if (this.stuckReason != reason) this.Monitor.Log($"[TRAVADO] {reason}: quer trabalhar e não pode.", LogLevel.Info);
+            this.stuckReason = reason;
+            this.anim = "stuck";
+            if (this.bubbleTicks == 0) this.Say(reason, 120);
+            return true;
+        }
+
+        private void Begin(Cand c, GameLocation loc, bool scripted)
+        {
+            this.pending = c; this.pendingScripted = scripted;
+            // the stone golem carries water in cupped hands: anything else that needs the hands spills it first
+            if (c.Act is Act.Harvest or Act.Clear or Act.Store && this.water > 0) { this.StartSpill($"vai {Name(c.Act)}"); return; }
+            if (c.Act == Act.Refill)
+            {
+                if (this.PathToWater(loc, dryRun: false)) this.refilling = true; else this.pending = null;
+                return;
+            }
+            // watering with empty hands before refill is learned: fetch water first (scripted)
+            if (c.Act == Act.Water && this.water == 0)
+            {
+                if (this.PathToWater(loc, dryRun: false)) this.refilling = true;
+                else { this.pending = null; this.StuckCheck(loc, ReadSoil(loc), true); }
+                return;
+            }
+            this.FaceTowards(c.Tile);
+            if (Manhattan(this.Tile, c.Tile) > 1) this.PathTo(c.Tile, 1);
+        }
+
+        /// <summary>Breadth-first search to the nearest tile next to refillable water; fills the path unless dryRun.</summary>
+        private bool PathToWater(GameLocation loc, bool dryRun)
+        {
+            Point start = this.Tile;
+            var came = new Dictionary<Point, Point> { [start] = start };
+            var q = new Queue<Point>(); q.Enqueue(start); int nodes = 0;
+            while (q.Count > 0 && nodes++ < 8000)
+            {
+                Point cur = q.Dequeue();
+                foreach (Point d in Dirs)
+                {
+                    var w = new Point(cur.X + d.X, cur.Y + d.Y);
+                    if (!loc.CanRefillWateringCanOnTile(w.X, w.Y)) continue;
+                    if (dryRun) return true;
+                    this.refillWater = w;
+                    var list = new List<Point>();
+                    for (Point c = cur; c != start; c = came[c]) list.Add(c);
+                    list.Reverse(); this.path.Clear(); foreach (Point s in list) this.path.Enqueue(s);
+                    return true;
+                }
+                foreach (Point d in Dirs)
+                {
+                    var n = new Point(cur.X + d.X, cur.Y + d.Y);
+                    if (came.ContainsKey(n) || !this.Passable(loc, n)) continue;
+                    came[n] = cur; q.Enqueue(n);
+                }
+            }
+            return false;
+        }
+
+        private void StartSpill(string why)
+        {
+            this.spilling = true;
+            this.anim = "water"; this.animTick = 0;   // the "empty the hands" pour, onto its own tile
+            this.actTicksLeft = ActFrames * FrameTicks;
+            this.Monitor.Log($"[ÁGUA] derrubou a água ({this.water}) porque {why}.", LogLevel.Trace);
+        }
+
+        private void FinishSpill() { this.spilling = false; this.water = 0; this.anim = "idle"; }
+
+        private void StartRefill()
+        {
+            this.FaceTowards(this.refillWater);
+            this.anim = "refill"; this.animTick = 0;
+            this.actTicksLeft = ActFrames * FrameTicks;
+        }
+
+        private void FinishRefill()
+        {
+            this.refilling = false; this.water = WaterCap; this.anim = "idle";
+            if (this.pending?.Act == Act.Refill) this.pending = null;   // a learned refill ends here; a scripted one goes on to water
+        }
+
+        private void StartAct()
+        {
+            this.FaceTowards(this.pending.Tile);
+            this.anim = this.pending.Act == Act.Water ? (this.water > 1 ? "waterpartial" : "water") : "dig";   // harvest, clear and store use the hands
+            this.animTick = 0;
+            this.actTicksLeft = ActFrames * FrameTicks;
+        }
+
+        private void Finish()
+        {
+            Cand c = this.pending; this.pending = null; this.pendingScripted = false; this.anim = "idle";
+            GameLocation loc = Game1.getLocationFromName(this.golemLoc);
+            if (loc == null || c == null) return;
+            var v = new Vector2(c.Tile.X, c.Tile.Y);
+            switch (c.Act)
+            {
+                case Act.Water:
+                case Act.Harvest:
+                    if (!loc.terrainFeatures.TryGetValue(v, out TerrainFeature tf) || tf is not HoeDirt dirt || dirt.crop == null) return;
+                    if (c.Act == Act.Water && !dirt.isWatered() && this.water > 0) { dirt.state.Value = HoeDirt.watered; this.water--; }
+                    else if (c.Act == Act.Harvest && dirt.readyForHarvest())
+                    {
+                        this.hands ??= new GolemHands();
+                        this.hands.currentLocation = loc; this.hands.Position = v * 64f; this.hands.Got.Clear();
+                        if (dirt.crop.harvest(c.Tile.X, c.Tile.Y, dirt, this.hands, false)) dirt.destroyCrop(false);
+                        foreach (Item i in this.hands.Got) this.AddToBag(i);
+                    }
+                    else return;   // revalidation: someone else already did it
+                    this.golemPrev = this.golemLast; this.golemLast = c.Tile;
+                    break;
+                case Act.Clear:
+                    if (!loc.objects.TryGetValue(v, out SObject o) || DebrisKind(o) is not string kind) return;
+                    loc.objects.Remove(v);
+                    // the game's own breaking sounds, at the tile (user request 2026-12-04)
+                    loc.playSound(kind switch { "weeds" => "cut", "twig" => "axchop", _ => "hammer" }, v);
+                    // what the golem picks up (user decisions 2026-12-04): a twig gives wood and a stone gives stone,
+                    // into the bag and later a chest; weeds give nothing
+                    if (kind == "twig") this.AddToBag(ItemRegistry.Create("(O)388"));
+                    else if (kind == "stone") this.AddToBag(ItemRegistry.Create("(O)390"));
+                    break;
+                case Act.Store:
+                    Chest ch = this.Chests(loc).Where(x => x.Tile == c.Tile).Select(x => x.Chest).FirstOrDefault();
+                    if (ch == null) return;
+                    int before = this.bag.Count;
+                    this.PutInChest(ch);
+                    this.Monitor.Log($"[GUARDAR] guardou {before - this.bag.Count} pilhas no baú em {c.Tile}.", LogLevel.Info);
+                    break;
+            }
+        }
+
+        private void AddToBag(Item item)
+        {
+            foreach (Item b in this.bag)
+                if (b.canStackWith(item))
+                {
+                    int left = b.addToStack(item);
+                    if (left <= 0) return;
+                    item.Stack = left;
+                }
+            this.bag.Add(item);   // may go over the cap by one stack in a multi-item harvest; the next decision stores
+        }
+
+        private void PutInChest(Chest ch)
+        {
+            for (int i = this.bag.Count - 1; i >= 0; i--)
+            {
+                Item left = ch.addItem(this.bag[i]);
+                if (left == null) this.bag.RemoveAt(i); else this.bag[i] = left;
+            }
+        }
+
+        // ---------------------------------------------------------------- movement (Spike 2)
+        private void Move()
+        {
+            if (this.path.Count == 0)
+            {
+                if (this.anim == "walk") this.anim = "idle";
+                return;
+            }
+            GameLocation loc = Game1.getLocationFromName(this.golemLoc);
+            Point next = this.path.Peek();
+            if (loc == null || !this.Passable(loc, next)) { this.path.Clear(); return; }
+            var target = new Vector2(next.X * 64, next.Y * 64);
+            Vector2 delta = target - this.pixel;
+            float dist = delta.Length();
+            if (Math.Abs(delta.X) > Math.Abs(delta.Y)) this.facing = delta.X > 0 ? "east" : "west";
+            else if (dist > 0) this.facing = delta.Y > 0 ? "south" : "north";
+            this.anim = "walk";
+            if (dist <= Speed) { this.pixel = target; this.path.Dequeue(); }
+            else this.pixel += delta / dist * Speed;
+        }
+
+        private void FaceTowards(Point t)
+        {
+            int dx = t.X - this.Tile.X, dy = t.Y - this.Tile.Y;
+            if (dx == 0 && dy == 0) return;
+            this.facing = Math.Abs(dx) > Math.Abs(dy) ? (dx > 0 ? "east" : "west") : (dy > 0 ? "south" : "north");
+        }
+
+        private void PathTo(Point goal, int stopDist)
+        {
+            GameLocation loc = Game1.getLocationFromName(this.golemLoc);
+            if (loc == null) return;
+            Point start = this.Tile;
+            var open = new PriorityQueue<Point, int>(); var came = new Dictionary<Point, Point>(); var cost = new Dictionary<Point, int> { [start] = 0 };
+            var closed = new HashSet<Point>(); open.Enqueue(start, 0); int nodes = 0;
+            while (open.Count > 0 && nodes++ < 4000)
+            {
+                Point cur = open.Dequeue();
+                if (!closed.Add(cur)) continue;
+                if (Manhattan(cur, goal) <= stopDist)
+                {
+                    var list = new List<Point>();
+                    for (Point c = cur; c != start; c = came[c]) list.Add(c);
+                    list.Reverse(); this.path.Clear(); foreach (Point q in list) this.path.Enqueue(q);
+                    return;
+                }
+                foreach (Point d in Dirs)
+                {
+                    var n = new Point(cur.X + d.X, cur.Y + d.Y);
+                    if (closed.Contains(n) || !this.Passable(loc, n)) continue;
+                    int nc = cost[cur] + 1;
+                    if (!cost.TryGetValue(n, out int old) || nc < old) { cost[n] = nc; came[n] = cur; open.Enqueue(n, nc + Manhattan(n, goal)); }
+                }
+            }
+            if (!this.following) this.pending = null;   // unreachable: give up this target
+        }
+
+        private bool Passable(GameLocation loc, Point t)
+        {
+            var v = new Vector2(t.X, t.Y);
+            if (!loc.isTileOnMap(v) || loc.isWaterTile(t.X, t.Y) || !loc.isTilePassable(v)) return false;
+            CollisionMask mask = CollisionMask.All & ~CollisionMask.Farmers & ~CollisionMask.Characters;
+            return !loc.IsTileBlockedBy(v, mask, CollisionMask.All, false);
+        }
+
+        private static int Manhattan(Point a, Point b) => Math.Abs(a.X - b.X) + Math.Abs(a.Y - b.Y);
+
+        // ---------------------------------------------------------------- drawing (2x, art bible 1.3)
+        private void Draw(SpriteBatch b)
+        {
+            this.DrawHouse(b);
+            if (!this.exists || this.inside || Game1.currentLocation?.NameOrUniqueName != this.golemLoc) return;
+            if (this.editArea)
+            {
+                var chalk = new Color(0xED, 0xEB, 0xDD);
+                foreach (Point t in this.area)
+                {
+                    Vector2 tl = Game1.GlobalToLocal(Game1.viewport, new Vector2(t.X * 64, t.Y * 64));
+                    var r = new Rectangle((int)tl.X, (int)tl.Y, 64, 64);
+                    b.Draw(Game1.staminaRect, r, null, chalk * 0.3f, 0f, Vector2.Zero, SpriteEffects.None, 0.0001f);
+                    if (!this.area.Contains(new Point(t.X, t.Y - 1))) b.Draw(Game1.staminaRect, new Rectangle(r.X, r.Y, 64, 4), null, chalk, 0f, Vector2.Zero, SpriteEffects.None, 0.0002f);
+                    if (!this.area.Contains(new Point(t.X, t.Y + 1))) b.Draw(Game1.staminaRect, new Rectangle(r.X, r.Bottom - 4, 64, 4), null, chalk, 0f, Vector2.Zero, SpriteEffects.None, 0.0002f);
+                    if (!this.area.Contains(new Point(t.X - 1, t.Y))) b.Draw(Game1.staminaRect, new Rectangle(r.X, r.Y, 4, 64), null, chalk, 0f, Vector2.Zero, SpriteEffects.None, 0.0002f);
+                    if (!this.area.Contains(new Point(t.X + 1, t.Y))) b.Draw(Game1.staminaRect, new Rectangle(r.Right - 4, r.Y, 4, 64), null, chalk, 0f, Vector2.Zero, SpriteEffects.None, 0.0002f);
+                }
+                Vector2 c = Game1.GlobalToLocal(Game1.viewport, new Vector2((int)Game1.currentCursorTile.X * 64, (int)Game1.currentCursorTile.Y * 64));
+                var hr = new Rectangle((int)c.X, (int)c.Y, 64, 64);
+                foreach (var edge in new[] { new Rectangle(hr.X, hr.Y, 64, 2), new Rectangle(hr.X, hr.Bottom - 2, 64, 2), new Rectangle(hr.X, hr.Y, 2, 64), new Rectangle(hr.Right - 2, hr.Y, 2, 64) })
+                    b.Draw(Game1.staminaRect, edge, null, new Color(0x2E, 0x2C, 0x3A), 0f, Vector2.Zero, SpriteEffects.None, 0.0003f);
+            }
+
+            string key = this.anim;
+            if (this.water > 0 && key == "idle") key = "idlewater";
+            if (this.water > 0 && key == "walk") key = "walkwater";
+            string dir = key == "sit" ? "south" : this.facing;
+            var flip = SpriteEffects.None;
+            if (!this.frames.ContainsKey($"{key}/{dir}") && dir == "west" && this.frames.ContainsKey($"{key}/east")) { dir = "east"; flip = SpriteEffects.FlipHorizontally; }
+            if (!this.frames.TryGetValue($"{key}/{dir}", out var list) || list.Count == 0)
+                if (!this.frames.TryGetValue($"idle/{this.facing}", out list) || list.Count == 0) return;
+            int frame = key switch
+            {
+                "water" or "waterpartial" or "dig" or "refill" => Math.Min(list.Count - 1, this.animTick / FrameTicks),
+                "stuck" => Math.Min(list.Count - 1, this.animTick / (FrameTicks * 2)),
+                "walk" or "walkwater" => this.animTick / FrameTicks % list.Count,
+                _ => this.animTick / (FrameTicks * 2) % list.Count,
+            };
+            var (tex, feet, cx) = list[frame];
+            if (flip != SpriteEffects.None) cx = tex.Width - 1 - cx;
+            float depth = Math.Clamp((this.pixel.Y + 64) / 10000f, 0f, 1f);
+            var world = new Vector2(this.pixel.X + 32 - cx * 2, this.pixel.Y + 60 - (feet + 1) * 2);
+            Texture2D sh = Game1.shadowTexture;
+            b.Draw(sh, Game1.GlobalToLocal(Game1.viewport, new Vector2(this.pixel.X + 32, this.pixel.Y + 58)), sh.Bounds, Color.White * 0.6f,
+                0f, new Vector2(sh.Bounds.Center.X, sh.Bounds.Center.Y), 4f, SpriteEffects.None, Math.Max(0f, depth - 0.0001f));
+            b.Draw(tex, Game1.GlobalToLocal(Game1.viewport, world), null, Color.White, 0f, Vector2.Zero, 2f, flip, depth);
+
+            if (this.bubbleTicks > 0 && this.bubble != null)
+            {
+                Vector2 top = Game1.GlobalToLocal(Game1.viewport, new Vector2(this.pixel.X + 32, world.Y + 4));
+                Vector2 size = Game1.dialogueFont.MeasureString(this.bubble);
+                var box = new Rectangle((int)(top.X - size.X / 2 - 10), (int)(top.Y - size.Y - 14), (int)size.X + 20, (int)size.Y + 6);
+                b.Draw(Game1.staminaRect, box, null, Color.White, 0f, Vector2.Zero, SpriteEffects.None, 0.99f);
+                b.DrawString(Game1.dialogueFont, this.bubble, new Vector2(box.X + 10, box.Y + 2), Color.Black, 0f, Vector2.Zero, 1f, SpriteEffects.None, 1f);
+            }
+            if (this.following)
+            {
+                Vector2 t = Game1.GlobalToLocal(Game1.viewport, new Vector2(this.pixel.X + 26, this.pixel.Y + 66));
+                b.Draw(Game1.staminaRect, new Rectangle((int)t.X, (int)t.Y, 12, 4), null, new Color(255, 165, 31), 0f, Vector2.Zero, SpriteEffects.None, 0.99f);
+            }
+        }
+
+        private void Say(string text, int ticks) { this.bubble = text; this.bubbleTicks = text == null ? 0 : ticks; }
+
+        private void Summary()
+        {
+            string count(Act a) => $"{Name(a)} {this.data.Demos.Count(d => d.Act == a.ToString())}";
+            this.Monitor.Log($"\n===== GOLEM APRENDIZ =====\n  demonstrações: {this.data.Demos.Count} ({string.Join(", ", Enum.GetValues<Act>().Select(count))}); hoje {this.demosToday}\n" +
+                $"  sabe: {string.Join(", ", this.data.Unlocked.Select(u => Enum.TryParse<Act>(u, out var a) ? Name(a) : u))}; noites de treino: {this.data.Nights}\n" +
+                $"  área: {this.area.Count} tiles; água nas mãos: {this.water}/{WaterCap}; bolsa: {this.BagItems()}/{BagCap} itens ({this.bag.Count} pilhas)\n" +
+                $"  decisões hoje: {this.decisionsToday} (com dúvida visível: {this.doubtfulToday}); travado: {this.stuckReason ?? "não"}\n" +
+                $"  seguindo: {this.following}\n", LogLevel.Alert);
+        }
+    }
+}

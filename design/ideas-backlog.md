@@ -70,6 +70,7 @@ Quando acabam o trabalho principal, os golens brincam pela fazenda, "conversam" 
   - **Economia:** o que ele traz de volta (tabela de minérios derivada das chances do jogo) e quanto, para não virar "dinheiro parado" que compete com o jogador.
   - **No andar real com monstros:** o golem é invulnerável, foge ou só segue o jogador? Ele não luta.
   - **Fim do dia:** ele volta para a casinha à noite, como os outros.
+  - **Toque de recolher (usuário, 2026-12-04, visto no protótipo jogável):** definir, junto com a casinha (sistema 28) e o laço de trabalho (sistema 17), um horário em que **todos** os golens voltam para casa e um horário em que saem de manhã sozinhos, sem depender do jogador. No protótipo, sem casinha, o golem começa o dia na frente da porta da casa do jogador.
 - **Decisões do usuário (2026-12-01):**
   - **Progressão própria por golem:** cada golem tem a sua profundidade na mina, independente do jogador e dos outros golens.
   - **Pode ir mais fundo que o jogador.**
