@@ -54,20 +54,20 @@ Golemancy é um mod de Stardew Valley 1.6 (SMAPI, C#) em que o jogador ensina go
 |---|-------------|----------|----------|--------|------------|------------|
 | 1 | Mod Foundation (bootstrap, config, i18n, content registry, ordem do DayEnding) (inferred) | Core | MVP | Not Started | docs/architecture (ADR) | — |
 | 2 | Neural Brain Library (assembly isolado) | Core | MVP | Not Started | docs/architecture (ADR) + testes unitários | — |
-| 3 | Action & Candidate Contract (inferred) | Core | MVP | In Review | design/gdd/brain-decision-contract.md | — |
-| 4 | World Query — IWorldView + adaptador Stardew (inferred) | Core | MVP | In Review | design/gdd/brain-decision-contract.md | 1 (a interface; o adaptador do Stardew também depende de 5 e 9) |
+| 3 | Action & Candidate Contract (inferred) | Core | MVP | Needs Revision | design/gdd/brain-decision-contract.md | — |
+| 4 | World Query — IWorldView + adaptador Stardew (inferred) | Core | MVP | Needs Revision | design/gdd/brain-decision-contract.md | 1 (a interface; o adaptador do Stardew também depende de 5 e 9) |
 | 5 | Golem Entity, Authority & Registry | Core | MVP | Not Started | design/gdd/golem-entity.md | 1 |
 | 6 | Golem Persistence — orquestrador de save (inferred) | Persistence | MVP | Not Started | design/gdd/golem-entity.md | 1, 5 |
-| 7 | Learned Locomotion & Following (a rede escolhe cada passo; Spike 4) | Core | MVP | In Design | design/gdd/locomotion.md | 2, 3, 4, 5, 10 |
+| 7 | Learned Locomotion & Following (a rede escolhe cada passo; Spike 4) | Core | MVP | Needs Revision | design/gdd/locomotion.md | 2, 3, 4, 5, 10 |
 | 8 | Area Model & Manual Demarcation | Gameplay | MVP | Not Started | design/gdd/work-area.md | 1, 5 |
 | 9 | Tool Body, Water Reserve & Golem Inventory | Gameplay | MVP | Not Started | design/gdd/farm-tasks.md | 4, 5, 7 |
-| 10 | Follow Mode (Modo Seguir; sinal = falar com o golem) | Gameplay | MVP | Designed | design/gdd/follow-and-capture.md | 5, 7 |
-| 11 | Action Observation — eventos brutos do jogador (diff de estado + prova, sem Harmony; diário do anfitrião) | Gameplay | MVP | Designed | design/gdd/follow-and-capture.md | 1, 4 |
-| 12 | Demonstration Session | Gameplay | MVP | Designed | design/gdd/follow-and-capture.md | 10, 11 |
-| 13 | Chest Consent (o golem nunca vende; baú dos golens e baús excluídos) | Gameplay | MVP | In Review | design/gdd/brain-decision-contract.md | 3, 12 |
-| 14 | Candidate Generator & Hard-Rule Mask | Gameplay | MVP | In Review | design/gdd/brain-decision-contract.md | 3, 4, 8, 9, 13 |
-| 15 | Feature Extractor | Gameplay | MVP | In Review | design/gdd/brain-decision-contract.md | 3, 4 |
-| 16 | Brain Runtime & Decision Record (inferred) | Gameplay | MVP | In Review | design/gdd/brain-decision-contract.md | 2, 14, 15 |
+| 10 | Follow Mode (Modo Seguir; sinal = falar com o golem) | Gameplay | MVP | Needs Revision | design/gdd/follow-and-capture.md | 5, 7 |
+| 11 | Action Observation — eventos brutos do jogador (diff de estado + prova, sem Harmony; diário do anfitrião) | Gameplay | MVP | Needs Revision | design/gdd/follow-and-capture.md | 1, 4 |
+| 12 | Demonstration Session | Gameplay | MVP | Needs Revision | design/gdd/follow-and-capture.md | 10, 11 |
+| 13 | Chest Consent (o golem nunca vende; baú dos golens e baús excluídos) | Gameplay | MVP | Needs Revision | design/gdd/brain-decision-contract.md | 3, 12 |
+| 14 | Candidate Generator & Hard-Rule Mask | Gameplay | MVP | Needs Revision | design/gdd/brain-decision-contract.md | 3, 4, 8, 9, 13 |
+| 15 | Feature Extractor | Gameplay | MVP | Needs Revision | design/gdd/brain-decision-contract.md | 3, 4 |
+| 16 | Brain Runtime & Decision Record (inferred) | Gameplay | MVP | Needs Revision | design/gdd/brain-decision-contract.md | 2, 14, 15 |
 | 17 | Autonomous Work Loop (inclui a imitação ao lado durante o Modo Seguir) | Gameplay | MVP | Not Started | design/gdd/farm-tasks.md | 7, 9, 10, 16 |
 | 18 | Learning Pipeline (rotulagem, imitação, ajuste leve na sessão, prática ancorada no estilo, recompensa, treino noturno) | Gameplay | MVP | Not Started | design/gdd/learning-pipeline.md | 1, 2, 12, 14, 15, 16 |
 | 19 | Test Harness & Walking Starter (mundo simulado; gera só o treino mínimo de andar; as atividades nascem em branco) | Core | MVP | Not Started | design/gdd/learning-pipeline.md | 2, 4, 14, 15 |

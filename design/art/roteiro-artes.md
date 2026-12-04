@@ -37,7 +37,7 @@ Os nomes de arquivo seguem o art bible: `[categoria]_[nome]_[variante]_[tamanho]
 | 1 | **Golem de pedra**, parado, nas 4 direções (**escolhido**: personagem `078bd59b…`, `design/art/pixellab/golem-pedra/originals/Idle/`) | PixelLab | **64×64** (desenhado a 2×) | 4 | `golem_stone_idle_64x64.png` |
 | 2 | Golem de pedra, folha completa: parado (2), andar (4), regar (4), colher (3), encher água (3), sentar (2), travado (2), nas direções frente, lado e costas (o outro lado é o espelho) | PixelLab (mesmo personagem) | **64×64** | 56 | `golem_stone_sheet_64x64.png` |
 | 3 | Retrato do golem de pedra (menu do golem) | PixelLab | **64×64** | 1 | `portrait_golem-stone_64x64.png` |
-| 4 | Ícones de tarefa: regar, colher, guardar no baú | PixelLab | **16×16** | 3 | `icon_task-water_16x16.png`, `icon_task-harvest_16x16.png`, `icon_task-store_16x16.png` |
+| 4 | Ícones de tarefa: regar, colher, guardar no baú (**aprovados**, 2026-12-04) | PixelLab | **32×32**, desenhados a 2× (decisão de 2026-12-04; os de 16×16 ficaram ilegíveis) | 3 | `icon_task-water_32x32.png`, `icon_task-harvest_32x32.png`, `icon_task-store_32x32.png` (em `design/art/pixellab/icones/`) |
 | 5 | Ícone do núcleo (ingrediente raro), **apagado** | PixelLab | **16×16** | 1 | `item_core_16x16.png` |
 | 6 | Paleta de referência (amostras de 1×1 pixel) | à mão (ou pedir ao Claude) | — | — | `palette_golemancy.png` |
 

@@ -1,0 +1,611 @@
+{
+  "group_id": "f644f813-faf7-4b5a-bc53-153f951e7684",
+  "states": [
+    {
+      "character": {
+        "id": "078bd59b-90d2-4f1f-a863-86cf7b38ecd0",
+        "name": "Idle",
+        "prompt": "tiny friendly stone golem apprentice, small and stocky, standing upright, front view, cozy farm game pixel art.\ncompact rounded-rectangle stone body, big rounded dome head sunk slightly into the shoulders,\nshort thick arms resting close to the sides of the body, short stubby legs, feet together.\nlumpy irregular rocky outline with small moss tufts on top of the head and shoulders, a few thin cracks.\ntwo tiny dark dot eyes, no mouth, calm and curious.\na small round dark brown core in the center of the chest with a thin dark ring around it.\ngray stone colors (#4A4740 shadow, #8A867A base, #B8B3A4 highlight), moss green #5E7A3A,\ncore #5A3A1A, dark colored outline, light from top-left.\nno horns, no spikes, no claws, no glowing eyes, no weapon, no tools,\nnot a brute, no wide stance, arms not spread, not hunched, not a pile of rocks",
+        "size": {
+          "width": 64,
+          "height": 64
+        },
+        "template_id": "mannequin",
+        "directions": 8,
+        "view": "high top-down",
+        "created_at": "2026-12-02T17:36:15.773730+00:00"
+      },
+      "folder": "Idle",
+      "frames": {
+        "rotations": {
+          "south": "Idle/rotations/south.png",
+          "south-east": "Idle/rotations/south-east.png",
+          "east": "Idle/rotations/east.png",
+          "north-east": "Idle/rotations/north-east.png",
+          "north": "Idle/rotations/north.png",
+          "north-west": "Idle/rotations/north-west.png",
+          "west": "Idle/rotations/west.png",
+          "south-west": "Idle/rotations/south-west.png"
+        },
+        "animations": {
+          "Mexendo_no_chao": {
+            "south": [
+              "Idle/animations/Mexendo_no_chao/south/frame_000.png",
+              "Idle/animations/Mexendo_no_chao/south/frame_001.png",
+              "Idle/animations/Mexendo_no_chao/south/frame_002.png",
+              "Idle/animations/Mexendo_no_chao/south/frame_003.png",
+              "Idle/animations/Mexendo_no_chao/south/frame_004.png",
+              "Idle/animations/Mexendo_no_chao/south/frame_005.png",
+              "Idle/animations/Mexendo_no_chao/south/frame_006.png",
+              "Idle/animations/Mexendo_no_chao/south/frame_007.png",
+              "Idle/animations/Mexendo_no_chao/south/frame_008.png"
+            ],
+            "west": [
+              "Idle/animations/Mexendo_no_chao/west/frame_000.png",
+              "Idle/animations/Mexendo_no_chao/west/frame_001.png",
+              "Idle/animations/Mexendo_no_chao/west/frame_002.png",
+              "Idle/animations/Mexendo_no_chao/west/frame_003.png",
+              "Idle/animations/Mexendo_no_chao/west/frame_004.png",
+              "Idle/animations/Mexendo_no_chao/west/frame_005.png",
+              "Idle/animations/Mexendo_no_chao/west/frame_006.png",
+              "Idle/animations/Mexendo_no_chao/west/frame_007.png",
+              "Idle/animations/Mexendo_no_chao/west/frame_008.png"
+            ],
+            "east": [
+              "Idle/animations/Mexendo_no_chao/east/frame_000.png",
+              "Idle/animations/Mexendo_no_chao/east/frame_001.png",
+              "Idle/animations/Mexendo_no_chao/east/frame_002.png",
+              "Idle/animations/Mexendo_no_chao/east/frame_003.png",
+              "Idle/animations/Mexendo_no_chao/east/frame_004.png",
+              "Idle/animations/Mexendo_no_chao/east/frame_005.png",
+              "Idle/animations/Mexendo_no_chao/east/frame_006.png",
+              "Idle/animations/Mexendo_no_chao/east/frame_007.png",
+              "Idle/animations/Mexendo_no_chao/east/frame_008.png"
+            ],
+            "north": [
+              "Idle/animations/Mexendo_no_chao/north/frame_000.png",
+              "Idle/animations/Mexendo_no_chao/north/frame_001.png",
+              "Idle/animations/Mexendo_no_chao/north/frame_002.png",
+              "Idle/animations/Mexendo_no_chao/north/frame_003.png",
+              "Idle/animations/Mexendo_no_chao/north/frame_004.png",
+              "Idle/animations/Mexendo_no_chao/north/frame_005.png",
+              "Idle/animations/Mexendo_no_chao/north/frame_006.png",
+              "Idle/animations/Mexendo_no_chao/north/frame_007.png",
+              "Idle/animations/Mexendo_no_chao/north/frame_008.png"
+            ]
+          },
+          "Sentando": {
+            "east": [
+              "Idle/animations/Sentando/east/frame_000.png",
+              "Idle/animations/Sentando/east/frame_001.png",
+              "Idle/animations/Sentando/east/frame_002.png",
+              "Idle/animations/Sentando/east/frame_003.png",
+              "Idle/animations/Sentando/east/frame_004.png",
+              "Idle/animations/Sentando/east/frame_005.png",
+              "Idle/animations/Sentando/east/frame_006.png",
+              "Idle/animations/Sentando/east/frame_007.png",
+              "Idle/animations/Sentando/east/frame_008.png"
+            ],
+            "south": [
+              "Idle/animations/Sentando/south/frame_000.png",
+              "Idle/animations/Sentando/south/frame_001.png",
+              "Idle/animations/Sentando/south/frame_002.png",
+              "Idle/animations/Sentando/south/frame_003.png",
+              "Idle/animations/Sentando/south/frame_004.png",
+              "Idle/animations/Sentando/south/frame_005.png",
+              "Idle/animations/Sentando/south/frame_006.png",
+              "Idle/animations/Sentando/south/frame_007.png",
+              "Idle/animations/Sentando/south/frame_008.png"
+            ],
+            "north": [
+              "Idle/animations/Sentando/north/frame_000.png",
+              "Idle/animations/Sentando/north/frame_001.png",
+              "Idle/animations/Sentando/north/frame_002.png",
+              "Idle/animations/Sentando/north/frame_003.png",
+              "Idle/animations/Sentando/north/frame_004.png",
+              "Idle/animations/Sentando/north/frame_005.png",
+              "Idle/animations/Sentando/north/frame_006.png",
+              "Idle/animations/Sentando/north/frame_007.png",
+              "Idle/animations/Sentando/north/frame_008.png"
+            ],
+            "west": [
+              "Idle/animations/Sentando/west/frame_000.png",
+              "Idle/animations/Sentando/west/frame_001.png",
+              "Idle/animations/Sentando/west/frame_002.png",
+              "Idle/animations/Sentando/west/frame_003.png",
+              "Idle/animations/Sentando/west/frame_004.png",
+              "Idle/animations/Sentando/west/frame_005.png",
+              "Idle/animations/Sentando/west/frame_006.png",
+              "Idle/animations/Sentando/west/frame_007.png",
+              "Idle/animations/Sentando/west/frame_008.png"
+            ]
+          },
+          "Caminhando_sem_agua": {
+            "east": [
+              "Idle/animations/Caminhando_sem_agua/east/frame_000.png",
+              "Idle/animations/Caminhando_sem_agua/east/frame_001.png",
+              "Idle/animations/Caminhando_sem_agua/east/frame_002.png",
+              "Idle/animations/Caminhando_sem_agua/east/frame_003.png",
+              "Idle/animations/Caminhando_sem_agua/east/frame_004.png",
+              "Idle/animations/Caminhando_sem_agua/east/frame_005.png",
+              "Idle/animations/Caminhando_sem_agua/east/frame_006.png",
+              "Idle/animations/Caminhando_sem_agua/east/frame_007.png",
+              "Idle/animations/Caminhando_sem_agua/east/frame_008.png"
+            ],
+            "west": [
+              "Idle/animations/Caminhando_sem_agua/west/frame_000.png",
+              "Idle/animations/Caminhando_sem_agua/west/frame_001.png",
+              "Idle/animations/Caminhando_sem_agua/west/frame_002.png",
+              "Idle/animations/Caminhando_sem_agua/west/frame_003.png",
+              "Idle/animations/Caminhando_sem_agua/west/frame_004.png",
+              "Idle/animations/Caminhando_sem_agua/west/frame_005.png",
+              "Idle/animations/Caminhando_sem_agua/west/frame_006.png",
+              "Idle/animations/Caminhando_sem_agua/west/frame_007.png",
+              "Idle/animations/Caminhando_sem_agua/west/frame_008.png"
+            ],
+            "south": [
+              "Idle/animations/Caminhando_sem_agua/south/frame_000.png",
+              "Idle/animations/Caminhando_sem_agua/south/frame_001.png",
+              "Idle/animations/Caminhando_sem_agua/south/frame_002.png",
+              "Idle/animations/Caminhando_sem_agua/south/frame_003.png",
+              "Idle/animations/Caminhando_sem_agua/south/frame_004.png",
+              "Idle/animations/Caminhando_sem_agua/south/frame_005.png",
+              "Idle/animations/Caminhando_sem_agua/south/frame_006.png",
+              "Idle/animations/Caminhando_sem_agua/south/frame_007.png",
+              "Idle/animations/Caminhando_sem_agua/south/frame_008.png"
+            ],
+            "north": [
+              "Idle/animations/Caminhando_sem_agua/north/frame_000.png",
+              "Idle/animations/Caminhando_sem_agua/north/frame_001.png",
+              "Idle/animations/Caminhando_sem_agua/north/frame_002.png",
+              "Idle/animations/Caminhando_sem_agua/north/frame_003.png",
+              "Idle/animations/Caminhando_sem_agua/north/frame_004.png",
+              "Idle/animations/Caminhando_sem_agua/north/frame_005.png",
+              "Idle/animations/Caminhando_sem_agua/north/frame_006.png",
+              "Idle/animations/Caminhando_sem_agua/north/frame_007.png",
+              "Idle/animations/Caminhando_sem_agua/north/frame_008.png"
+            ]
+          },
+          "Pegando_agua_com_as_maos": {
+            "south": [
+              "Idle/animations/Pegando_agua_com_as_maos/south/frame_000.png",
+              "Idle/animations/Pegando_agua_com_as_maos/south/frame_001.png",
+              "Idle/animations/Pegando_agua_com_as_maos/south/frame_002.png",
+              "Idle/animations/Pegando_agua_com_as_maos/south/frame_003.png",
+              "Idle/animations/Pegando_agua_com_as_maos/south/frame_004.png",
+              "Idle/animations/Pegando_agua_com_as_maos/south/frame_005.png",
+              "Idle/animations/Pegando_agua_com_as_maos/south/frame_006.png",
+              "Idle/animations/Pegando_agua_com_as_maos/south/frame_007.png",
+              "Idle/animations/Pegando_agua_com_as_maos/south/frame_008.png"
+            ],
+            "west": [
+              "Idle/animations/Pegando_agua_com_as_maos/west/frame_000.png",
+              "Idle/animations/Pegando_agua_com_as_maos/west/frame_001.png",
+              "Idle/animations/Pegando_agua_com_as_maos/west/frame_002.png",
+              "Idle/animations/Pegando_agua_com_as_maos/west/frame_003.png",
+              "Idle/animations/Pegando_agua_com_as_maos/west/frame_004.png",
+              "Idle/animations/Pegando_agua_com_as_maos/west/frame_005.png",
+              "Idle/animations/Pegando_agua_com_as_maos/west/frame_006.png",
+              "Idle/animations/Pegando_agua_com_as_maos/west/frame_007.png",
+              "Idle/animations/Pegando_agua_com_as_maos/west/frame_008.png"
+            ],
+            "east": [
+              "Idle/animations/Pegando_agua_com_as_maos/east/frame_000.png",
+              "Idle/animations/Pegando_agua_com_as_maos/east/frame_001.png",
+              "Idle/animations/Pegando_agua_com_as_maos/east/frame_002.png",
+              "Idle/animations/Pegando_agua_com_as_maos/east/frame_003.png",
+              "Idle/animations/Pegando_agua_com_as_maos/east/frame_004.png",
+              "Idle/animations/Pegando_agua_com_as_maos/east/frame_005.png",
+              "Idle/animations/Pegando_agua_com_as_maos/east/frame_006.png",
+              "Idle/animations/Pegando_agua_com_as_maos/east/frame_007.png",
+              "Idle/animations/Pegando_agua_com_as_maos/east/frame_008.png"
+            ],
+            "north": [
+              "Idle/animations/Pegando_agua_com_as_maos/north/frame_000.png",
+              "Idle/animations/Pegando_agua_com_as_maos/north/frame_001.png",
+              "Idle/animations/Pegando_agua_com_as_maos/north/frame_002.png",
+              "Idle/animations/Pegando_agua_com_as_maos/north/frame_003.png",
+              "Idle/animations/Pegando_agua_com_as_maos/north/frame_004.png",
+              "Idle/animations/Pegando_agua_com_as_maos/north/frame_005.png",
+              "Idle/animations/Pegando_agua_com_as_maos/north/frame_006.png",
+              "Idle/animations/Pegando_agua_com_as_maos/north/frame_007.png",
+              "Idle/animations/Pegando_agua_com_as_maos/north/frame_008.png"
+            ]
+          },
+          "Parado_sem_agua": {
+            "south": [
+              "Idle/animations/Parado_sem_agua/south/frame_000.png",
+              "Idle/animations/Parado_sem_agua/south/frame_001.png",
+              "Idle/animations/Parado_sem_agua/south/frame_002.png",
+              "Idle/animations/Parado_sem_agua/south/frame_003.png",
+              "Idle/animations/Parado_sem_agua/south/frame_004.png",
+              "Idle/animations/Parado_sem_agua/south/frame_005.png",
+              "Idle/animations/Parado_sem_agua/south/frame_006.png",
+              "Idle/animations/Parado_sem_agua/south/frame_007.png",
+              "Idle/animations/Parado_sem_agua/south/frame_008.png"
+            ],
+            "west": [
+              "Idle/animations/Parado_sem_agua/west/frame_000.png",
+              "Idle/animations/Parado_sem_agua/west/frame_001.png",
+              "Idle/animations/Parado_sem_agua/west/frame_002.png",
+              "Idle/animations/Parado_sem_agua/west/frame_003.png",
+              "Idle/animations/Parado_sem_agua/west/frame_004.png",
+              "Idle/animations/Parado_sem_agua/west/frame_005.png",
+              "Idle/animations/Parado_sem_agua/west/frame_006.png",
+              "Idle/animations/Parado_sem_agua/west/frame_007.png",
+              "Idle/animations/Parado_sem_agua/west/frame_008.png"
+            ],
+            "east": [
+              "Idle/animations/Parado_sem_agua/east/frame_000.png",
+              "Idle/animations/Parado_sem_agua/east/frame_001.png",
+              "Idle/animations/Parado_sem_agua/east/frame_002.png",
+              "Idle/animations/Parado_sem_agua/east/frame_003.png",
+              "Idle/animations/Parado_sem_agua/east/frame_004.png",
+              "Idle/animations/Parado_sem_agua/east/frame_005.png",
+              "Idle/animations/Parado_sem_agua/east/frame_006.png",
+              "Idle/animations/Parado_sem_agua/east/frame_007.png",
+              "Idle/animations/Parado_sem_agua/east/frame_008.png"
+            ],
+            "north": [
+              "Idle/animations/Parado_sem_agua/north/frame_000.png",
+              "Idle/animations/Parado_sem_agua/north/frame_001.png",
+              "Idle/animations/Parado_sem_agua/north/frame_002.png",
+              "Idle/animations/Parado_sem_agua/north/frame_003.png",
+              "Idle/animations/Parado_sem_agua/north/frame_004.png",
+              "Idle/animations/Parado_sem_agua/north/frame_005.png",
+              "Idle/animations/Parado_sem_agua/north/frame_006.png",
+              "Idle/animations/Parado_sem_agua/north/frame_007.png",
+              "Idle/animations/Parado_sem_agua/north/frame_008.png"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "character": {
+        "id": "cf670c88-1dc2-4bee-af3f-b4764fce2852",
+        "name": "Carregando Pedra",
+        "prompt": "tiny friendly stone golem apprentice, small and stocky, standing upright, front view, cozy farm game pixel art.\ncompact rounded-rectangle stone body, big rounded dome head sunk slightly into the shoulders,\nshort thick arms held together in front of the body, both hands cupped together carrying a small load, short stubby legs, feet together.\nlumpy irregular rocky outline with small moss tufts on top of the head and shoulders, a few thin cracks.\ntwo tiny dark dot eyes, no mouth, calm and curious.\na small round dark brown core in the center of the chest with a thin dark ring around it.\ngray stone colors (#4A4740 shadow, #8A867A base, #B8B3A4 highlight), moss green #5E7A3A,\ncore #5A3A1A, dark colored outline, light from top-left.\nno horns, no spikes, no claws, no glowing eyes, no weapon, no tools,\nnot a brute, no wide stance, arms not spread, not hunched, not a pile of rocks",
+        "size": {
+          "width": 64,
+          "height": 64
+        },
+        "template_id": "mannequin",
+        "directions": 8,
+        "view": "high top-down",
+        "created_at": "2026-12-02T18:19:43.019685+00:00"
+      },
+      "folder": "Carregando_Pedra",
+      "frames": {
+        "rotations": {
+          "south": "Carregando_Pedra/rotations/south.png",
+          "south-east": "Carregando_Pedra/rotations/south-east.png",
+          "east": "Carregando_Pedra/rotations/east.png",
+          "north-east": "Carregando_Pedra/rotations/north-east.png",
+          "north": "Carregando_Pedra/rotations/north.png",
+          "north-west": "Carregando_Pedra/rotations/north-west.png",
+          "west": "Carregando_Pedra/rotations/west.png",
+          "south-west": "Carregando_Pedra/rotations/south-west.png"
+        },
+        "animations": {}
+      }
+    },
+    {
+      "character": {
+        "id": "30574a13-5962-4ae2-afef-98bcab4a2047",
+        "name": "Carrying water with",
+        "prompt": "tiny friendly stone golem apprentice, small and stocky, standing upright, front view, cozy farm game pixel art.\ncompact rounded-rectangle stone body, big rounded dome head sunk slightly into the shoulders,\nshort thick arms held together in front of the body, both hands cupped together carrying a small pool of water with pale blue highlights, short stubby legs, feet together.\nlumpy irregular rocky outline with small moss tufts on top of the head and shoulders, a few thin cracks.\ntwo tiny dark dot eyes, no mouth, calm and curious.\na small round dark brown core in the center of the chest with a thin dark ring around it.\ngray stone colors (#4A4740 shadow, #8A867A base, #B8B3A4 highlight), moss green #5E7A3A,\ncore #5A3A1A, dark colored outline, light from top-left.\nno horns, no spikes, no claws, no glowing eyes, no weapon, no tools,\nnot a brute, no wide stance, arms not spread, not hunched, not a pile of rocks",
+        "size": {
+          "width": 64,
+          "height": 64
+        },
+        "template_id": "mannequin",
+        "directions": 8,
+        "view": "high top-down",
+        "created_at": "2026-12-02T18:45:43.400886+00:00"
+      },
+      "folder": "Carrying_water_with",
+      "frames": {
+        "rotations": {
+          "south": "Carrying_water_with/rotations/south.png",
+          "south-east": "Carrying_water_with/rotations/south-east.png",
+          "east": "Carrying_water_with/rotations/east.png",
+          "north-east": "Carrying_water_with/rotations/north-east.png",
+          "north": "Carrying_water_with/rotations/north.png",
+          "north-west": "Carrying_water_with/rotations/north-west.png",
+          "west": "Carrying_water_with/rotations/west.png",
+          "south-west": "Carrying_water_with/rotations/south-west.png"
+        },
+        "animations": {}
+      }
+    },
+    {
+      "character": {
+        "id": "8333d357-58b9-4e66-bbea-735d32ed5377",
+        "name": "\u00c1gua nas m\u00e3os em concha",
+        "prompt": "tiny friendly stone golem apprentice, small and stocky, standing upright, front view, cozy farm game pixel art.\ncompact rounded-rectangle stone body, big rounded dome head sunk slightly into the shoulders,\nshort thick arms held together in front of the body, both palms facing upward and touching, fingers wrapping under a small muted pale blue pool of water resting inside the joined hands, short stubby legs, feet together.\nlumpy irregular rocky outline with small moss tufts on top of the head and shoulders, a few thin cracks.\ntwo tiny dark dot eyes, no mouth, calm and curious.\na small round dark brown core in the center of the chest with a thin dark ring around it.\ngray stone colors (#4A4740 shadow, #8A867A base, #B8B3A4 highlight), moss green #5E7A3A,\ncore #5A3A1A, dark colored outline, light from top-left.\nno horns, no spikes, no claws, no glowing eyes, no weapon, no tools,\nnot a brute, no wide stance, arms not spread, not hunched, not a pile of rocks",
+        "size": {
+          "width": 64,
+          "height": 64
+        },
+        "template_id": "mannequin",
+        "directions": 8,
+        "view": "high top-down",
+        "created_at": "2026-12-02T19:01:03.214925+00:00"
+      },
+      "folder": "Agua_nas_maos_em_concha",
+      "frames": {
+        "rotations": {
+          "south": "Agua_nas_maos_em_concha/rotations/south.png",
+          "south-east": "Agua_nas_maos_em_concha/rotations/south-east.png",
+          "east": "Agua_nas_maos_em_concha/rotations/east.png",
+          "north-east": "Agua_nas_maos_em_concha/rotations/north-east.png",
+          "north": "Agua_nas_maos_em_concha/rotations/north.png",
+          "north-west": "Agua_nas_maos_em_concha/rotations/north-west.png",
+          "west": "Agua_nas_maos_em_concha/rotations/west.png",
+          "south-west": "Agua_nas_maos_em_concha/rotations/south-west.png"
+        },
+        "animations": {}
+      }
+    },
+    {
+      "character": {
+        "id": "a4389e58-233d-4887-8036-fc331ec98ce3",
+        "name": "\u00c1gua nas palmas juntas",
+        "prompt": "tiny friendly stone golem apprentice, small and stocky, standing upright, front view, cozy farm game pixel art.\ncompact rounded-rectangle stone body, big rounded dome head sunk slightly into the shoulders,\nshort thick arms with stone hands cupped together at the front of the body, holding a small amount of pale blue water in the palms, short stubby legs, feet together.\nlumpy irregular rocky outline with small moss tufts on top of the head and shoulders, a few thin cracks.\ntwo tiny dark dot eyes, no mouth, calm and curious.\na small round dark brown core in the center of the chest with a thin dark ring around it.\ngray stone colors (#4A4740 shadow, #8A867A base, #B8B3A4 highlight), moss green #5E7A3A,\ncore #5A3A1A, pale blue water, dark colored outline, light from top-left.\nno horns, no spikes, no claws, no glowing eyes, no weapon, no tools,\nnot a brute, no wide stance, arms not spread, not hunched, not a pile of rocks",
+        "size": {
+          "width": 64,
+          "height": 64
+        },
+        "template_id": "mannequin",
+        "directions": 8,
+        "view": "high top-down",
+        "created_at": "2026-12-02T21:53:53.653456+00:00"
+      },
+      "folder": "Agua_nas_palmas_juntas",
+      "frames": {
+        "rotations": {
+          "south": "Agua_nas_palmas_juntas/rotations/south.png",
+          "south-east": "Agua_nas_palmas_juntas/rotations/south-east.png",
+          "east": "Agua_nas_palmas_juntas/rotations/east.png",
+          "north-east": "Agua_nas_palmas_juntas/rotations/north-east.png",
+          "north": "Agua_nas_palmas_juntas/rotations/north.png",
+          "north-west": "Agua_nas_palmas_juntas/rotations/north-west.png",
+          "west": "Agua_nas_palmas_juntas/rotations/west.png",
+          "south-west": "Agua_nas_palmas_juntas/rotations/south-west.png"
+        },
+        "animations": {
+          "Regando_parcialmente_-_agua_nas_maos": {
+            "south": [
+              "Agua_nas_palmas_juntas/animations/Regando_parcialmente_-_agua_nas_maos/south/frame_000.png",
+              "Agua_nas_palmas_juntas/animations/Regando_parcialmente_-_agua_nas_maos/south/frame_001.png",
+              "Agua_nas_palmas_juntas/animations/Regando_parcialmente_-_agua_nas_maos/south/frame_002.png",
+              "Agua_nas_palmas_juntas/animations/Regando_parcialmente_-_agua_nas_maos/south/frame_003.png",
+              "Agua_nas_palmas_juntas/animations/Regando_parcialmente_-_agua_nas_maos/south/frame_004.png",
+              "Agua_nas_palmas_juntas/animations/Regando_parcialmente_-_agua_nas_maos/south/frame_005.png",
+              "Agua_nas_palmas_juntas/animations/Regando_parcialmente_-_agua_nas_maos/south/frame_006.png",
+              "Agua_nas_palmas_juntas/animations/Regando_parcialmente_-_agua_nas_maos/south/frame_007.png",
+              "Agua_nas_palmas_juntas/animations/Regando_parcialmente_-_agua_nas_maos/south/frame_008.png"
+            ],
+            "east": [
+              "Agua_nas_palmas_juntas/animations/Regando_parcialmente_-_agua_nas_maos/east/frame_000.png",
+              "Agua_nas_palmas_juntas/animations/Regando_parcialmente_-_agua_nas_maos/east/frame_001.png",
+              "Agua_nas_palmas_juntas/animations/Regando_parcialmente_-_agua_nas_maos/east/frame_002.png",
+              "Agua_nas_palmas_juntas/animations/Regando_parcialmente_-_agua_nas_maos/east/frame_003.png",
+              "Agua_nas_palmas_juntas/animations/Regando_parcialmente_-_agua_nas_maos/east/frame_004.png",
+              "Agua_nas_palmas_juntas/animations/Regando_parcialmente_-_agua_nas_maos/east/frame_005.png",
+              "Agua_nas_palmas_juntas/animations/Regando_parcialmente_-_agua_nas_maos/east/frame_006.png",
+              "Agua_nas_palmas_juntas/animations/Regando_parcialmente_-_agua_nas_maos/east/frame_007.png",
+              "Agua_nas_palmas_juntas/animations/Regando_parcialmente_-_agua_nas_maos/east/frame_008.png"
+            ],
+            "west": [
+              "Agua_nas_palmas_juntas/animations/Regando_parcialmente_-_agua_nas_maos/west/frame_000.png",
+              "Agua_nas_palmas_juntas/animations/Regando_parcialmente_-_agua_nas_maos/west/frame_001.png",
+              "Agua_nas_palmas_juntas/animations/Regando_parcialmente_-_agua_nas_maos/west/frame_002.png",
+              "Agua_nas_palmas_juntas/animations/Regando_parcialmente_-_agua_nas_maos/west/frame_003.png",
+              "Agua_nas_palmas_juntas/animations/Regando_parcialmente_-_agua_nas_maos/west/frame_004.png",
+              "Agua_nas_palmas_juntas/animations/Regando_parcialmente_-_agua_nas_maos/west/frame_005.png",
+              "Agua_nas_palmas_juntas/animations/Regando_parcialmente_-_agua_nas_maos/west/frame_006.png",
+              "Agua_nas_palmas_juntas/animations/Regando_parcialmente_-_agua_nas_maos/west/frame_007.png",
+              "Agua_nas_palmas_juntas/animations/Regando_parcialmente_-_agua_nas_maos/west/frame_008.png"
+            ],
+            "north": [
+              "Agua_nas_palmas_juntas/animations/Regando_parcialmente_-_agua_nas_maos/north/frame_000.png",
+              "Agua_nas_palmas_juntas/animations/Regando_parcialmente_-_agua_nas_maos/north/frame_001.png",
+              "Agua_nas_palmas_juntas/animations/Regando_parcialmente_-_agua_nas_maos/north/frame_002.png",
+              "Agua_nas_palmas_juntas/animations/Regando_parcialmente_-_agua_nas_maos/north/frame_003.png",
+              "Agua_nas_palmas_juntas/animations/Regando_parcialmente_-_agua_nas_maos/north/frame_004.png",
+              "Agua_nas_palmas_juntas/animations/Regando_parcialmente_-_agua_nas_maos/north/frame_005.png",
+              "Agua_nas_palmas_juntas/animations/Regando_parcialmente_-_agua_nas_maos/north/frame_006.png",
+              "Agua_nas_palmas_juntas/animations/Regando_parcialmente_-_agua_nas_maos/north/frame_007.png",
+              "Agua_nas_palmas_juntas/animations/Regando_parcialmente_-_agua_nas_maos/north/frame_008.png"
+            ]
+          },
+          "Regando_com_as_maos": {
+            "south": [
+              "Agua_nas_palmas_juntas/animations/Regando_com_as_maos/south/frame_000.png",
+              "Agua_nas_palmas_juntas/animations/Regando_com_as_maos/south/frame_001.png",
+              "Agua_nas_palmas_juntas/animations/Regando_com_as_maos/south/frame_002.png",
+              "Agua_nas_palmas_juntas/animations/Regando_com_as_maos/south/frame_003.png",
+              "Agua_nas_palmas_juntas/animations/Regando_com_as_maos/south/frame_004.png",
+              "Agua_nas_palmas_juntas/animations/Regando_com_as_maos/south/frame_005.png",
+              "Agua_nas_palmas_juntas/animations/Regando_com_as_maos/south/frame_006.png",
+              "Agua_nas_palmas_juntas/animations/Regando_com_as_maos/south/frame_007.png",
+              "Agua_nas_palmas_juntas/animations/Regando_com_as_maos/south/frame_008.png"
+            ],
+            "east": [
+              "Agua_nas_palmas_juntas/animations/Regando_com_as_maos/east/frame_000.png",
+              "Agua_nas_palmas_juntas/animations/Regando_com_as_maos/east/frame_001.png",
+              "Agua_nas_palmas_juntas/animations/Regando_com_as_maos/east/frame_002.png",
+              "Agua_nas_palmas_juntas/animations/Regando_com_as_maos/east/frame_003.png",
+              "Agua_nas_palmas_juntas/animations/Regando_com_as_maos/east/frame_004.png",
+              "Agua_nas_palmas_juntas/animations/Regando_com_as_maos/east/frame_005.png",
+              "Agua_nas_palmas_juntas/animations/Regando_com_as_maos/east/frame_006.png",
+              "Agua_nas_palmas_juntas/animations/Regando_com_as_maos/east/frame_007.png",
+              "Agua_nas_palmas_juntas/animations/Regando_com_as_maos/east/frame_008.png"
+            ],
+            "north": [
+              "Agua_nas_palmas_juntas/animations/Regando_com_as_maos/north/frame_000.png",
+              "Agua_nas_palmas_juntas/animations/Regando_com_as_maos/north/frame_001.png",
+              "Agua_nas_palmas_juntas/animations/Regando_com_as_maos/north/frame_002.png",
+              "Agua_nas_palmas_juntas/animations/Regando_com_as_maos/north/frame_003.png",
+              "Agua_nas_palmas_juntas/animations/Regando_com_as_maos/north/frame_004.png",
+              "Agua_nas_palmas_juntas/animations/Regando_com_as_maos/north/frame_005.png",
+              "Agua_nas_palmas_juntas/animations/Regando_com_as_maos/north/frame_006.png",
+              "Agua_nas_palmas_juntas/animations/Regando_com_as_maos/north/frame_007.png",
+              "Agua_nas_palmas_juntas/animations/Regando_com_as_maos/north/frame_008.png"
+            ],
+            "west": [
+              "Agua_nas_palmas_juntas/animations/Regando_com_as_maos/west/frame_000.png",
+              "Agua_nas_palmas_juntas/animations/Regando_com_as_maos/west/frame_001.png",
+              "Agua_nas_palmas_juntas/animations/Regando_com_as_maos/west/frame_002.png",
+              "Agua_nas_palmas_juntas/animations/Regando_com_as_maos/west/frame_003.png",
+              "Agua_nas_palmas_juntas/animations/Regando_com_as_maos/west/frame_004.png",
+              "Agua_nas_palmas_juntas/animations/Regando_com_as_maos/west/frame_005.png",
+              "Agua_nas_palmas_juntas/animations/Regando_com_as_maos/west/frame_006.png",
+              "Agua_nas_palmas_juntas/animations/Regando_com_as_maos/west/frame_007.png",
+              "Agua_nas_palmas_juntas/animations/Regando_com_as_maos/west/frame_008.png"
+            ]
+          },
+          "Andando_com_agua_nas_maos": {
+            "north": [
+              "Agua_nas_palmas_juntas/animations/Andando_com_agua_nas_maos/north/frame_000.png",
+              "Agua_nas_palmas_juntas/animations/Andando_com_agua_nas_maos/north/frame_001.png",
+              "Agua_nas_palmas_juntas/animations/Andando_com_agua_nas_maos/north/frame_002.png",
+              "Agua_nas_palmas_juntas/animations/Andando_com_agua_nas_maos/north/frame_003.png",
+              "Agua_nas_palmas_juntas/animations/Andando_com_agua_nas_maos/north/frame_004.png",
+              "Agua_nas_palmas_juntas/animations/Andando_com_agua_nas_maos/north/frame_005.png",
+              "Agua_nas_palmas_juntas/animations/Andando_com_agua_nas_maos/north/frame_006.png",
+              "Agua_nas_palmas_juntas/animations/Andando_com_agua_nas_maos/north/frame_007.png",
+              "Agua_nas_palmas_juntas/animations/Andando_com_agua_nas_maos/north/frame_008.png"
+            ],
+            "east": [
+              "Agua_nas_palmas_juntas/animations/Andando_com_agua_nas_maos/east/frame_000.png",
+              "Agua_nas_palmas_juntas/animations/Andando_com_agua_nas_maos/east/frame_001.png",
+              "Agua_nas_palmas_juntas/animations/Andando_com_agua_nas_maos/east/frame_002.png",
+              "Agua_nas_palmas_juntas/animations/Andando_com_agua_nas_maos/east/frame_003.png",
+              "Agua_nas_palmas_juntas/animations/Andando_com_agua_nas_maos/east/frame_004.png",
+              "Agua_nas_palmas_juntas/animations/Andando_com_agua_nas_maos/east/frame_005.png",
+              "Agua_nas_palmas_juntas/animations/Andando_com_agua_nas_maos/east/frame_006.png",
+              "Agua_nas_palmas_juntas/animations/Andando_com_agua_nas_maos/east/frame_007.png",
+              "Agua_nas_palmas_juntas/animations/Andando_com_agua_nas_maos/east/frame_008.png"
+            ],
+            "west": [
+              "Agua_nas_palmas_juntas/animations/Andando_com_agua_nas_maos/west/frame_000.png",
+              "Agua_nas_palmas_juntas/animations/Andando_com_agua_nas_maos/west/frame_001.png",
+              "Agua_nas_palmas_juntas/animations/Andando_com_agua_nas_maos/west/frame_002.png",
+              "Agua_nas_palmas_juntas/animations/Andando_com_agua_nas_maos/west/frame_003.png",
+              "Agua_nas_palmas_juntas/animations/Andando_com_agua_nas_maos/west/frame_004.png",
+              "Agua_nas_palmas_juntas/animations/Andando_com_agua_nas_maos/west/frame_005.png",
+              "Agua_nas_palmas_juntas/animations/Andando_com_agua_nas_maos/west/frame_006.png",
+              "Agua_nas_palmas_juntas/animations/Andando_com_agua_nas_maos/west/frame_007.png",
+              "Agua_nas_palmas_juntas/animations/Andando_com_agua_nas_maos/west/frame_008.png"
+            ],
+            "south": [
+              "Agua_nas_palmas_juntas/animations/Andando_com_agua_nas_maos/south/frame_000.png",
+              "Agua_nas_palmas_juntas/animations/Andando_com_agua_nas_maos/south/frame_001.png",
+              "Agua_nas_palmas_juntas/animations/Andando_com_agua_nas_maos/south/frame_002.png",
+              "Agua_nas_palmas_juntas/animations/Andando_com_agua_nas_maos/south/frame_003.png",
+              "Agua_nas_palmas_juntas/animations/Andando_com_agua_nas_maos/south/frame_004.png",
+              "Agua_nas_palmas_juntas/animations/Andando_com_agua_nas_maos/south/frame_005.png",
+              "Agua_nas_palmas_juntas/animations/Andando_com_agua_nas_maos/south/frame_006.png",
+              "Agua_nas_palmas_juntas/animations/Andando_com_agua_nas_maos/south/frame_007.png",
+              "Agua_nas_palmas_juntas/animations/Andando_com_agua_nas_maos/south/frame_008.png"
+            ]
+          },
+          "Parado_com_agua_nas_maos": {
+            "north": [
+              "Agua_nas_palmas_juntas/animations/Parado_com_agua_nas_maos/north/frame_000.png",
+              "Agua_nas_palmas_juntas/animations/Parado_com_agua_nas_maos/north/frame_001.png",
+              "Agua_nas_palmas_juntas/animations/Parado_com_agua_nas_maos/north/frame_002.png",
+              "Agua_nas_palmas_juntas/animations/Parado_com_agua_nas_maos/north/frame_003.png",
+              "Agua_nas_palmas_juntas/animations/Parado_com_agua_nas_maos/north/frame_004.png",
+              "Agua_nas_palmas_juntas/animations/Parado_com_agua_nas_maos/north/frame_005.png",
+              "Agua_nas_palmas_juntas/animations/Parado_com_agua_nas_maos/north/frame_006.png",
+              "Agua_nas_palmas_juntas/animations/Parado_com_agua_nas_maos/north/frame_007.png",
+              "Agua_nas_palmas_juntas/animations/Parado_com_agua_nas_maos/north/frame_008.png"
+            ],
+            "west": [
+              "Agua_nas_palmas_juntas/animations/Parado_com_agua_nas_maos/west/frame_000.png",
+              "Agua_nas_palmas_juntas/animations/Parado_com_agua_nas_maos/west/frame_001.png",
+              "Agua_nas_palmas_juntas/animations/Parado_com_agua_nas_maos/west/frame_002.png",
+              "Agua_nas_palmas_juntas/animations/Parado_com_agua_nas_maos/west/frame_003.png",
+              "Agua_nas_palmas_juntas/animations/Parado_com_agua_nas_maos/west/frame_004.png",
+              "Agua_nas_palmas_juntas/animations/Parado_com_agua_nas_maos/west/frame_005.png",
+              "Agua_nas_palmas_juntas/animations/Parado_com_agua_nas_maos/west/frame_006.png",
+              "Agua_nas_palmas_juntas/animations/Parado_com_agua_nas_maos/west/frame_007.png",
+              "Agua_nas_palmas_juntas/animations/Parado_com_agua_nas_maos/west/frame_008.png"
+            ],
+            "east": [
+              "Agua_nas_palmas_juntas/animations/Parado_com_agua_nas_maos/east/frame_000.png",
+              "Agua_nas_palmas_juntas/animations/Parado_com_agua_nas_maos/east/frame_001.png",
+              "Agua_nas_palmas_juntas/animations/Parado_com_agua_nas_maos/east/frame_002.png",
+              "Agua_nas_palmas_juntas/animations/Parado_com_agua_nas_maos/east/frame_003.png",
+              "Agua_nas_palmas_juntas/animations/Parado_com_agua_nas_maos/east/frame_004.png",
+              "Agua_nas_palmas_juntas/animations/Parado_com_agua_nas_maos/east/frame_005.png",
+              "Agua_nas_palmas_juntas/animations/Parado_com_agua_nas_maos/east/frame_006.png",
+              "Agua_nas_palmas_juntas/animations/Parado_com_agua_nas_maos/east/frame_007.png",
+              "Agua_nas_palmas_juntas/animations/Parado_com_agua_nas_maos/east/frame_008.png"
+            ],
+            "south": [
+              "Agua_nas_palmas_juntas/animations/Parado_com_agua_nas_maos/south/frame_000.png",
+              "Agua_nas_palmas_juntas/animations/Parado_com_agua_nas_maos/south/frame_001.png",
+              "Agua_nas_palmas_juntas/animations/Parado_com_agua_nas_maos/south/frame_002.png",
+              "Agua_nas_palmas_juntas/animations/Parado_com_agua_nas_maos/south/frame_003.png",
+              "Agua_nas_palmas_juntas/animations/Parado_com_agua_nas_maos/south/frame_004.png",
+              "Agua_nas_palmas_juntas/animations/Parado_com_agua_nas_maos/south/frame_005.png",
+              "Agua_nas_palmas_juntas/animations/Parado_com_agua_nas_maos/south/frame_006.png",
+              "Agua_nas_palmas_juntas/animations/Parado_com_agua_nas_maos/south/frame_007.png",
+              "Agua_nas_palmas_juntas/animations/Parado_com_agua_nas_maos/south/frame_008.png"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "character": {
+        "id": "01f1c6f2-5b1e-42c8-8ba2-f09dd2881ea1",
+        "name": "Sentado descansando",
+        "prompt": "tiny friendly stone golem apprentice, small and stocky, standing upright, front view, cozy farm game pixel art.\ncompact rounded-rectangle stone body, big rounded dome head sunk slightly into the shoulders,\nshort thick arms resting close to the sides of the body, short stubby legs, feet together.\nlumpy irregular rocky outline with small moss tufts on top of the head and shoulders, a few thin cracks.\ntwo tiny dark dot eyes, no mouth, calm and curious.\na small round dark brown core in the center of the chest with a thin dark ring around it.\ngray stone colors (#4A4740 shadow, #8A867A base, #B8B3A4 highlight), moss green #5E7A3A,\ncore #5A3A1A, dark colored outline, light from top-left.\nno horns, no spikes, no claws, no glowing eyes, no weapon, no tools,\nnot a brute, no wide stance, arms not spread, not hunched, not a pile of rocks",
+        "size": {
+          "width": 64,
+          "height": 64
+        },
+        "template_id": "mannequin",
+        "directions": 8,
+        "view": "high top-down",
+        "created_at": "2026-12-04T11:09:34.333994+00:00"
+      },
+      "folder": "Sentado_descansando",
+      "frames": {
+        "rotations": {
+          "south": "Sentado_descansando/rotations/south.png",
+          "south-east": "Sentado_descansando/rotations/south-east.png",
+          "east": "Sentado_descansando/rotations/east.png",
+          "north-east": "Sentado_descansando/rotations/north-east.png",
+          "north": "Sentado_descansando/rotations/north.png",
+          "north-west": "Sentado_descansando/rotations/north-west.png",
+          "west": "Sentado_descansando/rotations/west.png",
+          "south-west": "Sentado_descansando/rotations/south-west.png"
+        },
+        "animations": {
+          "Sentado_descansando": {
+            "south": [
+              "Sentado_descansando/animations/Sentado_descansando/south/frame_000.png",
+              "Sentado_descansando/animations/Sentado_descansando/south/frame_001.png",
+              "Sentado_descansando/animations/Sentado_descansando/south/frame_002.png",
+              "Sentado_descansando/animations/Sentado_descansando/south/frame_003.png",
+              "Sentado_descansando/animations/Sentado_descansando/south/frame_004.png",
+              "Sentado_descansando/animations/Sentado_descansando/south/frame_005.png",
+              "Sentado_descansando/animations/Sentado_descansando/south/frame_006.png",
+              "Sentado_descansando/animations/Sentado_descansando/south/frame_007.png",
+              "Sentado_descansando/animations/Sentado_descansando/south/frame_008.png"
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "export_version": "3.1",
+  "export_date": "2026-12-04T11:35:10.536245"
+}

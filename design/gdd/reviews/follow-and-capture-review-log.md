@@ -1,0 +1,44 @@
+# Review Log — follow-and-capture.md
+
+## Review — 2026-12-03 — Verdict: NEEDS REVISION
+Review mode: full · Workflow: full
+Scope signal: L
+Specialists: game-designer, systems-designer, network-programmer, gameplay-programmer, qa-lead, creative-director (senior)
+Blocking items: 13 | Recommended: 11
+Summary: First review. The architecture holds (Seguindo history, host change journal, validation pipeline, session) and every user decision is respected, but the authorship machinery is not yet exact: the reach is taken from the demonstrator's tool and applied to everyone, a local proof can claim another player's change on the same tick (host and split-screen skip the position check), the host keeps no position history for the change tick, and a Bottomless can never proves watering. Three experience fixes (action button vs harvest/chest, "!" reused for starting Follow, no style example for a golem without area) and broken fixtures must land, and three border contradictions with the contract and locomotion must be settled. CD-GDD-ALIGN re-stamped CONCERNS: APPROVED when blocking 1–9 are resolved and 11–13 are settled jointly with the sibling documents.
+Prior verdict resolved: First review
+Findings:
+- [BLOCKING] FC1, O3, Tuning Knobs (`tool_reach`): reach must be per player and per tool use (the exact tile set from charge used, facing and tool tile; `Tool.tilesAffected`, `GetToolLocation` exist in the DLL, behaviour not verified), not a radius from the demonstrator's can tier applied to every other player q
+- [BLOCKING] O3, O6 step 4, FC2, edge cases 4–5: a local proof ("the can lost water", also on a wet tile) can match another player's dry-to-wet change in the same window; host and split-screen events skip FC1; O3 "uma prova casa com todas as mudanças" contradicts FC2 "no máximo um par" (AC-FC-12 cannot pass both). One proof, the tile the tool hit; FC1 also for local events
+- [BLOCKING] FC1, S2a, O5: no per-player position history; authorship and the demonstrator snapshot need every player's tile and facing at t_mudança, up to `observation_max_age_ticks` back; store them in each journal entry
+- [BLOCKING] O2, O7: the Bottomless watering can (1.6 enchantment; `IsBottomless`/`isBottomless` verified in the DLL, behaviour not verified) never loses water, so `Water` and `Refill` can never be proven and A1 is silently unteachable; needs another proof and an edge case
+- [BLOCKING] O5 vs F8 and edge case 3: the journal is a per-tick state diff that starts when the first golem enters Seguindo, so a watering on the entry tick has no previous state and is not recorded, against "a entrada conta"
+- [BLOCKING] O5 vs FC3, AC-FC-5, AC-FC-6: same-tick order undefined (journal expiry "A depois" vs FC3 "≤ A"; return vs counter at the limit; t₀ of AC-FC-5); fix the order expire/validate/enter/exit and pin the boundary ACs
+- [BLOCKING] F1, F4.1: the action button also hand-harvests and opens chests; with the golem within 2 tiles a click meant for the crop or chest toggles Follow mid-lesson; the world object wins, suppress vanilla only on a golem hit (`Helper.Input.Suppress`), hit box from the 2x sprite; add an AC
+- [BLOCKING] Visual/Audio "Começar a seguir" vs S6: the "!" is used when Follow starts, but S6 says it always means "learned something new"; use another emote to start Follow
+- [BLOCKING] S2d, S3, edge case 18: a newly built golem has no area, so its whole first lesson produces no style example; keep the demonstrations and convert them when an area exists, or use a provisional area
+- [BLOCKING] Fixtures, AC-FC-17/18/23/24/25: `fazenda-teste` has no crop at (14,8) (AC-FC-23 yields NoChange), no excluded chest, no water tiles for the lake, no turnips or golem with A1 and not A3, and AC-FC-18's event at 105 has no tile
+- [BLOCKING] Border with the contract, AC-25f: "evento recebido enquanto o golem segue outro jogador → descartado" and the 10.000-tick case ("recebido enquanto o golem segue esse farmhand … a idade é medida pelo recebimento") judge at receipt, against F8, O6 and edge case 23 (t_mudança); fix on the contract side and add a takeover AC here
+- [BLOCKING] Border with the contract, States table row Seguindo ("Sai para Pedida, ou Em execução (imitação) … de volta a Seguindo"): contradicts F7, the Seguindo/imitando sub-state and contract rule 11a
+- [BLOCKING] Border with locomotion, L7a/AC-L10 vs S5: a stretch ending at an action has its destination at "o ponto de ação dela" in L7a and at "o tile em que o demonstrador estava em t_mudança" in S5 (not always an action point); pick one in both documents
+- [RECOMMENDED] Dependencies, "Mudanças que este documento pede a outros": add `followedPlayerId` (not in the contract summary nor AC-25d; a takeover must push a summary), the id (playerId, sessionNonce, seq) vs the contract's "jogador + número de sequência", the 5th journal type, every use of `observation_max_age_ticks`; take the sender from `FromPlayerID`; empty the duplicate-id set
+- [RECOMMENDED] Edge case 14: a golem up to 30 s off-screen beyond the leash still gets the "!" and the HUD message; require dist ≤ `follow_leash_tiles` (`NotWatching`, counted)
+- [RECOMMENDED] Edge case 8, FC-OQ-3: scythe-only crops (`CropData.HarvestMethod {Grab, Scythe}` verified in the DLL) never teach A2 and scythe drops arrive beyond W; proof = local scythe swing covering the tile; edge case 9 (full inventory) may be "harvest refused", not "ownerless"; regrow detection by a "mature" predicate
+- [RECOMMENDED] O2 Store, FC1: chest mutex as author; merged stacks (`QuantityChanged`, verified in SMAPI docs) → match net (id, quality); `ItemGrabMenu.sourceItem` (verified) for the local proof; in solo the "!" is shown under the chest menu → queue it until the menu closes
+- [RECOMMENDED] Open Questions: verify before the system 11 story: UpdateTicked during the solo chest pause; `World.ChestInventoryChanged` on the host for farmhand changes (the event carries no author); farmhand inventory sync; count the host tick only on screen 0 in split-screen; split-screen on a farmhand machine is remote
+- [RECOMMENDED] O2, S2c, UI: watering a wet tile, rain or sprinklers fail silently (give a reaction or a one-time hint); Refill unlocks A1 with the text "viu você regar" (needs its own text; missing from the UI list); farmhand Refill uses the delayed facing (match on player and time)
+- [RECOMMENDED] S2e / contract 11a: imitation within radius 3 eats the tiles the player is about to water and bends the recorded order; `wait` in the first imitation makes "ele tenta" a coin flip
+- [RECOMMENDED] S2d, S6: no distinct signal when a demonstration became a style example (outside area or charged looks the same)
+- [RECOMMENDED] S2a, O8, S2b, S2f, S4: S2a only needs to be exact for style; O8 "passed O6 steps 1–5"; the matcher's no-area pass and its owner (contract says 18 uses it, F&C says 12 calls it); S2f adds one Action mark per golem to the shared recording (zero-length stretches); process each player's events in seq order; FC7 does not count "ficar" examples
+- [RECOMMENDED] Acceptance Criteria: AC-FC-27 late case does not test FC6 (2.070/2.071, t_mud 1.999); ACs for F6, O1, O8 charged tile, S4, F5 other map, the FC1 boundary and edge cases 9–11, 13–16, 21–23, 26, 27, 30; AC-FC-4 `Removed` cannot go to Pedida; AC-FC-26 on 59 vs 60 ticks; AC-FC-20 at 1,500 tiles + 3 farmhands, host and client, with owner and method; AC-FC-30 split (menu part to 25); injectable nonce; teleport oracle
+- [RECOMMENDED] Housekeeping: header Status "In Design" vs index "Designed"; system 24 in Dependencies but not in Interactions; several golems following may wall the player in (state that they can be walked through)
+- [RECOMMENDED] Disagreement recorded: gameplay-programmer rated Bottomless BLOCKING, network-programmer RECOMMENDED (CD: BLOCKING); game-designer wanted "far still teaches" BLOCKING (CD: RECOMMENDED, the text does not contradict itself); qa-lead's AC-FC-27 item downgraded to RECOMMENDED (FC6 itself is well specified)
+Reviewed-Content-Hash: design/gdd/follow-and-capture.md c019e8c2cee56b4ac820d72220d5dbd3bba3fce6
+Reviewed-Content-Hash: design/registry/entities.yaml fbf2cf8fac11425e0a7cde00fd1c9013b5320602
+Reviewed-Content-Hash: .claude/skills/design-review/SKILL.md 4dcc8b81162613c757144532f1b72708ab3ba27f
+Reviewed-Content-Hash: design/gdd/brain-decision-contract.md 61f154196bd5cdeb733104dc9f3414cf22d554cb
+Reviewed-Content-Hash: design/gdd/locomotion.md 3cf3d8abe1f6ee6565e3b2e3822983f0cd639b16
+Reviewed-Content-Hash: design/gdd/game-concept.md 696a18e0c2d0265d4a98b5160c26c6511dbb1122
+Reviewed-Content-Hash: design/gdd/systems-index.md 5def0e7cc1e280d3ef6a1dfa274b2ea764e684ff
+Reviewed-Content-Hash: design/gdd/reviews/brain-decision-contract-review-log.md 70326dc169de5726c084d4b9be937310b7067098
+Reviewed-Content-Hash: design/gdd/reviews/locomotion-review-log.md 6f078c364ca29c1e665ff17d0817274423313012
