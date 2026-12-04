@@ -307,7 +307,7 @@ Golens usam recursos, arte, ritmo e economia do Stardew. Na ficção é **magia 
 1b. Corpo-ferramenta mínimo: reserva de água limitada e reabastecimento numa fonte de água como decisão aprendida.
 2. Captura de demonstrações de regar e colher na fazenda.
 3. Cérebro de decisão em C# puro; o golem nasce em branco e aprende por imitação (+ prática onde fizer sentido).
-4. Área proposta pela demonstração, confirmada/editável, com demarcação mínima como rede de segurança.
+4. Área proposta pela demonstração, confirmada/editável. **Atualização 2026-12-04:** a área passa a ser opcional por golem: no modo Livre (padrão), o limite é o carimbo "Não mexa" (no MVP, em baús) e a trava de risco antes da rede; no modo Na área, a demarcação continua como rede de segurança (`design/quick-specs/action-risk-and-stamp.md`).
 5. Aprendizado visível: postura (pelo menos novato/hábil ou hesitação via ritmo/emote), núcleo, emotes.
 6. Pesos salvos no save com versão de schema; i18n desde o início (`Helper.Translation`).
 

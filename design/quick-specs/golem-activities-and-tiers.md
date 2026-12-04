@@ -17,7 +17,7 @@
 | A1 | Regar | Despeja a água da reserva; enche numa fonte | Qual tile, ordem, quando ir encher | Aspersores | MVP |
 | A2 | Colher | Colhe culturas maduras para o inventário | Qual cultura, ordem, quando parar (bolsa) | Cabanas de Junimo | MVP |
 | A3 | Guardar no baú | Põe o que colheu num baú (**nunca** na caixa de envio: o golem nunca vende, decisão do usuário de 2026-12-01) | Qual baú, quando ir | — | MVP |
-| A4 | Limpar ervas e galhos | Arranca ou quebra detritos pequenos | Quais, em que ordem, dentro da área | — | Vertical Slice |
+| A4 | Limpar ervas, galhos e pedrinhas (lazer) | Arranca ou quebra detritos pequenos; galho dá madeira, pedrinha dá pedra | **Nenhuma: é lazer, não aprendido** (decisão de 2026-12-04; ver a nota de lazer acima); ignora a área | — | MVP |
 | A5 | Arar | Cava até a terra ficar arada | Quais tiles, padrão do canteiro | — | Vertical Slice |
 | A6 | Plantar | Planta sementes do inventário | O que plantar, onde, espaçamento | — | Vertical Slice |
 | A7 | Forragear | Coleta itens silvestres que surgem | Quais pegar, rota | — | Vertical Slice |

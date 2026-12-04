@@ -241,7 +241,10 @@ namespace GolemancyApprentice
             if (needNear && Manhattan(Game1.player.TilePoint, this.Tile) > 3) return false;
             var body = new Rectangle((int)this.pixel.X - 8, (int)this.pixel.Y - 88, 80, 152);   // the 2x sprite is about two tiles tall
             Vector2 px = cursor.AbsolutePixels;
-            return body.Contains((int)px.X, (int)px.Y) || cursor.GrabTile == new Vector2(this.Tile.X, this.Tile.Y);
+            if (body.Contains((int)px.X, (int)px.Y)) return true;
+            // with a controller there is no pointer: the tile you face counts. With a mouse it does not, or a right click on
+            // something out of reach would open the golem's dialogue whenever you stand facing it.
+            return Game1.options.gamepadControls && cursor.GrabTile == new Vector2(this.Tile.X, this.Tile.Y);
         }
 
         private string GolemName => string.IsNullOrEmpty(this.data.GolemName) ? "O golem" : this.data.GolemName;
@@ -456,10 +459,12 @@ namespace GolemancyApprentice
             this.refilling = this.spilling = false; this.stuckReason = null;
         }
 
-        private void Spawn(GameLocation loc, Point near)
+        /// <param name="exact">Stand on <paramref name="near"/> itself when it is free (the house door); otherwise beside it (beside you).</param>
+        private void Spawn(GameLocation loc, Point near, bool exact = false)
         {
             Point at = near;
-            foreach (Point d in Dirs) { var n = new Point(near.X + d.X, near.Y + d.Y); if (this.Passable(loc, n)) { at = n; break; } }
+            if (!exact || !this.Passable(loc, near))
+                foreach (Point d in Dirs) { var n = new Point(near.X + d.X, near.Y + d.Y); if (this.Passable(loc, n)) { at = n; break; } }
             this.exists = true; this.data.GolemExists = true; this.golemLoc = loc.NameOrUniqueName;
             this.pixel = new Vector2(at.X * 64, at.Y * 64);
             this.ResetAction();
@@ -475,11 +480,13 @@ namespace GolemancyApprentice
             this.inside = this.goingHome = false;
             Farm farm = Game1.getFarm();
             Building house = FindHouse(farm);
-            // one golem from the start (user decision 2026-12-04): the first day with the mod puts its house by the farmhouse
+            // one golem from the start (user decision 2026-12-04): the first day with the mod puts its house by the farmhouse.
+            // With no free space it tries again every morning (Robin cannot build it: it is not in her list).
             if (house == null && Context.IsMainPlayer && !this.data.HousePlaced)
             {
                 house = this.PlaceHouse(farm);
-                this.data.GolemExists = this.data.HousePlaced = true;
+                this.data.GolemExists = true;
+                this.data.HousePlaced = house != null;
                 this.SaveData();
             }
             if (this.data.GolemExists)
@@ -487,7 +494,7 @@ namespace GolemancyApprentice
                 // the golem comes out of its house in the morning (or, with no house, by the farmhouse door)
                 Point entry = farm.GetMainFarmHouseEntry();
                 Point door = house != null ? HouseDoor(house) : new Point(entry.X, entry.Y + 2);
-                this.Spawn(farm, door);
+                this.Spawn(farm, door, exact: house != null);
                 this.following = false;
                 this.facing = "south";
             }
@@ -546,8 +553,21 @@ namespace GolemancyApprentice
         /// </summary>
         private bool GoHome()
         {
-            Building house = this.golemLoc == "Farm" ? FindHouse(Game1.getFarm()) : null;
+            Farm farm = Game1.getFarm();
+            Building house = FindHouse(farm);
             if (house == null) return false;
+            if (this.golemLoc != farm.NameOrUniqueName)
+            {
+                // released away from the farm after 7 pm: it heads home on its own (prototype: straight into the house)
+                this.ResetAction();
+                this.water = 0;
+                this.golemLoc = farm.NameOrUniqueName;
+                Point d = HouseDoor(house);
+                this.pixel = new Vector2(d.X * 64, d.Y * 64);
+                this.inside = true;
+                this.Monitor.Log($"[CASA] {this.GolemName} estava fora da fazenda depois das 19h e voltou para a casinha.", LogLevel.Info);
+                return true;
+            }
             if (!this.goingHome)
             {
                 if (this.actTicksLeft > 0 || this.pauseTicks > 0) { this.Work(); return true; }   // finish the current action first
