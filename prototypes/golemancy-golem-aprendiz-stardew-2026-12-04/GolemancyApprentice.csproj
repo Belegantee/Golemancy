@@ -1,0 +1,20 @@
+<!-- PROTOTYPE - NOT FOR PRODUCTION -->
+<!-- Question: Inside the real game, does watching a golem learn by following you feel like magic? -->
+<!-- Date: 2026-12-04 -->
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>GolemancyApprentice</AssemblyName>
+    <RootNamespace>GolemancyApprentice</RootNamespace>
+    <Version>0.0.1</Version>
+    <TargetFramework>net6.0</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <GamePath>D:\SteamLibrary\steamapps\common\Stardew Valley</GamePath>
+    <EnableModZip>false</EnableModZip>
+    <EnableHarmony>false</EnableHarmony>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Pathoschild.Stardew.ModBuildConfig" Version="4.4.0" />
+  </ItemGroup>
+</Project>

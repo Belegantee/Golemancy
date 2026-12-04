@@ -1,0 +1,9 @@
+{
+  "Name": "Golemancy Golem Aprendiz (protótipo)",
+  "Author": "Golemancy",
+  "Version": "%ProjectVersion%",
+  "Description": "PROTOTYPE - NOT FOR PRODUCTION. A stone golem that follows you, learns how you water and harvest, and then works alone.",
+  "UniqueID": "Golemancy.ApprenticePrototype",
+  "EntryDll": "GolemancyApprentice.dll",
+  "MinimumApiVersion": "4.0.0"
+}

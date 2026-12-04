@@ -4,6 +4,7 @@
 > **Created**: 2026-11-27
 > **Origem**: passo 2b da ordem de design (`design/gdd/systems-index.md`), nota CD C7
 > **Alimenta**: `brain-decision-contract.md` (tipos de ação e layout de features reservado), `golem-tiers.md` (VS), `golem-economy.md` (VS)
+> **Risco por atividade**: ver `action-risk-and-stamp.md` (escala de 0 a 5, carimbo e modo livre, 2026-12-04)
 
 ## Princípio (decisão do usuário, 2026-11-27)
 
@@ -16,7 +17,7 @@
 | A1 | Regar | Despeja a água da reserva; enche numa fonte | Qual tile, ordem, quando ir encher | Aspersores | MVP |
 | A2 | Colher | Colhe culturas maduras para o inventário | Qual cultura, ordem, quando parar (bolsa) | Cabanas de Junimo | MVP |
 | A3 | Guardar no baú | Põe o que colheu num baú (**nunca** na caixa de envio: o golem nunca vende, decisão do usuário de 2026-12-01) | Qual baú, quando ir | — | MVP |
-| A4 | Limpar ervas e galhos | Arranca ou quebra detritos pequenos | Quais, em que ordem, dentro da área | — | Vertical Slice |
+| A4 | Limpar ervas, galhos e pedrinhas (lazer) | Arranca ou quebra detritos pequenos; galho dá madeira, pedrinha dá pedra | **Nenhuma: é lazer, não aprendido** (decisão de 2026-12-04; ver a nota de lazer acima); ignora a área | — | MVP |
 | A5 | Arar | Cava até a terra ficar arada | Quais tiles, padrão do canteiro | — | Vertical Slice |
 | A6 | Plantar | Planta sementes do inventário | O que plantar, onde, espaçamento | — | Vertical Slice |
 | A7 | Forragear | Coleta itens silvestres que surgem | Quais pegar, rota | — | Vertical Slice |
@@ -45,6 +46,10 @@
 > **A3 no MVP (2026-12-01):** guardar no baú usa o tipo `haul`, com uma fonte restrita ao guardar o que está na bolsa. Depois de ver o mestre guardar algo num baú, o golem aprende **qual baú e quando**. Antes disso, só guarda **com a bolsa cheia**, num baú qualquer, para não ficar parado (decisão Q4, `brain-decision-contract.md` regra 6a). O A8 completo (transportar entre baús e organizar por categoria) continua no Cobre.
 >
 > **O golem nunca vende (usuário, 2026-12-01):** o tipo `deliver` fica reservado no layout e **nunca é liberado**; não existe atividade de venda em nenhum tier.
+>
+> **Água nas mãos (decisão do usuário, 2026-12-04, vista no protótipo jogável):** o golem de pedra carrega água **nas mãos em concha**. Tudo o que precisa das mãos (colher, sentar para descansar, pegar algo) faz ele **derrubar a água** antes, com a animação de esvaziar as mãos; o dia também começa com as mãos vazias. Golens de tiers mais altos vão **carregar um baldinho** ou algo parecido para regar, e aí a água não se perde ao usar as mãos. O tier em que o balde chega e a capacidade dele ficam para o GDD de tiers (sistema 27); o balde precisa de arte própria nas animações desses tiers.
+>
+> **Lazer (decisão do usuário, 2026-12-04, vista no protótipo jogável):** atividades de lazer **não são aprendidas** e **não respeitam a área**. Depois de terminar todos os afazeres dentro da área definida, o golem "vê" algo por perto (dentro ou fora da área) e resolve fazer, por conta própria. A primeira é **limpar ervas e galhos (A4)**, que deixa de ser uma atividade ensinada e vira lazer. Ao limpar, o golem pega o recurso dos **galhos** (madeira), que vai para a bolsa e depois para o baú; o **mato** não dá nada. O lazer do golem de pedra também quebra as **pedrinhas comuns** (as que a picareta mais básica do jogo quebra), que dão **pedra**; pedras grandes e veios de minério ficam de fora, e o A9 (Ferro) continua sendo o de obstáculos médios e duros. Ao quebrar, ele toca o **som do próprio jogo** (mato, galho, pedra). **Carga do golem de pedra (decisão do usuário, 2026-12-04):** no máximo **10 itens** no total (e não pilhas): ele carrega tudo nas mãos e nos braços. A carga cresce nos tiers seguintes (tabela "O que escala por tier"). **O que ele junta no lazer, ele mesmo guarda:** quando o lazer acaba, ele leva a madeira e a pedra para o baú mais perto, sem precisar ter aprendido a guardar (guardar a **colheita** continua sendo aprendido). Vale para **tudo que for lazer** daqui para frente. É uma exceção consciente ao Pilar 1 ("toda habilidade nasce de algo que você mostrou"): o trabalho é ensinado; o lazer é do golem. Substitui, para o A4, o "Decisões aprendidas: quais, em que ordem, dentro da área" da tabela, e a ideia do `game-concept.md` de hobbies com efeito virarem atividades ensinadas.
 
 **Teste do Pilar 3 ("capacidade nova, não só velocidade"):** cada tier abre uma família de atividades que o anterior **não pode aprender**. Nenhum tier é só um bônus numérico. Se algum ficar fraco na prática, fundir tiers (quatro fortes valem mais que cinco fracos).
 
