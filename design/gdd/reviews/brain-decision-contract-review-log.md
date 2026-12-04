@@ -298,3 +298,54 @@ All 11 blocking and the recommended items applied, including CD condition C6.
 11. Fixtures: golem-demonstrado water 4/8 and empty bag; canteiro-retangular-60 has no mature crop and lists its non-tile candidates; AC-5b uses canteiro-80-misto so the wet-tile check can fail; AC-6d first case has no other legal work.
 - Recommended applied: grid rebuilt per decision (trellis/ResourceClump changes have no SMAPI event); haul is work only with a full bag (causes consistent for any bag); Em execução and Seguindo rows; "caused by a player" defined, PerScreen capture state, main player screen, journal owned by system 11; work_left_frac ≤ 1 and wait features; index increments at the start of an accepted request; D3 p_k ≤ N_k; day-0 "?" visible but spaced (CD over game-designer), hesitation streak surfaced; imitation within imitation_radius (3) of the observed tile; header Status; registry seed note ("action" label, absolute day); systems-index risk cost 8.3 µs; AC-17 "exactly 1". New mask reason RecentlyLost (#11; TargetGone is the 12th) from the locomotion review.
 - Not applied (AC hygiene, recorded for the next pass): AC-7d tie wording, AC-6a migration rule, 1e−6 vs bit-exact in AC-9/AC-21, Integração parts of AC-25d/25f, AC-19b untestable clause, AC-10b 20-point gap, matcher ownership AC-5c vs AC-18, and ACs for wake events, Revoked release, step-net growth, step seed labels and the harvest/chest journal.
+
+## Review — 2026-12-03 (fifth round, after follow-and-capture) — Verdict: NEEDS REVISION
+Review mode: full · Workflow: full
+Scope signal: L
+Specialists: game-designer, systems-designer, ai-programmer, qa-lead, network-programmer, creative-director (senior)
+Blocking items: 19 | Recommended: 14
+Summary: The round-4 fixes hold in the core (imitation as a sub-state of Seguindo in rule 11a, refill for every source, fixtures), but the contract now borders follow-and-capture and several rows were not updated to match it (States table Seguindo row, AC-25f judged at receipt, no `followedPlayerId`, event id, one clock). The matcher ("casador") has no owner and no defined results, and as written it cannot match haul (A3 never unlocks), has no no-area pass and ignores other golems' reservations. C6 partly met; CD-GDD-ALIGN re-stamped CONCERNS: met when items 7, 9, 10 and 18 close; approval needs C6 and items 1–4 closed together with the follow-and-capture fixes.
+Prior verdict resolved: Partly — round-4 items 2, 3, 4, 6, 7, 10 and 11 hold (11 except the mojibake); 1, 5, 8, 9 partly
+Findings:
+- [BLOCKING] Border with follow-and-capture, States table row Seguindo ("Sai para Pedida, ou Em execução (imitação)") and the Pedida/Recuo exits: contradict rule 11a and F&C F7 (imitation is a sub-state of Seguindo)
+- [BLOCKING] Border, AC-25f: events "recebido enquanto o golem segue outro jogador → descartado" and the age "medida pelo recebimento" judge at receipt, against F&C F8/O6/edge case 23 (judge at t_mudança with the Seguindo history)
+- [BLOCKING] Border, Multiplayer and AC-25d: `followedPlayerId` missing from the replicated summary; a takeover (another player starts Follow) must push a summary
+- [BLOCKING] Border, Multiplayer: event id "jogador + número de sequência" vs F&C (playerId, sessionNonce, seq); the 5th journal type is missing; scope of `observation_max_age_ticks` undefined here
+- [BLOCKING] Casador: no owner and no result set; state that the contract owns it, 12 calls it, 18 consumes it; results Matched / Pruned / NoMatch / KindNotInTier; close OQ 6
+- [BLOCKING] Casador with no area: the no-area pass is undefined and with the caps lifted T_tile goes negative at the bounds; define two passes and clamp
+- [BLOCKING] Casador for haul: matches against the golem's bag, usable and marked chests, so a demonstration into an unmarked chest (allowed by the user's decision) yields NoMatch and A3 never unlocks
+- [BLOCKING] Casador ignores other golems' reservations (rule 9): a tile reserved by another golem gives NoMatch for a correct demonstration; say whether reservations are lifted when matching
+- [BLOCKING] Snapshot wording "estado do tick anterior" vs F&C S2a (state at t_mudança); rule 10 vs F&C O8 on which observations count
+- [BLOCKING] Area filter drops chests and water sources from the style example and bag_frac is 0 during the lesson, so haul timing is unlearnable
+- [BLOCKING] AC-5c: a wet tile has is_needed = 0 but F&C never records a watering of a wet tile, so the case the AC builds cannot come from a demonstration
+- [BLOCKING] "Tempo" (l.313) defines one clock; F&C uses a running counter per host (AC-FC-33 cannot pass with the contract's clock)
+- [BLOCKING] Multiplayer l.309 (a farmhand cannot lock a golem) depends on journal attribution that only exists during Seguindo; state what holds outside it
+- [BLOCKING] Haul revalidation returns NoChest in one place and TargetGone in another; pick one
+- [BLOCKING] Grid version undefined ("versão da grade"); define it (content hash or counter) so stale-check ACs can be built
+- [BLOCKING] Cost: matcher passes and revalidation rebuild the grid outside the decision queue with no budget and no AC
+- [BLOCKING] Border with locomotion, Perdido: "volta para o mestre" vs F&C F2 (the followed player, not the master)
+- [BLOCKING] C6 is tested only in provisional AC-18; move the check into AC-5c (or a firm AC)
+- [BLOCKING] Fixture `canteiro-80-misto` incomplete (wet/dry tiles and crops not listed) and AC-5b has no execution steps
+- [RECOMMENDED] Mojibake duplicates at l.709 and AC-18 (round-4 item 11 remainder)
+- [RECOMMENDED] Header dates and CD-GDD-ALIGN line do not mention C6; Overview l.18 stale; Dependencies call 10–12 "provisional/don't exist" and list 12 twice
+- [RECOMMENDED] Registry: `observation_max_age_ticks`, `follow_distance`, `imitation_radius`, `hesitation_streak_max` unregistered; `wait_ticks` referenced_by incomplete
+- [RECOMMENDED] Summary push triggers: doubt, Esperando, PeerConnected; exclusivity for host-local events
+- [RECOMMENDED] Split-screen: `shouldTimePass` per screen (not verified); split-screen on a farmhand machine counts as remote
+- [RECOMMENDED] "viu o mestre fazer" vs Q3 wording; NoWork(NoArea) reason missing
+- [RECOMMENDED] IWorldView gaps; D3 measured from the demonstrator during a lesson
+- [RECOMMENDED] D5 `has_last` vs rule 10; refill is_needed with ReserveFull lifted
+- [RECOMMENDED] Rule 13 uses System.Random against the determinism rule; use the seeded generator
+- [RECOMMENDED] AC hygiene (not applied in round 4, still present): 1e−6 vs ==, mixed unit/integration in AC-25d/25f/20b, AC-7d tie, AC-6a migration, AC-10b basis
+- [RECOMMENDED] Rules without AC: wake events, step and step-imitation seeds, vision growth, harvest/chest journal
+- [RECOMMENDED] Hesitation streak undefined; follow seed during imitation
+- [RECOMMENDED] Iridium record size (~16 KB) not budgeted
+- [RECOMMENDED] Disagreement recorded: systems-designer downgraded the snapshot wording (CD kept BLOCKING as a border item); caps merged into item 6; bag_frac folded into item 10; ai-programmer rated cost RECOMMENDED (CD: BLOCKING); Perdido upgraded to BLOCKING as a border; mojibake kept RECOMMENDED
+Reviewed-Content-Hash: design/gdd/brain-decision-contract.md 61f154196bd5cdeb733104dc9f3414cf22d554cb
+Reviewed-Content-Hash: design/registry/entities.yaml fbf2cf8fac11425e0a7cde00fd1c9013b5320602
+Reviewed-Content-Hash: .claude/skills/design-review/SKILL.md 4dcc8b81162613c757144532f1b72708ab3ba27f
+Reviewed-Content-Hash: design/gdd/follow-and-capture.md c019e8c2cee56b4ac820d72220d5dbd3bba3fce6
+Reviewed-Content-Hash: design/gdd/locomotion.md 3cf3d8abe1f6ee6565e3b2e3822983f0cd639b16
+Reviewed-Content-Hash: design/gdd/game-concept.md 696a18e0c2d0265d4a98b5160c26c6511dbb1122
+Reviewed-Content-Hash: design/gdd/systems-index.md 63c80136a04b40bbdb20b5a49a3076f71b94ae74
+Reviewed-Content-Hash: design/gdd/reviews/codex-review-2026-12-02.md 38d5665e11d6ce3627f1f14f96ac02071568381c
+Reviewed-Content-Hash: docs/architecture/adr-0002-neural-brain-library.md 025f4ec2d16a60d21b56d2fc2e67f294d457c0b2
