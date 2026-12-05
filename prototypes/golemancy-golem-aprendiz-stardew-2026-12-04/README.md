@@ -53,6 +53,24 @@ O jeito normal agora é falar com o golem (botão direito). As teclas ficam como
 4. Durma: à noite ele treina. No dia seguinte, solte-o de novo e veja se rega do seu jeito.
 5. Para colher, aperte **F7**, colha alguns com ele seguindo, e solte-o.
 
+### Rega em terra arada vazia
+
+Em um save de teste com um golem que ainda não conhece a rega, ligue **Seguir** e regue um quadrado arado, seco e vazio. Confira com **J** se a demonstração contou e liberou regar. Na mesma área marcada, deixe um quadrado arado vazio seco, outro plantado seco e um já molhado. Deixe também um quadrado seco fora da área e um pedaço de chão sem arar. Escolha **Pode trabalhar sozinho agora** e observe quais quadrados ele molha. Uma lição de rega vale para solo arado seco com ou sem planta. O limite é a área de trabalho. A regra segue valendo nos dias seguintes.
+
 ## Achados
 
-(a preencher depois do teste)
+Christian relatou que a regra do extra da batata funcionou no playtest e contou 26 plantadas e 26 colhidas. Essa contagem por si só não confirma que houve batata extra.
+
+### Avaliação do primeiro jogável (item 1.11)
+
+O [índice de sistemas](../../design/gdd/systems-index.md#first-playable-criteria) pede que os cinco critérios apareçam numa sessão de teste. Esta avaliação usa o código do protótipo, a documentação do projeto e o relato de Christian. Na versão testada por Christian, o golem só aprendia a regar quando havia uma semente plantada. A correção posterior removeu a exigência de cultivo na captura, na escolha e na execução da rega. A avaliação abaixo não incluiu uma nova sessão no Stardew.
+
+| Critério | Evidência e situação | Como verificar no jogo |
+|---|---|---|
+| **1. Mudança na sessão** | **Não atendido no código atual.** Em Seguir, o golem acompanha o jogador, registra exemplos e já treina a cada demonstração válida. A rotina de trabalho só roda fora de Seguir. A observação de Christian dizia respeito à captura na versão anterior. A rega espontânea em Seguir continua pendente. | Comece com um golem em branco e cultivos secos ao lado. Observe a reação antes da lição. Mostre 3 a 5 regas e mantenha Seguir ligado. Para passar, o golem precisa regar por conta própria um cultivo seco próximo que antes ignorava. Regar ao selecionar “Pode trabalhar sozinho agora” verifica outro comportamento. |
+| **2. Estilo reconhecível** | **Pendente em jogo.** O treino usa a posição do jogador e os últimos alvos para representar a ordem. O [Spike 3](../golemancy-brain-spike-2026-11-28/README.md) mostrou diferenças de estilo fora do jogo, com professores simulados e um cérebro pré-treinado. | Ensine um padrão incomum, como regar cada fileira da direita para a esquerda. Anote quantas demonstrações foram feitas. Solte o golem num canteiro equivalente seco e registre a sequência. Peça a alguém que viu a lição para dizer espontaneamente se reconhece o padrão. |
+| **3. Hesitação que se resolve** | **Pendente em jogo.** Quando a nota dos dois melhores alvos fica próxima o suficiente, o código mostra “?” e faz uma pausa antes de seguir com a escolha. Isso permite observar a hesitação. O acerto precisa ser visto no jogo. | Ofereça vários cultivos secos elegíveis e observe o golem trabalhando. Registre pelo menos um “?” seguido de pausa e da rega que o jogador considera correta para aquele ponto do padrão. Anote o alvo e confira que o solo foi molhado. |
+| **4. Correção que vence** | **Pendente em jogo.** Uma nova demonstração entra no treino imediato com os exemplos recentes. O código não marca a repetição como correção nem dá prioridade específica a ela. | Anote o alvo escolhido e qual deveria ter sido a próxima escolha. Assim que o quadrado da correção estiver seco, peça que o golem siga e demonstre ali de novo. Repita a decisão com as mesmas opções e observe se ele muda a escolha na mesma sessão ou, no máximo, no dia seguinte. |
+| **5. Contraste controlado** | **Pendente em jogo.** O protótipo permite limpar o aprendizado e registrar duas sequências comparáveis. Os resultados do Spike 3 são evidência de simulação. | No mesmo canteiro, compare duas lições com o mesmo número de exemplos, como esquerda para direita e direita para esquerda. Entre tentativas, use duas cópias equivalentes de um save de teste ou F6, que também limpa a área. Reponha as mesmas condições de área, posição inicial, água e cultivos secos. Registre a ordem dos alvos e confira se a diferença acompanha a lição. |
+
+Use um save de teste e o diálogo do golem para alternar entre Seguir e trabalhar sozinho. O atalho **J** mostra o total de demonstrações, as ações aprendidas, as decisões com dúvida e se Seguir está ativo. Anote também a versão testada, o número de exemplos e o que o jogador viu. Se o golem já regar bem antes da primeira demonstração, registre isso como possível falso positivo. O primeiro jogável ainda não passa no conjunto dos cinco critérios.

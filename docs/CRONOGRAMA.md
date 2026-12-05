@@ -63,6 +63,8 @@ Protótipo descartável: [`prototypes/golemancy-golem-aprendiz-stardew-2026-12-0
 | 2.13 | ADR-0001 (base do mod) e ADR-0002 (biblioteca do cérebro): passar de Proposed para Accepted | 🟡 Proposed | Claude | `docs/architecture/` |
 | 2.14 | Revisão conjunta dos GDDs e `/gate-check` para sair de Concept | ⬜ | livre | — |
 
+**Pedido em avaliação (2026-12-05) — painel por golem, MVP (2.10–2.11, sistemas 25–26).** O protótipo já oferece “o que ele já sabe” pelo diálogo. A proposta é abrir “Sobre este golem” pelo mesmo diálogo e mostrar nome, modo, estado ou motivo de bloqueio e atividades observadas, conforme os dados disponíveis. Christian quer visualizar o cérebro do golem durante o jogo. A proposta é mostrar no painel normal, em linguagem simples, o que ele aprendeu e, se esses dados estiverem disponíveis, uma decisão recente e se ele hesitou. O formato gráfico fica em aberto. Pesos, notas, candidatos, cortes e entradas da rede ficam no inspetor técnico do item 2.11, em modo de desenvolvedor. Para verificar no jogo, abrir pelo botão de ação, conferir o golem selecionado antes e depois de uma lição e confirmar que o inspetor técnico só aparece no modo de desenvolvedor.
+
 ## Marco 3: MVP de verdade em `src/` ⬜
 
 Código novo, escrito do zero a partir dos GDDs (o protótipo não é reaproveitado).
@@ -81,6 +83,8 @@ Código novo, escrito do zero a partir dos GDDs (o protótipo não é reaproveit
 | Vertical Slice | tiers (27), construir golens na Robin (28, 29), limite de golens ativos (30), multiplayer (31), arar e plantar, transportar, limpar, coletar (32, 33, 42, 43), acessibilidade e boas-vindas (34, 35) | `systems-index.md` |
 | Alpha | árvores e obstáculos, pesca, mina, animais, máquinas, sons (36 a 40, 44, 45); **propostas com ✔/✖, passeios pelo Vale, ânimo e gostos (46 a 48)**, começando pelo caminho de pedra do golem de Ferro | `design/quick-specs/golem-proposals-and-mood.md` |
 | Full Vision | posse e cópia de cérebros (41) | `systems-index.md` |
+
+**Pedido em avaliação (2026-12-05) — painel por golem, Alpha (46–48).** Proposta de ampliar o mesmo painel quando os sistemas produzirem os dados. O sistema 48 fornece ânimo do dia e gostos observados por atividade; a personalidade pode aparecer em palavras simples a partir dos hábitos e gostos demonstrados. Passeios e propostas só entram se os sistemas 47 e 46 fornecerem informações úteis ao jogador. Gostos, ânimo e traços elaborados ainda não estão disponíveis no MVP. Para verificar, abrir a ficha de dois golens com históricos diferentes, conferir a origem de cada informação e omitir dados ainda desconhecidos.
 
 ## Fora da lista, mas feito
 
