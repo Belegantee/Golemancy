@@ -32,7 +32,7 @@ O sentimento-alvo é o **orgulho de professor** do art bible (2.2, "Ensino (Modo
 
 - **Ele percebe na hora, e só o que ele viu.** O "!" vem logo depois do seu gesto, e só para o golem que estava te seguindo. Um golem do outro lado da fazenda não aprende nada (regras S2 e O6).
 - **Ensinar é de propósito, mas não é cerimônia.** Seguir já é o sinal de que você quer ensinar; dentro dele, uma única vez basta (decisão do usuário, Open Question 16 do contrato). Um gesto sem querer ainda ensina, mas você vê que ensinou (aviso na tela) e pode mandar esquecer no menu (contrato, `Revoked`).
-- **O golem nunca aprende o que ninguém mostrou a ele.** Uma ação que o jogo não consegue atribuir com certeza a quem o golem segue não ensina (regra O6). O jogador nunca é surpreendido por um golem que "aprendeu sozinho" com a chuva, com um aspersor ou com outro golem.
+- **O golem nunca aprende o que ninguém mostrou a ele.** Uma ação que o jogo não consegue atribuir com certeza a quem o golem segue não ensina (regra O6). O golem nunca aprende uma atividade que ninguém mostrou: nem com a chuva, nem com um aspersor. (Revisão de 2026-12-05, Pilar 1: a partir do Cobre ele cresce sozinho **a partir do que aprendeu**, por prática, observação do Vale, combinação e os vereditos do jogador; nenhum desses caminhos cria uma atividade nova. Golens ensinando golens por demonstração é OQ-P5 de `golem-proposals-and-mood.md`.)
 
 Em co-op, a mesma fantasia se estende: o seu amigo pode ensinar o seu golem, e você vê quem ensinou ("Pedrinho aprendeu a regar vendo Ana"). Se você não quiser, uma opção do anfitrião desliga isso (decisão do usuário, Open Question 22 do contrato). *(Pilar 2, Mentes Visíveis: o aprendizado aparece no comportamento, e o crédito é visível.)*
 
@@ -190,7 +190,7 @@ A ação é **validada uma vez**, por mais golens que a vejam (contrato, caso 21
 
 **S8. Baú não marcado: o golem não pergunta** (decisão do usuário, Open Question 25 do contrato). A regra 6a do contrato fica como está: com A3, o golem guarda em qualquer baú permitido quando não há baú dos golens utilizável, e o aviso de primeiro uso sai depois, na tela do mestre. Este documento só observa o guardar do jogador (`Store`); ele não muda o consentimento dos baús.
 
-**S9. Só quem é seguido ensina.** Uma ação de um jogador que nenhum golem seguia em `t_mudança` nunca libera nada e nunca vira exemplo (O6, `NotFollowed`). Ver alguém trabalhar de longe não ensina: o golem precisa estar seguindo a pessoa.
+**S9. Só quem é seguido ensina.** Uma ação de um jogador que nenhum golem seguia em `t_mudança` nunca libera nada e nunca vira exemplo (O6, `NotFollowed`). Ver alguém trabalhar de longe não ensina: o golem precisa estar seguindo a pessoa. **Exceção declarada (2026-12-05):** os hábitos do jogador (por onde anda, o que repete) são registrados sem seguir, mas servem **só para propor** projetos (`design/quick-specs/golem-proposals-and-mood.md` seção 7); nunca liberam uma atividade e nunca viram exemplo.
 
 ### States and Transitions
 

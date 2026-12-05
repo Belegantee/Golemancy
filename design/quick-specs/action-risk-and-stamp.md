@@ -4,6 +4,7 @@
 > **Created**: 2026-12-04
 > **Origem**: conversa de design sobre o golem substituir o Automate por treinamento sem gastar todos os recursos nem estragar a fazenda
 > **Alimenta**: `brain-decision-contract.md` (máscara de candidatos antes da rede), `work-area.md` (área opcional), `golem-activities-and-tiers.md` (risco por atividade), `golem-feedback.md` (opção de modo no diálogo), roteiro de artes (ícone do carimbo)
+> **Atualização 2026-12-05:** comprar deixou de ser "nunca": vira exceção dentro de uma proposta aprovada (`golem-proposals-and-mood.md`). As ações de risco 3 ou mais também podem chegar ao jogador como **proposta** (licença do Cobre, projetos do Ferro em diante).
 
 ## Princípio (decisão do usuário, 2026-12-04)
 
@@ -20,9 +21,10 @@ O risco de uma ação mede cinco coisas: se **consome** algo, se **muda a fazend
 | **0** | regar, colher o que está maduro, limpar ervas, galhos e pedrinhas, guardar no baú, recolher o que a máquina produziu | depois de aprender; em qualquer lugar sem carimbo |
 | **1** | arar, adubar o solo, pôr feno no cocho | em qualquer lugar sem carimbo, seguindo a regra de forma arrumada (B3) |
 | **2** | plantar, pôr fertilizante, abastecer máquinas (barril, forno, pote de conserva) | só com itens que ele viu o jogador usar naquela tarefa (B5) |
-| **3** | cortar árvores, quebrar tocos e pedras grandes, tirar planta que não está madura, pôr cercas e caminhos | só se viu o jogador fazer, e dentro do limite por dia (B4) |
+| **3** | cortar árvores **dentro da fazenda**, tirar planta que não está madura, pôr cercas e caminhos | **só com o seu ✔** (licença do Cobre, propostas do Ferro em diante; o Pedra nunca faz risco 3). Decisão de 2026-12-05. |
+| **3 sem pedir** | quebrar **pedras grandes** (nunca são úteis ao jogador); cortar árvores **fora da fazenda**, sempre tirando o toco (fora da fazenda, com o toco tirado, a árvore tem 20% de chance por noite de voltar como muda; com o toco, não volta: wiki Trees, 1.6) | sozinho, se viu o jogador fazer, e dentro do limite por dia (B4). Decisão do usuário de 2026-12-05. |
 | **4** | abrir baús carimbados, mexer em plantações de outro jogador no co-op, lidar com animais além de alimentar | nunca sozinho (no co-op, só com permissão do dono) |
-| **5** | comprar, vender, pagar qualquer coisa | **nunca** (o golem nunca vende, decisão de 2026-12-01) |
+| **5** | comprar, vender, pagar qualquer coisa | **vender: nunca** (decisão de 2026-12-01). **Comprar: só dentro de um plano aprovado** pelo jogador, com item, quantidade, loja e teto em ouro definidos; se algo mudar, ele pausa em vez de improvisar (decisão de 2026-12-05, `golem-proposals-and-mood.md` seção 5). Pagar qualquer outra coisa: nunca. |
 
 ## 2. O carimbo "Não mexa"
 
@@ -48,7 +50,7 @@ No modo livre, a área que o golem aprende ao seguir o jogador continua existind
 - **B1. O que o jogador construiu ou decorou é intocável:** cercas, caminhos, pisos, móveis, espantalhos, construções. Nunca ara sobre caminho ou piso.
 - **B2. O que tem dono claro é preservado:** árvores frutíferas, árvores com extrator de seiva, plantações que ainda não estão maduras, e o que outro jogador plantou.
 - **B3. Arar só em forma arrumada:** encostado em terra já arada, completando ou estendendo retângulos, como o jogador faria. Nunca um buraco solto no meio do gramado.
-- **B4. Ações que não se desfazem têm limite por dia** (cortar árvores, quebrar tocos e pedras grandes), e só acontecem se o golem viu o jogador fazer.
+- **B4. Ações que não se desfazem têm limite por dia** (quebrar pedras grandes; cortar árvores fora da fazenda, tirando o toco), e só acontecem se o golem viu o jogador fazer. Árvores **dentro** da fazenda nunca são cortadas sem o seu ✔ (decisão de 2026-12-05).
 - **B5. Baús:** guarda em qualquer baú sem carimbo, mas só **tira** um item se viu o jogador usar aquele item naquela tarefa. Um baú esquecido sem carimbo não é esvaziado à toa. Uma **reserva mínima** por item ("nunca deixe menos de 10 madeiras") fica como opção extra para quem quiser.
 
 ## 5. Escopo
@@ -67,6 +69,7 @@ No modo livre, a área que o golem aprende ao seguir o jogador continua existind
 ## Em aberto
 
 - **OQ-R1:** o limite de B4 é por golem ou pela fazenda toda?
+- **OQ-R6:** tocos grandes da fazenda (que dão madeira de lei) ficam junto com as pedras grandes (sem pedir) ou com as árvores (pedem o ✔)?
 - **OQ-R2:** o carimbo de chão por arrasto pode ser grande (uma região inteira) ou só tile a tile?
 - **OQ-R3:** como o golem mostra que quis fazer algo e o carimbo impediu (balão próprio, ou nada)?
 - **OQ-R4:** a regra B3 precisa de uma definição exata de "forma arrumada" antes de arar entrar.

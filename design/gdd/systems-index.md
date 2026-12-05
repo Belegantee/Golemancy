@@ -97,6 +97,9 @@ Golemancy é um mod de Stardew Valley 1.6 (SMAPI, C#) em que o jogador ensina go
 | 43 | Task: Foraging | Gameplay | Vertical Slice | Not Started | design/quick-specs/task-foraging.md | 9, 14, 17 |
 | 44 | Task: Animal Care | Gameplay | Alpha | Not Started | design/quick-specs/task-animal-care.md | 9, 17, 27 |
 | 45 | Task: Machines (coletar e reabastecer) | Gameplay | Alpha | Not Started | design/quick-specs/task-machines.md | 9, 13, 17, 27 |
+| 46 | Golem Proposals & Approval (projetos por tier a partir de hábitos do jogador; prévia no mapa com ✔/✖ e motivo; compra só dentro de plano aprovado) | Gameplay | Alpha | Not Started | design/quick-specs/golem-proposals-and-mood.md | 14, 25, 27, 47, 48 |
+| 47 | Valley Outings & Price Knowledge (Cobre+: passeios, lojas, caderninho de preços) | Gameplay | Alpha | Not Started | design/quick-specs/golem-proposals-and-mood.md | 7, 27 |
+| 48 | Golem Mood & Likes (ânimo do dia e gostos por atividade; desempate, lazer e tipo de proposta) | Gameplay | Alpha | Not Started | design/quick-specs/golem-proposals-and-mood.md | 17, 22 |
 
 ---
 
@@ -125,7 +128,7 @@ Golemancy é um mod de Stardew Valley 1.6 (SMAPI, C#) em que o jogador ensina go
 | **Alpha** | All features present in rough form. Complete mechanical scope, placeholder content OK. | Alpha milestone | Design THIRD |
 | **Full Vision** | Polish, edge cases, nice-to-haves, and content-complete features. | Beta / Release | Design as needed |
 
-Contagem por tier: **MVP 26** (em 8 GDDs, 2 ADRs, 1 quick-spec) · **Vertical Slice 11** · **Alpha 7** · **Full Vision 1**.
+Contagem por tier: **MVP 26** (em 8 GDDs, 2 ADRs, 1 quick-spec) · **Vertical Slice 11** · **Alpha 7** · **Full Vision 1**. Em 2026-12-05 entraram mais 3 sistemas no Alpha (46 a 48: propostas, passeios, ânimo e gostos).
 
 **Princípio de escopo (decisão do usuário, 2026-11-27):** o golem faz praticamente tudo o que o jogador faz, exceto combate. A lista de atividades e a proposta de qual tier libera cada família estão em `design/quick-specs/golem-activities-and-tiers.md`. **Tier não é marco de construção:** limpar ervas é do golem de pedra, mas só é construído no Vertical Slice.
 

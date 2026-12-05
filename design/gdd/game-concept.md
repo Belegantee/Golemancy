@@ -157,10 +157,18 @@ De pedra a irídio, cada tier abre novos sentidos, memória e tarefas: regar →
 
 Pilares travados após o gate CD-PILLARS (CONCERNS → revisões aplicadas) e a decisão do Modo Seguir.
 
-### Pillar 1: Ensinado por Mim
+### Pillar 1: Ensinado por Mim (começa em mim, cresce sozinho)
 Toda habilidade de um golem nasce de algo que você mostrou a ele. **O golem nasce em branco e só faz uma atividade depois de ver você fazê-la.** **Você mostra onde e como deixando-o te seguir; ele deduz o próprio papel.** Ele pode aperfeiçoar o que aprendeu, mas nunca recebe um comportamento pronto. **Andar e seguir também são aprendidos** (revisão do usuário, 2026-12-01): ele reconhece se você quer que ele siga, lê a sua direção e escolhe cada passo do caminho. Só o andar vem com um **treino mínimo de fábrica**, o suficiente para os "primeiros passos": o golem recém-construído anda desajeitado na sua direção, como uma criança, e melhora vendo você andar. As atividades continuam em branco. Só **usar a ferramenta** continua sendo uma ferramenta honesta; as **decisões** (por onde andar, qual tile, ordem, prioridade, quando parar, onde guardar) são aprendidas.
 
-*Design test*: comportamento roteirizado vs. aprendido → aprendido vence, desde que alcance competência útil após treino razoável.
+**Revisão de 2026-12-05 (usuário: "meus golens estão se desenvolvendo, aprenderam o básico, agora estão aprendendo sozinhos"; CD-PILLAR-REVISION: CONCERNS, correções aplicadas em 2026-12-05):** o pilar descreve uma **jornada**. No começo, o golem só sabe o que você mostrou. Conforme sobe de tier, ele cresce sozinho a partir dessa base, e o seu papel muda de **professor** (Pedra, Cobre) para **mentor** (Ferro) e **parceiro** (Ouro, Irídio). "Crescer sozinho" só vale por quatro caminhos honestos:
+1. **Prática:** melhora pelo resultado do que faz (o "aperfeiçoar" acima).
+2. **Observação do Vale:** a partir do Cobre, aprende sobre o **mundo** (lojas, preços, onde fica cada coisa), nunca tarefas prontas.
+3. **Combinação:** propõe projetos feitos só de atividades que **ele mesmo já aprendeu** (um canteiro é arar, plantar e regar), de preferência a partir de um **hábito seu** que ele percebeu. As receitas de projeto são moldes declarados, como a ferramenta: o molde diz as etapas; qual, onde, de que tamanho e quando vêm do que ele aprendeu de você.
+4. **Os seus vereditos:** cada ✔ e ✖ com motivo é ensino; ele aprende o seu gosto pelo que você aprova e recusa, sem precisar de nova demonstração.
+
+O que não muda: o golem nasce em branco, o básico vem de você, o que tem risco maior passa pelo seu ✔, e vender continua proibido. **Nenhum caminho cria uma atividade nova: crescer sozinho é ficar melhor e mais esperto com o que veio de você.** Detalhes: `design/quick-specs/golem-proposals-and-mood.md`.
+
+*Design test*: comportamento roteirizado vs. aprendido → aprendido vence, desde que alcance competência útil após treino razoável. *Segundo teste (2026-12-05)*: iniciativa do golem vs. controle do jogador → o golem pode **planejar** tanto quanto o tier permitir, mas só **age** no que a escala de risco reserva ao seu ✔ (árvores dentro da fazenda, obras, plantas não maduras) ou no que gasta dinheiro, depois do seu ✔.
 
 *Por quê / alternativa rejeitada*: a leitura estrita (aprender até a andar) tinha sido rejeitada como armadilha de escopo (CD-PILLARS, TD-FEASIBILITY). **Em 2026-12-01 o usuário escolheu o andar 100% aprendido**, para a sensação de um ser andando de verdade, e não de um algoritmo escolhendo caminho. O risco de escopo continua real: um Spike de locomoção aprendida (Spike 4) precisa provar a viabilidade antes do GDD de locomoção, e o pilar deve passar de novo pelo diretor criativo.
 
@@ -314,11 +322,12 @@ Golens usam recursos, arte, ritmo e economia do Stardew. Na ficção é **magia 
 **Explicitly NOT in MVP** (defer to later):
 - Tiers de cobre a irídio (o MVP só tem o golem de pedra); plantar, transportar, árvores, pesca.
 - Construir golens extras pela Robin.
-
-**Questão aberta (MVP):** como posicionar a casinha em mods que mudam a fazenda. Padrão proposto: colada à casa principal, procurando um espaço livre de 4×3 tiles em volta dela; se não houver, o golem mora sem casinha visível até a Robin mudá-la.
 - Golem nas minas e expedições simuladas.
 - Copiar cérebros, manias/personalidade elaboradas.
 - Teste profundo de co-op (a arquitetura já nasce pronta para ele).
+- Propostas com permissão, passeios pelo Vale, ânimo e gostos (sistemas 46 a 48, `design/quick-specs/golem-proposals-and-mood.md`).
+
+**Questão aberta (MVP):** como posicionar a casinha em mods que mudam a fazenda. Padrão atual do protótipo: ao lado da casa principal, com meio tile de folga, procurando um espaço livre de 3×3 tiles (mais a fileira da frente) em volta dela; se não houver, o golem passa o dia sem casinha e o mod tenta de novo na manhã seguinte.
 
 ### Scope Tiers (if budget/time shrinks)
 
