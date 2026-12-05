@@ -26,7 +26,7 @@
 
 ## O que fica de fora (de propósito)
 
-- Andar aprendido (a rede de passo do Spike 4): aqui ele anda com A\*, como no Spike 2. O foco é o aprendizado da ação.
+- Andar do jeito do jogador: desde o PR #15 ele anda com a rede de passo do Spike 4 (pré-treinada de fábrica), mas ela ainda não aprende o seu jeito de andar.
 - (Encher água, a bolsa de 10 itens e guardar no baú já entraram; veja o Status no topo.)
 - Distância pelo caminho nas features: aqui é distância de Manhattan.
 - Atenção: se você tirar o mod, a casinha fica no save como uma construção sem dados; peça à Robin para demolir antes, num save de teste.

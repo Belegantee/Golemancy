@@ -41,8 +41,8 @@ Protótipo descartável: [`prototypes/golemancy-golem-aprendiz-stardew-2026-12-0
 | 1.8 | Marcar a área arrastando, com botão "Pronto" | ✅ | Claude | PR #14 |
 | 1.9 | Sons do jogo nas ações | ✅ | Claude | PR #14 |
 | 1.10 | Robin mover a casinha (testar no jogo) | ⬜ | livre | — |
-| 1.11 | Avaliar os 5 critérios do primeiro jogável (índice, "First Playable Criteria") e escrever os achados no README do protótipo | ⬜ | livre | — |
-| 1.12 | Andar com a rede de passo do Spike 4, no lugar do A* (opcional no protótipo) | ⬜ | livre | — |
+| 1.11 | Avaliar os 5 critérios do primeiro jogável (índice, "First Playable Criteria") e escrever os achados no README do protótipo | 🟡 avaliado pelo código; critério 1 não atendido, 2 a 5 falta jogar | GPT | README do protótipo, PR #15 |
+| 1.12 | Andar com a rede de passo do Spike 4, no lugar do A* (opcional no protótipo) | 🟡 no código; falta testar no jogo | GPT | `StepPolicy.cs`, PR #15 |
 
 ## Marco 2: Design do MVP fechado 🟡
 
@@ -53,7 +53,7 @@ Protótipo descartável: [`prototypes/golemancy-golem-aprendiz-stardew-2026-12-0
 | 2.3 | Contrato do cérebro (sistemas 3, 4, 13 a 16) | 🟡 escrito, **Needs Revision** | Claude | `design/gdd/brain-decision-contract.md` |
 | 2.4 | Locomoção (7) | 🟡 escrito, **Needs Revision** | Claude | `design/gdd/locomotion.md` |
 | 2.5 | Modo Seguir e captura (10 a 12) | 🟡 escrito, **Needs Revision** | Claude | `design/gdd/follow-and-capture.md` |
-| 2.6 | Tarefas da fazenda (9, 17) | ⬜ | livre | `design/gdd/farm-tasks.md` |
+| 2.6 | Tarefas da fazenda (9, 17) | 🟡 rascunho, falta revisão | GPT | `design/gdd/farm-tasks.md` |
 | 2.7 | Entidade e save do golem (5, 6) | ⬜ | livre | `design/gdd/golem-entity.md` |
 | 2.8 | Aprendizado e harness (18, 19) | ⬜ | livre | `design/gdd/learning-pipeline.md` |
 | 2.9 | Área de trabalho (8, 20, 21) | ⬜ | livre | `design/gdd/work-area.md` |
@@ -90,3 +90,5 @@ Código novo, escrito do zero a partir dos GDDs (o protótipo não é reaproveit
 
 - Revisão do Pilar 1, "começa em mim, cresce sozinho" (2026-12-05): `game-concept.md`.
 - Decisão do risco 3 (2026-12-05): pedra grande e árvore fora da fazenda, sem pedir; árvore dentro da fazenda, só com ✔.
+- Simulador offline de dias da fazenda, com os cérebros dos dias 1 e 30 (2026-12-05, GPT): `prototypes/golemancy-day-replay-2026-12-05/`, PR #15.
+- Rega também em terra arada vazia, e o golem não atravessa treliças (2026-12-05, GPT): PR #15.

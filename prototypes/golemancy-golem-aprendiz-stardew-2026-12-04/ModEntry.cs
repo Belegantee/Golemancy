@@ -70,6 +70,7 @@ namespace GolemancyApprentice
         // house: a real building (Robin can move it; collision and save come from the game), drawn by us at 2x
         private Texture2D houseArt;
         private bool inside, goingHome;
+        private int homeTries;
         private Action deferred;              // opened on the next free tick (a dialogue cannot open another from its callback)
         private Point? dragStart;             // marking the area: where the mouse went down
         private bool dragAdd;                 // the drag adds (started outside the area) or removes (started inside)
@@ -687,6 +688,7 @@ namespace GolemancyApprentice
                 if (this.actTicksLeft > 0 || this.pauseTicks > 0) { this.Work(); return true; }   // finish the current action first
                 this.ResetAction();
                 this.goingHome = true;
+                this.homeTries = 0;
                 if (this.water > 0) { this.StartSpill("vai para casa"); }
                 this.Monitor.Log($"[CASA] {Game1.timeOfDay}: hora de recolher; {this.GolemName} vai para a casinha.", LogLevel.Info);
                 return true;
@@ -696,8 +698,12 @@ namespace GolemancyApprentice
             Point door = HouseDoor(house);
             if (this.Tile != door)
             {
-                if (this.tick >= this.nextStepTick) this.PathTo(door, 0);
-                return true;
+                if (this.tick < this.nextStepTick) return true;
+                this.PathTo(door, 0);
+                // door unreachable, or the step net gave up a few times: it goes in anyway (as before the step net)
+                if (this.IsWalking && ++this.homeTries <= 3) return true;
+                this.ResetAction();
+                this.pixel = new Vector2(door.X * 64, door.Y * 64);
             }
             this.inside = true;
             this.Monitor.Log($"[CASA] {this.GolemName} entrou na casinha. Sai de novo de manhã.", LogLevel.Info);
