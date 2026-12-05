@@ -27,10 +27,10 @@
 ## O que fica de fora (de propósito)
 
 - Andar aprendido (a rede de passo do Spike 4): aqui ele anda com A\*, como no Spike 2. O foco é o aprendizado da ação.
-- Encher água como decisão aprendida (aqui é roteirizado), bolsa limitada, A3 ensinado (guardar no baú por demonstração).
+- (Encher água, a bolsa de 10 itens e guardar no baú já entraram; veja o Status no topo.)
 - Distância pelo caminho nas features: aqui é distância de Manhattan.
 - Atenção: se você tirar o mod, a casinha fica no save como uma construção sem dados; peça à Robin para demolir antes, num save de teste.
-- Multiplayer, a área do jeito final (aqui é edição por clique), balões próprios, núcleo aceso.
+- Multiplayer, a área do jeito final, balões próprios, núcleo aceso.
 
 ## Teclas
 

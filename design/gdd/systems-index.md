@@ -311,9 +311,11 @@ Dois ciclos encontrados pelo gate TD-SYSTEM-BOUNDARY, **ambos desfeitos** neste 
 
 ## Next Steps
 
-- [ ] Rodar os Spikes 1-3 e o mini-spike do corpo-ferramenta (`/prototype --spike` ou stories de spike)
-- [ ] ADRs da Fundação (`/architecture-decision`)
-- [ ] `/design-system brain-decision-contract` — o primeiro GDD
+> O acompanhamento do que está pronto fica em [`docs/CRONOGRAMA.md`](../../docs/CRONOGRAMA.md) (2026-12-05). Esta lista guarda só os passos originais.
+
+- [x] Rodar os Spikes 1-3 e o mini-spike do corpo-ferramenta (`/prototype --spike` ou stories de spike)
+- [ ] ADRs da Fundação (`/architecture-decision`) — escritos, ainda Proposed
+- [x] `/design-system brain-decision-contract` — o primeiro GDD (Needs Revision)
 - [ ] `/design-review` em cada GDD concluído
 - [ ] Construir e jogar o primeiro jogável no jogo antes dos GDDs do passo 8 em diante
 - [ ] `/gate-check systems-design` para sair do estágio Concept

@@ -1,0 +1,88 @@
+# Cronograma — Golemancy
+
+> **O que é:** a lista dos objetivos do projeto, em ordem, com o que já está pronto. Os autores principais são o **Claude** (lidera, trabalha na `main`) e o **GPT/Codex** (trabalha na branch dele). O **Christian** decide e joga.
+> **Atualizado em:** 2026-12-05.
+> **Como usar:**
+> - Quem pega um item escreve o nome na coluna **Quem** e muda para 🟡 no mesmo commit ou PR.
+> - Quem termina muda para ✅ e põe a prova em **Onde** (arquivo, PR ou pasta).
+> - Item novo entra no marco certo, com a data. Nada sai da lista: o que for cortado fica riscado, com o motivo.
+> - Para saber como cada coisa funciona hoje, leia [`ESTADO-DO-PROJETO.md`](ESTADO-DO-PROJETO.md). A ordem e as dependências entre sistemas estão em [`design/gdd/systems-index.md`](../design/gdd/systems-index.md).
+
+**Legenda:** ✅ pronto · 🟡 em andamento ou parcial · ⬜ a fazer · ⛔ bloqueado (diz por quê)
+
+## Marco 0: Provar que a ideia funciona ✅
+
+| # | Objetivo | Situação | Quem | Onde |
+|---|---|---|---|---|
+| 0.1 | Conceito, pilares e MVP | ✅ | Claude | `design/gdd/game-concept.md` |
+| 0.2 | Protótipo no navegador (o golem aprende do seu jeito?) | ✅ PROCEED | Claude | `prototypes/golemancy-golem-aprendiz/` |
+| 0.3 | Art bible | ✅ | Claude | `design/art/art-bible.md` |
+| 0.4 | Índice de sistemas (48) | ✅ | Claude | `design/gdd/systems-index.md` |
+| 0.5 | Spike 1: captar regar, colher e guardar no baú | ✅ SIM | Claude | `prototypes/golemancy-capture-spike-2026-11-27/` |
+| 0.6 | Spike 2: golem como entidade do mod | ✅ SIM | Claude | `prototypes/golemancy-entity-spike-2026-11-27/` |
+| 0.7 | Spike 3: rede pequena aprende o estilo | ✅ SIM | Claude | `prototypes/golemancy-brain-spike-2026-11-28/` |
+| 0.8 | Mini-spike: golem rega e colhe pelo código do jogo | ✅ SIM | Claude | `prototypes/golemancy-toolbody-spike-2026-11-28/` |
+| 0.9 | Spike 4: andar aprendido (só no harness) | ✅ SIM | Claude | `prototypes/golemancy-walk-spike-2026-12-01/` |
+| 0.10 | Tamanho do sprite no jogo | 🟡 | Claude | `prototypes/golemancy-sprite-scale-2026-12-02/` |
+
+## Marco 1: Primeiro jogável dentro do Stardew 🟡
+
+Protótipo descartável: [`prototypes/golemancy-golem-aprendiz-stardew-2026-12-04/`](../prototypes/golemancy-golem-aprendiz-stardew-2026-12-04/README.md).
+
+| # | Objetivo | Situação | Quem | Onde |
+|---|---|---|---|---|
+| 1.1 | Golem de pedra com arte e animações (parado, andar, regar, colher, água, sentar, travado) | ✅ | Claude | `design/art/pixellab/golem-pedra/` |
+| 1.2 | Seguir o jogador e aprender regar, colher, pegar água e guardar no baú | ✅ | Claude | PR #13 |
+| 1.3 | Trabalhar sozinho do jeito do jogador, com "?" na dúvida | ✅ | Claude | PR #13 |
+| 1.4 | Água nas mãos (8), bolsa (10 itens), travado com motivo | ✅ | Claude | PR #13 |
+| 1.5 | Lazer: limpar ervas, galhos e pedrinhas | ✅ | Claude | PR #13 |
+| 1.6 | Casinha 3×3 ao lado da casa, rotina (sai de manhã, entra às 19h) | ✅ | Claude | PR #13, #14 |
+| 1.7 | Conversar com o golem: nome, seguir ou trabalhar, área, o que sabe | ✅ | Claude | PR #13 |
+| 1.8 | Marcar a área arrastando, com botão "Pronto" | ✅ | Claude | PR #14 |
+| 1.9 | Sons do jogo nas ações | ✅ | Claude | PR #14 |
+| 1.10 | Robin mover a casinha (testar no jogo) | ⬜ | livre | — |
+| 1.11 | Avaliar os 5 critérios do primeiro jogável (índice, "First Playable Criteria") e escrever os achados no README do protótipo | ⬜ | livre | — |
+| 1.12 | Andar com a rede de passo do Spike 4, no lugar do A* (opcional no protótipo) | ⬜ | livre | — |
+
+## Marco 2: Design do MVP fechado 🟡
+
+| # | Objetivo | Situação | Quem | Onde |
+|---|---|---|---|---|
+| 2.1 | Atividades e tiers | ✅ aprovado | Claude | `design/quick-specs/golem-activities-and-tiers.md` |
+| 2.2 | Risco das ações, carimbo "Não mexa", modo livre | 🟡 rascunho aprovado; OQ-R1 a R6 abertas | Claude | `design/quick-specs/action-risk-and-stamp.md` |
+| 2.3 | Contrato do cérebro (sistemas 3, 4, 13 a 16) | 🟡 escrito, **Needs Revision** | Claude | `design/gdd/brain-decision-contract.md` |
+| 2.4 | Locomoção (7) | 🟡 escrito, **Needs Revision** | Claude | `design/gdd/locomotion.md` |
+| 2.5 | Modo Seguir e captura (10 a 12) | 🟡 escrito, **Needs Revision** | Claude | `design/gdd/follow-and-capture.md` |
+| 2.6 | Tarefas da fazenda (9, 17) | ⬜ | livre | `design/gdd/farm-tasks.md` |
+| 2.7 | Entidade e save do golem (5, 6) | ⬜ | livre | `design/gdd/golem-entity.md` |
+| 2.8 | Aprendizado e harness (18, 19) | ⬜ | livre | `design/gdd/learning-pipeline.md` |
+| 2.9 | Área de trabalho (8, 20, 21) | ⬜ | livre | `design/gdd/work-area.md` |
+| 2.10 | Expressão, animação, travado e diálogo do golem (22 a 25) | ⬜ | livre | `design/gdd/golem-feedback.md` |
+| 2.11 | Inspetor do cérebro (26) | ⬜ | livre | `design/quick-specs/brain-inspector.md` |
+| 2.12 | Casinha inicial e Robin, a parte do MVP (28) | ⬜ | livre | `design/gdd/golem-economy.md` |
+| 2.13 | ADR-0001 (base do mod) e ADR-0002 (biblioteca do cérebro): passar de Proposed para Accepted | 🟡 Proposed | Claude | `docs/architecture/` |
+| 2.14 | Revisão conjunta dos GDDs e `/gate-check` para sair de Concept | ⬜ | livre | — |
+
+## Marco 3: MVP de verdade em `src/` ⬜
+
+Código novo, escrito do zero a partir dos GDDs (o protótipo não é reaproveitado).
+
+| # | Objetivo | Situação | Quem | Onde |
+|---|---|---|---|---|
+| 3.1 | Projeto do mod em `src/` (manifest, config, i18n) | ⬜ | livre | — |
+| 3.2 | Biblioteca do cérebro com testes unitários em `tests/` | ⬜ | livre | — |
+| 3.3 | Golem, save, Seguir, captura, cérebro, trabalho sozinho, área, diálogo | ⬜ | livre | — |
+| 3.4 | Jogar e conferir os critérios de aceite dos GDDs | ⬜ | livre | — |
+
+## Depois do MVP (só a direção; detalhar quando chegar)
+
+| Marco | O que entra | Onde está o design |
+|---|---|---|
+| Vertical Slice | tiers (27), construir golens na Robin (28, 29), limite de golens ativos (30), multiplayer (31), arar e plantar, transportar, limpar, coletar (32, 33, 42, 43), acessibilidade e boas-vindas (34, 35) | `systems-index.md` |
+| Alpha | árvores e obstáculos, pesca, mina, animais, máquinas, sons (36 a 40, 44, 45); **propostas com ✔/✖, passeios pelo Vale, ânimo e gostos (46 a 48)**, começando pelo caminho de pedra do golem de Ferro | `design/quick-specs/golem-proposals-and-mood.md` |
+| Full Vision | posse e cópia de cérebros (41) | `systems-index.md` |
+
+## Fora da lista, mas feito
+
+- Revisão do Pilar 1, "começa em mim, cresce sozinho" (2026-12-05): `game-concept.md`.
+- Decisão do risco 3 (2026-12-05): pedra grande e árvore fora da fazenda, sem pedir; árvore dentro da fazenda, só com ✔.
