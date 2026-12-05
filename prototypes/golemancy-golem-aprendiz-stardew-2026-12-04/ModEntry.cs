@@ -61,6 +61,8 @@ namespace GolemancyApprentice
         private const int BagCap = 10;       // ITEMS the stone golem can carry in its hands and arms (user decision 2026-12-04)
         private const int LeisureRadius = 12; // how far it notices weeds and twigs in its free time
         private const int CurfewTime = 1900;  // the golem walks home at 7 pm (unless it is following you)
+        private const int HouseW = 3, HouseH = 3; // footprint (user decision 2026-12-04: 3 wide; the 4-tile-wide 2x art overhangs half a tile each side)
+        private const int ArtDrop = 32;        // px the 2x art sits lower than the footprint, onto the game's building shadow
         private const string HouseId = "Golemancy.ApprenticePrototype_GolemHouse";
         private const string HouseAsset = "Mods/Golemancy.ApprenticePrototype/GolemHouse";
 
@@ -68,6 +70,8 @@ namespace GolemancyApprentice
         private Texture2D houseArt;
         private bool inside, goingHome;
         private Action deferred;              // opened on the next free tick (a dialogue cannot open another from its callback)
+        private Point? dragStart;             // marking the area: where the mouse went down
+        private bool dragAdd;                 // the drag adds (started outside the area) or removes (started inside)
 
         private static readonly Point[] Dirs = { new(1, 0), new(-1, 0), new(0, 1), new(0, -1) };
         private readonly Random rng = new(12345);
@@ -125,6 +129,7 @@ namespace GolemancyApprentice
             helper.Events.Display.RenderedStep += (_, e) => { if (e.Step == RenderSteps.World_Sorted) this.Draw(e.SpriteBatch); };
             helper.Events.Display.RenderedHud += (_, e) => this.DrawHoverName(e.SpriteBatch);
             helper.Events.Content.AssetRequested += this.OnAssetRequested;
+            helper.Events.Input.ButtonReleased += this.OnButtonReleased;
             this.Monitor.Log("Golem aprendiz pronto. Clique com o botão direito no golem para falar com ele. Atalhos: G cria/remove, K Seguir, L área, J resumo, F7 amadurece, F6 apaga o cérebro.", LogLevel.Info);
         }
 
@@ -140,11 +145,11 @@ namespace GolemancyApprentice
                         Name = "Casinha do golem",
                         Description = "Onde o seu golem de pedra dorme.",
                         Texture = HouseAsset,
-                        Size = new Point(4, 3),
+                        Size = new Point(HouseW, HouseH),
                         Builder = "Robin",          // Robin is the one who moves it
                         BuildCondition = "FALSE",   // not in her construction list: the first one comes with the farm
                         FadeWhenBehind = false,     // our 2x art on top does not fade, so neither does the base
-                        DrawShadow = false,         // the game's shadow band showed under the 2x art; the art has its own base
+                        // DrawShadow stays on: the game shadow falls on the row in front, and the 2x art is drawn ArtDrop px lower to sit on it
                     };
                 });
             else if (e.NameWithoutLocale.IsEquivalentTo(HouseAsset))
@@ -166,10 +171,14 @@ namespace GolemancyApprentice
                 {
                     // a pixel only when the whole 2x2 block is solid: the small silhouette stays inside the big art,
                     // so the 2x drawing on top covers it completely (no jagged rim around the house)
-                    bool solid = true;
-                    foreach (var (ox, oy) in new[] { (0, 0), (1, 0), (0, 1), (1, 1) })
-                        if (src[(y * 2 + oy) * w + x * 2 + ox].A < 255) solid = false;
-                    dst[y * (w / 2) + x] = solid ? src[(y * 2) * w + x * 2] : Color.Transparent;
+                    // the game draws this texture from the footprint's left edge, bottom-aligned; our 2x art sits ArtOffsetX
+                    // to the side and ArtDrop lower. Sample the art where it really is over each small pixel, so it stays covered.
+                    int ax = (4 * x - ArtOffsetX(w)) / 2, ay = (4 * y - ArtDrop) / 2;
+                    bool solid = ax >= 0 && ay >= 0 && ax + 1 < w && ay + 1 < h;
+                    if (solid)
+                        foreach (var (ox, oy) in new[] { (0, 0), (1, 0), (0, 1), (1, 1) })
+                            if (src[(ay + oy) * w + ax + ox].A < 255) solid = false;
+                    dst[y * (w / 2) + x] = solid ? src[ay * w + ax] : Color.Transparent;
                 }
             var tex = new Texture2D(Game1.graphics.GraphicsDevice, w / 2, h / 2);
             tex.SetData(dst);
@@ -193,11 +202,11 @@ namespace GolemancyApprentice
             int hx = home.tileX.Value, hy = home.tileY.Value, hw = home.tilesWide.Value, hh = home.tilesHigh.Value;
             for (int gap = 0; gap <= 2; gap++)
                 for (int up = 0; up <= hh; up++)
-                    foreach (var at in new[] { new Point(hx + hw + gap, hy + hh - 3 - up), new Point(hx - 4 - gap, hy + hh - 3 - up) })
+                    foreach (var at in new[] { new Point(hx + hw + 1 + gap, hy + hh - HouseH - up), new Point(hx - HouseW - 1 - gap, hy + hh - HouseH - up) })
                     {
                         if (!this.FootprintFree(farm, at)) continue;
-                        for (int x = at.X; x < at.X + 4; x++)
-                            for (int y = at.Y; y < at.Y + 3; y++)
+                        for (int x = at.X; x < at.X + HouseW; x++)
+                            for (int y = at.Y; y < at.Y + HouseH; y++)
                             { var v = new Vector2(x, y); farm.objects.Remove(v); farm.terrainFeatures.Remove(v); }
                         Building b = Building.CreateInstanceFromId(HouseId, new Vector2(at.X, at.Y));
                         farm.buildings.Add(b);
@@ -210,10 +219,10 @@ namespace GolemancyApprentice
 
         private bool FootprintFree(Farm farm, Point at)
         {
-            var area = new Rectangle(at.X * 64, at.Y * 64, 4 * 64, 4 * 64);   // the footprint plus the row in front of the door
+            var area = new Rectangle(at.X * 64 - 32, at.Y * 64, HouseW * 64 + 64, (HouseH + 1) * 64);   // the footprint plus the row in front of the door
             if (farm.largeTerrainFeatures.Any(l => l.getBoundingBox().Intersects(area))) return false;
-            for (int x = at.X; x < at.X + 4; x++)
-                for (int y = at.Y; y < at.Y + 4; y++)
+            for (int x = at.X; x < at.X + HouseW; x++)
+                for (int y = at.Y; y < at.Y + HouseH + 1; y++)
                 {
                     var v = new Vector2(x, y);
                     if (!farm.isTileOnMap(v) || farm.isWaterTile(x, y) || !farm.isTilePassable(v) || farm.getBuildingAt(v) != null) return false;
@@ -228,11 +237,15 @@ namespace GolemancyApprentice
         {
             if (Game1.currentLocation is not Farm farm || FindHouse(farm) is not Building house || house.daysOfConstructionLeft.Value > 0) return;
             this.houseArt ??= this.Helper.ModContent.Load<Texture2D>("assets/house/house.png");
-            float bottom = (house.tileY.Value + house.tilesHigh.Value) * 64f;
-            var at = new Vector2(house.tileX.Value * 64f, bottom - this.houseArt.Height * 2);
+            float footBottom = (house.tileY.Value + house.tilesHigh.Value) * 64f;
+            float bottom = footBottom + ArtDrop;   // the art's base sits on the game's shadow, in the row in front
+            var at = new Vector2(house.tileX.Value * 64f + ArtOffsetX(this.houseArt.Width), bottom - this.houseArt.Height * 2);
             b.Draw(this.houseArt, Game1.GlobalToLocal(Game1.viewport, at), null, Color.White, 0f, Vector2.Zero, 2f, SpriteEffects.None,
-                Math.Clamp((bottom - 16) / 10000f + 0.0001f, 0f, 1f));
+                Math.Clamp((footBottom - 16) / 10000f + 0.0001f, 0f, 1f));
         }
+
+        /// <summary>How far left of the footprint the 2x art starts, so it is centred over it (half a tile each side).</summary>
+        private static int ArtOffsetX(int artWidth) => -(artWidth * 2 - HouseW * 64) / 2;
 
         // ---------------------------------------------------------------- talking to the golem (system 25, MVP)
         private bool CursorOnGolem(ICursorPosition cursor, bool needNear)
@@ -307,8 +320,33 @@ namespace GolemancyApprentice
             this.Monitor.Log(on ? $"[SEGUIR] ligado: {this.GolemName} observa o que você faz." : $"[SEGUIR] desligado: {this.GolemName} trabalha sozinho.", LogLevel.Info);
         }
 
+        /// <summary>The rectangle of tiles between the drag start and the tile under the mouse.</summary>
+        private Rectangle DragRect()
+        {
+            Point a = this.dragStart ?? Point.Zero;
+            Point b = new((int)Game1.currentCursorTile.X, (int)Game1.currentCursorTile.Y);
+            int x0 = Math.Min(a.X, b.X), y0 = Math.Min(a.Y, b.Y);
+            return new Rectangle(x0, y0, Math.Abs(a.X - b.X) + 1, Math.Abs(a.Y - b.Y) + 1);
+        }
+
+        private void OnButtonReleased(object sender, ButtonReleasedEventArgs e)
+        {
+            if (e.Button != SButton.MouseLeft || this.dragStart == null) return;
+            if (this.editArea)
+            {
+                Rectangle r = this.DragRect();
+                for (int x = r.Left; x < r.Right; x++)
+                    for (int y = r.Top; y < r.Bottom; y++)
+                        if (this.dragAdd) this.area.Add(new Point(x, y)); else this.area.Remove(new Point(x, y));
+                Game1.playSound(this.dragAdd ? "smallSelect" : "cancel");
+                this.Helper.Input.Suppress(e.Button);
+            }
+            this.dragStart = null;
+        }
+
         private void ToggleEditArea()
         {
+            this.dragStart = null;
             this.editArea = !this.editArea;
             if (!this.editArea) this.SaveData();
             this.Monitor.Log(this.editArea ? $"[ÁREA] modo de edição: clique nos tiles para pôr ou tirar ({this.area.Count} tiles). Fale com o golem (ou L) para terminar." : $"[ÁREA] edição fechada: {this.area.Count} tiles.", LogLevel.Info);
@@ -433,8 +471,11 @@ namespace GolemancyApprentice
                         break;
                     }
                     {
+                        // start a drag (user request 2026-12-04, like selecting on the desktop): starting on a tile outside the
+                        // area adds the whole rectangle; starting inside removes it. A click without dragging toggles one tile.
                         var t = new Point((int)e.Cursor.Tile.X, (int)e.Cursor.Tile.Y);
-                        if (!this.area.Remove(t)) this.area.Add(t);
+                        this.dragStart = t;
+                        this.dragAdd = !this.area.Contains(t);
                     }
                     break;
                 case SButton.F7:
@@ -480,6 +521,12 @@ namespace GolemancyApprentice
             this.inside = this.goingHome = false;
             Farm farm = Game1.getFarm();
             Building house = FindHouse(farm);
+            if (house != null && (house.tilesWide.Value != HouseW || house.tilesHigh.Value != HouseH))
+            {
+                // a house placed by an older build of this prototype (4x3): shrink it to the current footprint
+                house.tilesWide.Value = HouseW; house.tilesHigh.Value = HouseH;
+                this.Monitor.Log($"[CASA] casinha ajustada para {HouseW}x{HouseH} tiles.", LogLevel.Info);
+            }
             // one golem from the start (user decision 2026-12-04): the first day with the mod puts its house by the farmhouse.
             // With no free space it tries again every morning (Robin cannot build it: it is not in her list).
             if (house == null && Context.IsMainPlayer && !this.data.HousePlaced)
@@ -997,6 +1044,7 @@ namespace GolemancyApprentice
             this.spilling = true;
             this.anim = "water"; this.animTick = 0;   // the "empty the hands" pour, onto its own tile
             this.actTicksLeft = ActFrames * FrameTicks;
+            Game1.getLocationFromName(this.golemLoc)?.playSound("wateringCan", new Vector2(this.Tile.X, this.Tile.Y));
             this.Monitor.Log($"[ÁGUA] derrubou a água ({this.water}) porque {why}.", LogLevel.Trace);
         }
 
@@ -1007,6 +1055,8 @@ namespace GolemancyApprentice
             this.FaceTowards(this.refillWater);
             this.anim = "refill"; this.animTick = 0;
             this.actTicksLeft = ActFrames * FrameTicks;
+            // the game's sounds (user request 2026-12-04): "slosh" is the watering can refilling
+            Game1.getLocationFromName(this.golemLoc)?.playSound("slosh", new Vector2(this.refillWater.X, this.refillWater.Y));
         }
 
         private void FinishRefill()
@@ -1021,6 +1071,10 @@ namespace GolemancyApprentice
             this.anim = this.pending.Act == Act.Water ? (this.water > 1 ? "waterpartial" : "water") : "dig";   // harvest, clear and store use the hands
             this.animTick = 0;
             this.actTicksLeft = ActFrames * FrameTicks;
+            GameLocation loc = Game1.getLocationFromName(this.golemLoc);
+            var at = new Vector2(this.pending.Tile.X, this.pending.Tile.Y);
+            if (this.pending.Act == Act.Water) loc?.playSound("wateringCan", at);      // the watering can's pour
+            else if (this.pending.Act == Act.Store) loc?.playSound("openChest", at);   // the chest opening
         }
 
         private void Finish()
@@ -1175,6 +1229,17 @@ namespace GolemancyApprentice
                 var hr = new Rectangle((int)c.X, (int)c.Y, 64, 64);
                 foreach (var edge in new[] { new Rectangle(hr.X, hr.Y, 64, 2), new Rectangle(hr.X, hr.Bottom - 2, 64, 2), new Rectangle(hr.X, hr.Y, 2, 64), new Rectangle(hr.Right - 2, hr.Y, 2, 64) })
                     b.Draw(Game1.staminaRect, edge, null, new Color(0x2E, 0x2C, 0x3A), 0f, Vector2.Zero, SpriteEffects.None, 0.0003f);
+                // the selection rectangle while dragging: green adds, red removes
+                if (this.dragStart != null)
+                {
+                    Rectangle dr = this.DragRect();
+                    Vector2 s = Game1.GlobalToLocal(Game1.viewport, new Vector2(dr.X * 64, dr.Y * 64));
+                    var sr = new Rectangle((int)s.X, (int)s.Y, dr.Width * 64, dr.Height * 64);
+                    Color tint = this.dragAdd ? new Color(0x7F, 0xC8, 0x6A) : new Color(0xD9, 0x5B, 0x4A);
+                    b.Draw(Game1.staminaRect, sr, null, tint * 0.35f, 0f, Vector2.Zero, SpriteEffects.None, 0.0004f);
+                    foreach (var edge in new[] { new Rectangle(sr.X, sr.Y, sr.Width, 3), new Rectangle(sr.X, sr.Bottom - 3, sr.Width, 3), new Rectangle(sr.X, sr.Y, 3, sr.Height), new Rectangle(sr.Right - 3, sr.Y, 3, sr.Height) })
+                        b.Draw(Game1.staminaRect, edge, null, tint, 0f, Vector2.Zero, SpriteEffects.None, 0.0005f);
+                }
             }
 
             string key = this.anim;
