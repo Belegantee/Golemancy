@@ -151,14 +151,25 @@ namespace GolemancyWalkSpike
         public const int F = 19;
 
         /// <summary>Shortest-path distances inside the vision window only (the golem's "eyes").</summary>
-        public static int[,] Vision(Map m, P at, P target, int r)
+        public static int[,] Vision(Map m, P at, P target, int r, int? stopRange = null)
         {
             var d = new int[Map.W, Map.H];
             for (int x = 0; x < Map.W; x++) for (int y = 0; y < Map.H; y++) d[x, y] = -1;
             if (r <= 0) return d;
             bool InWin(P p) => Math.Abs(p.X - at.X) <= r && Math.Abs(p.Y - at.Y) <= r && m.Pass(p);
             var goals = new List<P>();
-            if (InWin(target)) goals.Add(target);
+            bool targetInWindow = Math.Abs(target.X - at.X) <= r && Math.Abs(target.Y - at.Y) <= r;
+            if (stopRange.HasValue && targetInWindow)
+            {
+                for (int y = at.Y - r; y <= at.Y + r; y++)
+                for (int x = at.X - r; x <= at.X + r; x++)
+                {
+                    var p = new P(x, y);
+                    if (InWin(p) && Math.Abs(x - target.X) + Math.Abs(y - target.Y) <= stopRange.Value)
+                        goals.Add(p);
+                }
+            }
+            else if (InWin(target)) goals.Add(target);
             else
             {
                 int best = int.MaxValue;
@@ -188,10 +199,10 @@ namespace GolemancyWalkSpike
         }
 
         /// <summary>Candidates: legal moves (0..3) and stay (4), each with its feature vector.</summary>
-        public static (List<int> idx, List<float[]> x) Build(Map m, Walker w, P target, int vision, int stopDist, int playerHeading)
+        public static (List<int> idx, List<float[]> x) Build(Map m, Walker w, P target, int vision, int stopDist, int playerHeading, bool useStopRange = false)
         {
             var idx = new List<int>(); var xs = new List<float[]>();
-            int[,] vd = Senses.Vision(m, w.Pos, target, vision);
+            int[,] vd = Senses.Vision(m, w.Pos, target, vision, useStopRange ? stopDist : null);
             int dNow = Math.Abs(w.Pos.X - target.X) + Math.Abs(w.Pos.Y - target.Y);
             double tx = target.X - w.Pos.X, ty = target.Y - w.Pos.Y, tl = Math.Sqrt(tx * tx + ty * ty);
             for (int i = 0; i <= 4; i++)
@@ -441,7 +452,7 @@ namespace GolemancyWalkSpike
         }
 
         /// <summary>Factory pre-training: K labelled steps from a generic walker (no style), optionally with DAgger.</summary>
-        static Mlp Factory(int k, bool dagger, int vision, int seed)
+        internal static Mlp Factory(int k, bool dagger, int vision, int seed)
         {
             var net = new Mlp(Senses.F, 16, seed);
             if (k == 0) return net;

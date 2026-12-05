@@ -1,0 +1,15 @@
+<!-- PROTOTYPE - NOT FOR PRODUCTION -->
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net6.0</TargetFramework>
+    <CheckEolTargetFramework>false</CheckEolTargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <StartupObject>GolemancyDayReplay.Program</StartupObject>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../golemancy-golem-aprendiz-stardew-2026-12-04/Brain.cs" Link="Brain.cs" />
+    <Compile Include="../golemancy-golem-aprendiz-stardew-2026-12-04/StepPolicy.cs" Link="StepPolicy.cs" />
+    <Compile Include="../golemancy-walk-spike-2026-12-01/Program.cs" Link="WalkSpike.cs" />
+  </ItemGroup>
+</Project>

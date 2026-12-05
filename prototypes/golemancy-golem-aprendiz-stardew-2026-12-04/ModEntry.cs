@@ -3,11 +3,12 @@
 // does it reach useful watering/harvesting in your own style in reasonable time?
 // Date: 2026-12-04
 //
-// Glues the spikes together: entity + A* + follow (Spike 2), capture by state diff + evidence (Spike 1),
+// Glues the spikes together: entity and follow (Spike 2), learned steps (Spike 4), capture by state diff + evidence (Spike 1),
 // the MLP brain (Spike 3), watering and harvesting through game code (tool-body spike), and the PixelLab
 // stone golem drawn at 2x. The whole stone tier: water (A1, with learned refill), harvest (A2), store in a
 // chest (A3, learned; full-bag fallback) and clear weeds and twigs (A4, only in idle time).
 // Keys: G spawn/remove, K follow on/off, L edit area, J summary, F7 ripen crops, F6 reset brain.
+using GolemancyWalkSpike;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using StardewModdingAPI;
@@ -55,7 +56,7 @@ namespace GolemancyApprentice
         // tuning (prototype: hardcoded on purpose)
         private const float Speed = 2.5f;
         private const double Temperature = 0.35, MinP = 0.05, DoubtEmote = 0.55;
-        private const int FollowStop = 2, RepathTicks = 30, MatchWindow = 6, PendingExpiry = 12, WaterReach = 6, HandReach = 2;
+        private const int FollowStop = 2, MatchWindow = 6, PendingExpiry = 12, WaterReach = 6, HandReach = 2;
         private const int FrameTicks = 6, ActFrames = 9, DecideEvery = 20;
         private const int WaterCap = 8;      // stone golem: water for 8 tiles in cupped hands
         private const int BagCap = 10;       // ITEMS the stone golem can carry in its hands and arms (user decision 2026-12-04)
@@ -83,10 +84,15 @@ namespace GolemancyApprentice
         private readonly HashSet<Point> area = new();
         private string golemLoc;
         private Vector2 pixel;
-        private readonly Queue<Point> path = new();
+        private readonly StepPolicy stepPolicy = new();
+        private Point? stepOrigin, stepDestination, walkGoal, teacherWalkTile;
+        private int walkBudget, repeatedSteps, bestWalkDistance, teacherHeading = -1;
+        private readonly HashSet<Point> tripVisited = new();
+        private readonly Dictionary<(Act Action, Point Tile), long> unreachableUntil = new();
+        private long nextStepTick;
         private string facing = "south";
         private string anim = "idle";
-        private int animTick, actTicksLeft, pauseTicks, bubbleTicks, lastRepath;
+        private int animTick, actTicksLeft, pauseTicks, bubbleTicks;
         private string bubble;
         private Cand pending;
         private bool pendingScripted;                     // a fallback action, not chosen by the net
@@ -111,6 +117,7 @@ namespace GolemancyApprentice
 
         // brain
         private SaveModel data = new();
+        private Mlp testActionNet;
         private int demosToday, decisionsToday, doubtfulToday;
 
         // art
@@ -122,7 +129,14 @@ namespace GolemancyApprentice
             helper.Events.GameLoop.SaveLoaded += (_, _) => this.LoadData();
             helper.Events.GameLoop.DayStarted += this.OnDayStarted;
             helper.Events.GameLoop.DayEnding += this.OnDayEnding;
-            helper.Events.GameLoop.ReturnedToTitle += (_, _) => { this.exists = false; this.data = new SaveModel(); };
+            helper.Events.GameLoop.ReturnedToTitle += (_, _) =>
+            {
+                this.exists = false;
+                this.data = new SaveModel();
+                this.testActionNet = null;
+            };
+            helper.ConsoleCommands.Add("golem_cerebro_teste",
+                "Troca temporariamente a rede de ações. Use dia1, dia30 ou original.", this.OnTestBrainCommand);
             helper.Events.GameLoop.UpdateTicked += this.OnUpdateTicked;
             helper.Events.Player.InventoryChanged += this.OnInventoryChanged;
             helper.Events.Input.ButtonPressed += this.OnButtonPressed;
@@ -385,6 +399,49 @@ namespace GolemancyApprentice
         private bool Has(Act a) => this.data.Unlocked.Contains(a.ToString());
         private static string Name(Act a) => a switch { Act.Water => "regar", Act.Harvest => "colher", Act.Clear => "limpar", Act.Refill => "pegar água", Act.Store => "guardar no baú", _ => a.ToString() };
 
+        private void OnTestBrainCommand(string command, string[] args)
+        {
+            if (!Context.IsWorldReady || !Context.IsMainPlayer)
+            {
+                this.Monitor.Log("Abra um save como anfitrião para comparar os cérebros.", LogLevel.Info);
+                return;
+            }
+            if (args.Length != 1 || args[0] is not ("dia1" or "dia30" or "original"))
+            {
+                this.Monitor.Log("Use golem_cerebro_teste dia1, dia30 ou original.", LogLevel.Info);
+                return;
+            }
+            if (args[0] == "original")
+            {
+                this.testActionNet = null;
+                this.Monitor.Log("A rede de ações original voltou para as próximas decisões.", LogLevel.Info);
+                return;
+            }
+
+            string filename = args[0] == "dia1" ? "dia-01.json" : "dia-30.json";
+            try
+            {
+                Mlp checkpoint = this.Helper.Data.ReadJsonFile<Mlp>($"brain-preview/{filename}");
+                if (!ValidTestBrain(checkpoint))
+                {
+                    this.Monitor.Log($"O arquivo {filename} não contém pesos compatíveis com o protótipo.", LogLevel.Warn);
+                    return;
+                }
+                this.testActionNet = checkpoint;
+                this.Monitor.Log($"Cérebro de teste {filename} carregado só para as próximas decisões de trabalho.", LogLevel.Info);
+            }
+            catch (Exception error)
+            {
+                this.Monitor.Log($"Não consegui ler {filename}: {error.Message}", LogLevel.Warn);
+            }
+        }
+
+        private static bool ValidTestBrain(Mlp net) =>
+            net != null && net.F == Features.Count && net.H == 16
+            && net.W1?.Length == net.F * net.H && net.B1?.Length == net.H && net.W2?.Length == net.H
+            && net.W1.All(float.IsFinite) && net.B1.All(float.IsFinite) && net.W2.All(float.IsFinite)
+            && float.IsFinite(net.B2);
+
         // ---------------------------------------------------------------- data
         private string DataPath => $"data/{Constants.SaveFolderName}.json";
 
@@ -496,7 +553,15 @@ namespace GolemancyApprentice
 
         private void ResetAction()
         {
-            this.path.Clear(); this.pending = null; this.pendingScripted = false; this.anim = "idle"; this.actTicksLeft = 0;
+            if (this.stepOrigin is Point origin)
+                this.pixel = new Vector2(origin.X * 64, origin.Y * 64);
+            this.stepOrigin = this.stepDestination = this.walkGoal = this.teacherWalkTile = null;
+            this.stepPolicy.Reset();
+            this.tripVisited.Clear();
+            this.unreachableUntil.Clear();
+            this.nextStepTick = 0;
+            this.teacherHeading = -1;
+            this.pending = null; this.pendingScripted = false; this.anim = "idle"; this.actTicksLeft = 0;
             this.refilling = this.spilling = false; this.stuckReason = null;
         }
 
@@ -507,8 +572,8 @@ namespace GolemancyApprentice
             if (!exact || !this.Passable(loc, near))
                 foreach (Point d in Dirs) { var n = new Point(near.X + d.X, near.Y + d.Y); if (this.Passable(loc, n)) { at = n; break; } }
             this.exists = true; this.data.GolemExists = true; this.golemLoc = loc.NameOrUniqueName;
-            this.pixel = new Vector2(at.X * 64, at.Y * 64);
             this.ResetAction();
+            this.pixel = new Vector2(at.X * 64, at.Y * 64);
             this.Monitor.Log("[GOLEM] criado ao seu lado. K para ele te seguir.", LogLevel.Info);
         }
 
@@ -582,10 +647,12 @@ namespace GolemancyApprentice
             {
                 if (p.currentLocation?.NameOrUniqueName != this.golemLoc) this.Spawn(p.currentLocation, p.TilePoint);
                 this.Capture(p);
-                if (this.tick - this.lastRepath >= RepathTicks && Manhattan(this.Tile, p.TilePoint) > FollowStop)
+                if (this.teacherWalkTile != p.TilePoint)
                 {
-                    this.PathTo(p.TilePoint, FollowStop);
-                    this.lastRepath = (int)this.tick;
+                    this.teacherHeading = this.teacherWalkTile is Point last
+                        ? Array.IndexOf(Nav.Moves, new P(p.TilePoint.X - last.X, p.TilePoint.Y - last.Y))
+                        : -1;
+                    this.teacherWalkTile = p.TilePoint;
                 }
             }
             else if (Game1.timeOfDay >= CurfewTime && this.GoHome()) { }
@@ -625,12 +692,12 @@ namespace GolemancyApprentice
                 return true;
             }
             if (this.actTicksLeft > 0) { if (--this.actTicksLeft == 0 && this.spilling) this.FinishSpill(); return true; }
-            if (this.path.Count > 0) return true;
+            if (this.IsWalking) return true;
             Point door = HouseDoor(house);
             if (this.Tile != door)
             {
-                this.PathTo(door, 0);
-                if (this.path.Count > 0) return true;
+                if (this.tick >= this.nextStepTick) this.PathTo(door, 0);
+                return true;
             }
             this.inside = true;
             this.Monitor.Log($"[CASA] {this.GolemName} entrou na casinha. Sai de novo de manhã.", LogLevel.Info);
@@ -750,13 +817,15 @@ namespace GolemancyApprentice
             {
                 if (!before.TryGetValue(tile, out Soil was)) continue;
                 var pt = new Point((int)tile.X, (int)tile.Y);
-                if (!was.Watered && now.Watered && was.HasCrop)
+                if (!was.Watered && now.Watered)
                 {
                     bool near = Vector2.Distance(tile, p.Tile) <= WaterReach;
                     bool evidence = this.tick - this.lastCanDropTick <= MatchWindow && this.canDropBudget > 0;
                     if (near && evidence)
                     {
                         this.canDropBudget--;
+                        // Expand the existing work area before building the pre-watering view.
+                        this.GrowArea(pt);
                         this.RecordDemo(Act.Water, pt, this.BuildTeacherView(loc, before, debrisBefore, p, canFracBefore));
                     }
                 }
@@ -857,10 +926,10 @@ namespace GolemancyApprentice
             foreach (var (tile, s) in world)
             {
                 var pt = new Point((int)tile.X, (int)tile.Y);
-                if (!s.HasCrop || !this.area.Contains(pt)) continue;
-                v.CropTiles++;
+                if (!this.area.Contains(pt)) continue;
+                if (s.HasCrop) v.CropTiles++;
                 if (canWater && (forTeacher || !s.Watered)) v.Cands.Add(new Cand(Act.Water, pt, !s.Watered, s.Ready));
-                if (canHarvest && s.Ready) v.Cands.Add(new Cand(Act.Harvest, pt, !s.Watered, true));
+                if (canHarvest && s.HasCrop && s.Ready) v.Cands.Add(new Cand(Act.Harvest, pt, !s.Watered, true));
             }
             // clearing weeds and twigs is leisure, not a learned choice: it never enters the net's candidates
             if (loc != null && (forTeacher ? waterFrac < 1f : this.Has(Act.Refill) && this.water < WaterCap))
@@ -888,15 +957,15 @@ namespace GolemancyApprentice
                 }
                 return;
             }
-            if (this.path.Count > 0) return;
+            if (this.IsWalking) return;
             if (this.pending != null)
             {
                 if (this.refilling) this.StartRefill();
-                else if (Manhattan(this.Tile, this.pending.Tile) > 1) { this.PathTo(this.pending.Tile, 1); if (this.path.Count == 0) this.pending = null; }
+                else if (Manhattan(this.Tile, this.pending.Tile) > 1 || !this.Passable(Game1.getLocationFromName(this.golemLoc), this.Tile)) this.PathTo(this.pending.Tile, 1);
                 else this.StartAct();
                 return;
             }
-            if (this.tick % DecideEvery != 0) return;
+            if (this.tick < this.nextStepTick || this.tick % DecideEvery != 0) return;
             this.Decide();
         }
 
@@ -910,18 +979,19 @@ namespace GolemancyApprentice
             // full-bag fallback (user decision Q4): without having learned to store, it stores only when the bag is full
             if (this.BagItems() >= BagCap && !this.Has(Act.Store))
             {
-                var c = this.Chests(loc).OrderBy(x => Manhattan(x.Tile, this.Tile)).FirstOrDefault();
+                var c = this.Chests(loc).Where(x => !this.OnWalkCooldown(Act.Store, x.Tile))
+                    .OrderBy(x => Manhattan(x.Tile, this.Tile)).FirstOrDefault();
                 if (c.Chest != null) { this.Begin(new Cand(Act.Store, c.Tile, false, false), loc, scripted: true); return; }
             }
 
             var world = ReadSoil(loc);
             var deb = ReadDebris(loc);
             View v = this.BuildView(loc, world, deb, this.Tile, this.golemLast, this.golemPrev, this.water / (float)WaterCap, this.BagFrac(), forTeacher: false);
-            v.Cands.RemoveAll(c => !Features.Needed(c, v));
+            v.Cands.RemoveAll(c => !Features.Needed(c, v) || this.OnWalkCooldown(c.Act, c.Tile));
 
             // a refill alone is not work: with nothing to water, it would only go fill up
             bool hasWork = v.Cands.Any(c => c.Act is Act.Water or Act.Harvest or Act.Store);
-            bool dryTiles = this.Has(Act.Water) && world.Any(kv => kv.Value.HasCrop && !kv.Value.Watered && this.area.Contains(new Point((int)kv.Key.X, (int)kv.Key.Y)));
+            bool dryTiles = this.Has(Act.Water) && world.Any(kv => !kv.Value.Watered && this.area.Contains(new Point((int)kv.Key.X, (int)kv.Key.Y)));
             if (!hasWork && !(dryTiles && v.Cands.Any(c => c.Act == Act.Refill)))
             {
                 if (this.StuckCheck(loc, world, dryTiles)) return;
@@ -929,7 +999,8 @@ namespace GolemancyApprentice
                 // the end of leisure: what it picked up on its own it also puts away on its own, before resting
                 if (this.bag.Count > 0)
                 {
-                    var c = this.Chests(loc).OrderBy(x => Manhattan(x.Tile, this.Tile)).FirstOrDefault();
+                    var c = this.Chests(loc).Where(x => !this.OnWalkCooldown(Act.Store, x.Tile))
+                    .OrderBy(x => Manhattan(x.Tile, this.Tile)).FirstOrDefault();
                     if (c.Chest != null)
                     {
                         this.Monitor.Log($"[LAZER] acabou o lazer; leva o que juntou ({this.bag.Sum(i => i.Stack)} itens) para o baú em {c.Tile}.", LogLevel.Trace);
@@ -943,7 +1014,7 @@ namespace GolemancyApprentice
             }
 
             var xs = Features.Extract(v);
-            double[] p = this.data.Net.Probs(xs, Temperature, MinP);
+            double[] p = (this.testActionNet ?? this.data.Net).Probs(xs, Temperature, MinP);
             var sorted = p.OrderByDescending(x => x).ToArray();
             double doubt = sorted.Length < 2 ? 0 : 1 - (sorted[0] - sorted[1]);
             double u = this.rng.NextDouble(), acc = 0; int pick = p.Length - 1;
@@ -962,7 +1033,7 @@ namespace GolemancyApprentice
         {
             if (this.BagItems() >= BagCap || deb.Count == 0) return false;
             var near = deb.Keys.Select(k => new Point((int)k.X, (int)k.Y))
-                .Where(t => Manhattan(t, this.Tile) <= LeisureRadius)
+                .Where(t => Manhattan(t, this.Tile) <= LeisureRadius && !this.OnWalkCooldown(Act.Clear, t))
                 .OrderBy(t => Manhattan(t, this.Tile)).Take(3).ToList();
             if (near.Count == 0) return false;
             Point pick = near[this.rng.Next(near.Count)];
@@ -1006,14 +1077,14 @@ namespace GolemancyApprentice
                 return;
             }
             this.FaceTowards(c.Tile);
-            if (Manhattan(this.Tile, c.Tile) > 1) this.PathTo(c.Tile, 1);
+            if (Manhattan(this.Tile, c.Tile) > 1 || !this.Passable(loc, this.Tile)) this.PathTo(c.Tile, 1);
         }
 
-        /// <summary>Breadth-first search to the nearest tile next to refillable water; fills the path unless dryRun.</summary>
+        /// <summary>Finds the nearest reachable tile next to water. The step network handles movement.</summary>
         private bool PathToWater(GameLocation loc, bool dryRun)
         {
             Point start = this.Tile;
-            var came = new Dictionary<Point, Point> { [start] = start };
+            var visited = new HashSet<Point> { start };
             var q = new Queue<Point>(); q.Enqueue(start); int nodes = 0;
             while (q.Count > 0 && nodes++ < 8000)
             {
@@ -1024,16 +1095,13 @@ namespace GolemancyApprentice
                     if (!loc.CanRefillWateringCanOnTile(w.X, w.Y)) continue;
                     if (dryRun) return true;
                     this.refillWater = w;
-                    var list = new List<Point>();
-                    for (Point c = cur; c != start; c = came[c]) list.Add(c);
-                    list.Reverse(); this.path.Clear(); foreach (Point s in list) this.path.Enqueue(s);
+                    this.PathTo(cur, 0);
                     return true;
                 }
                 foreach (Point d in Dirs)
                 {
                     var n = new Point(cur.X + d.X, cur.Y + d.Y);
-                    if (came.ContainsKey(n) || !this.Passable(loc, n)) continue;
-                    came[n] = cur; q.Enqueue(n);
+                    if (this.Passable(loc, n) && visited.Add(n)) q.Enqueue(n);
                 }
             }
             return false;
@@ -1067,14 +1135,31 @@ namespace GolemancyApprentice
 
         private void StartAct()
         {
+            GameLocation loc = Game1.getLocationFromName(this.golemLoc);
+            if (this.pending.Act == Act.Water && !this.TryGetWaterTarget(loc, this.pending.Tile, out _))
+            {
+                this.pending = null;
+                this.pendingScripted = false;
+                return;
+            }
             this.FaceTowards(this.pending.Tile);
             this.anim = this.pending.Act == Act.Water ? (this.water > 1 ? "waterpartial" : "water") : "dig";   // harvest, clear and store use the hands
             this.animTick = 0;
             this.actTicksLeft = ActFrames * FrameTicks;
-            GameLocation loc = Game1.getLocationFromName(this.golemLoc);
             var at = new Vector2(this.pending.Tile.X, this.pending.Tile.Y);
             if (this.pending.Act == Act.Water) loc?.playSound("wateringCan", at);      // the watering can's pour
             else if (this.pending.Act == Act.Store) loc?.playSound("openChest", at);   // the chest opening
+        }
+
+        private bool TryGetWaterTarget(GameLocation loc, Point tile, out HoeDirt dirt)
+        {
+            dirt = null;
+            if (loc == null || this.water <= 0 || !this.area.Contains(tile)
+                || !loc.terrainFeatures.TryGetValue(new Vector2(tile.X, tile.Y), out TerrainFeature feature)
+                || feature is not HoeDirt soil || soil.isWatered())
+                return false;
+            dirt = soil;
+            return true;
         }
 
         private void Finish()
@@ -1086,17 +1171,18 @@ namespace GolemancyApprentice
             switch (c.Act)
             {
                 case Act.Water:
+                    if (!this.TryGetWaterTarget(loc, c.Tile, out HoeDirt waterTarget)) return;
+                    waterTarget.state.Value = HoeDirt.watered;
+                    this.water--;
+                    this.golemPrev = this.golemLast; this.golemLast = c.Tile;
+                    break;
                 case Act.Harvest:
-                    if (!loc.terrainFeatures.TryGetValue(v, out TerrainFeature tf) || tf is not HoeDirt dirt || dirt.crop == null) return;
-                    if (c.Act == Act.Water && !dirt.isWatered() && this.water > 0) { dirt.state.Value = HoeDirt.watered; this.water--; }
-                    else if (c.Act == Act.Harvest && dirt.readyForHarvest())
-                    {
-                        this.hands ??= new GolemHands();
-                        this.hands.currentLocation = loc; this.hands.Position = v * 64f; this.hands.Got.Clear();
-                        if (dirt.crop.harvest(c.Tile.X, c.Tile.Y, dirt, this.hands, false)) dirt.destroyCrop(false);
-                        foreach (Item i in this.hands.Got) this.AddToBag(i);
-                    }
-                    else return;   // revalidation: someone else already did it
+                    if (!loc.terrainFeatures.TryGetValue(v, out TerrainFeature tf) || tf is not HoeDirt dirt
+                        || dirt.crop == null || !dirt.readyForHarvest()) return;
+                    this.hands ??= new GolemHands();
+                    this.hands.currentLocation = loc; this.hands.Position = v * 64f; this.hands.Got.Clear();
+                    if (dirt.crop.harvest(c.Tile.X, c.Tile.Y, dirt, this.hands, false)) dirt.destroyCrop(false);
+                    foreach (Item i in this.hands.Got) this.AddToBag(i);
                     this.golemPrev = this.golemLast; this.golemLast = c.Tile;
                     break;
                 case Act.Clear:
@@ -1140,25 +1226,85 @@ namespace GolemancyApprentice
             }
         }
 
-        // ---------------------------------------------------------------- movement (Spike 2)
+        // ---------------------------------------------------------------- movement (Spike 4)
+        private bool IsWalking => this.walkGoal.HasValue || this.stepDestination.HasValue;
+
         private void Move()
         {
-            if (this.path.Count == 0)
+            GameLocation loc = Game1.getLocationFromName(this.golemLoc);
+            if (loc == null) return;
+            if (!this.stepDestination.HasValue)
             {
                 if (this.anim == "walk") this.anim = "idle";
+                if (this.tick < this.nextStepTick) return;
+                Point? goal = this.following ? Game1.player.TilePoint : this.walkGoal;
+                int stopDistance = this.following ? FollowStop : 0;
+                Point at = this.Tile;
+                if (goal is not Point target) return;
+
+                int distance = Manhattan(at, target);
+                if (distance <= stopDistance)
+                {
+                    this.walkGoal = null;
+                    return;
+                }
+                if (!this.following)
+                {
+                    bool firstVisit = this.tripVisited.Add(at);
+                    if (distance < this.bestWalkDistance) this.repeatedSteps = 0;
+                    else if (!firstVisit) this.repeatedSteps++;
+                    this.bestWalkDistance = Math.Min(distance, this.bestWalkDistance);
+                    if (this.repeatedSteps >= 16 || this.walkBudget-- <= 0)
+                    {
+                        this.AbandonWalk();
+                        return;
+                    }
+                }
+
+                Point next = this.stepPolicy.Choose(at, target, stopDistance,
+                    tile => this.ReadWalkTile(loc, tile), this.following ? this.teacherHeading : -1);
+                if (next == at)
+                {
+                    this.nextStepTick = this.tick + 12;
+                    return;
+                }
+                this.stepOrigin = at;
+                this.stepDestination = next;
+            }
+
+            Point destination = this.stepDestination.Value;
+            if (!this.Passable(loc, destination))
+            {
+                Point origin = this.stepOrigin.Value;
+                this.pixel = new Vector2(origin.X * 64, origin.Y * 64);
+                this.stepOrigin = this.stepDestination = null;
                 return;
             }
-            GameLocation loc = Game1.getLocationFromName(this.golemLoc);
-            Point next = this.path.Peek();
-            if (loc == null || !this.Passable(loc, next)) { this.path.Clear(); return; }
-            var target = new Vector2(next.X * 64, next.Y * 64);
-            Vector2 delta = target - this.pixel;
+            var pixelTarget = new Vector2(destination.X * 64, destination.Y * 64);
+            Vector2 delta = pixelTarget - this.pixel;
             float dist = delta.Length();
             if (Math.Abs(delta.X) > Math.Abs(delta.Y)) this.facing = delta.X > 0 ? "east" : "west";
             else if (dist > 0) this.facing = delta.Y > 0 ? "south" : "north";
             this.anim = "walk";
-            if (dist <= Speed) { this.pixel = target; this.path.Dequeue(); }
+            if (dist <= Speed)
+            {
+                this.pixel = pixelTarget;
+                this.stepOrigin = this.stepDestination = null;
+                if (this.walkGoal == destination)
+                    this.walkGoal = null;
+            }
             else this.pixel += delta / dist * Speed;
+        }
+
+        private Tl ReadWalkTile(GameLocation loc, Point tile)
+        {
+            if (!this.Passable(loc, tile)) return Tl.Block;
+            if (loc.terrainFeatures.TryGetValue(new Vector2(tile.X, tile.Y), out TerrainFeature feature))
+            {
+                if (feature is Flooring) return Tl.Path;
+                if (feature is HoeDirt) return Tl.Crop;
+            }
+            return Tl.Grass;
         }
 
         private void FaceTowards(Point t)
@@ -1168,39 +1314,75 @@ namespace GolemancyApprentice
             this.facing = Math.Abs(dx) > Math.Abs(dy) ? (dx > 0 ? "east" : "west") : (dy > 0 ? "south" : "north");
         }
 
-        private void PathTo(Point goal, int stopDist)
+        private void PathTo(Point goal, int stopDistance)
         {
             GameLocation loc = Game1.getLocationFromName(this.golemLoc);
-            if (loc == null) return;
-            Point start = this.Tile;
-            var open = new PriorityQueue<Point, int>(); var came = new Dictionary<Point, Point>(); var cost = new Dictionary<Point, int> { [start] = 0 };
-            var closed = new HashSet<Point>(); open.Enqueue(start, 0); int nodes = 0;
-            while (open.Count > 0 && nodes++ < 4000)
+            var access = this.FindWalkAccess(this.Tile, goal, stopDistance, tile => this.Passable(loc, tile));
+            if (access is not { } reachable)
             {
-                Point cur = open.Dequeue();
-                if (!closed.Add(cur)) continue;
-                if (Manhattan(cur, goal) <= stopDist)
-                {
-                    var list = new List<Point>();
-                    for (Point c = cur; c != start; c = came[c]) list.Add(c);
-                    list.Reverse(); this.path.Clear(); foreach (Point q in list) this.path.Enqueue(q);
-                    return;
-                }
+                this.AbandonWalk();
+                return;
+            }
+            this.walkGoal = reachable.Tile;
+            this.bestWalkDistance = Manhattan(this.Tile, reachable.Tile);
+            this.walkBudget = reachable.Cost * 3 + 16;
+            this.repeatedSteps = 0;
+            this.tripVisited.Clear();
+        }
+
+        // Feasibility and budget only. The network is never given the visited
+        // tiles, parent links, or the direction of the shortest route.
+        private (Point Tile, int Cost)? FindWalkAccess(Point from, Point goal, int stopDistance, Func<Point, bool> passable)
+        {
+            var access = Dirs.Select(d => goal + d).Append(goal)
+                .Where(tile => Manhattan(tile, goal) <= stopDistance && passable(tile)).ToHashSet();
+            if (access.Count == 0) return null;
+
+            var visited = new HashSet<Point> { from };
+            var queue = new Queue<(Point Tile, int Cost)>();
+            queue.Enqueue((from, 0));
+            for (int nodes = 0; nodes < 8000 && queue.TryDequeue(out var current); nodes++)
+            {
+                if (access.Contains(current.Tile)) return current;
                 foreach (Point d in Dirs)
                 {
-                    var n = new Point(cur.X + d.X, cur.Y + d.Y);
-                    if (closed.Contains(n) || !this.Passable(loc, n)) continue;
-                    int nc = cost[cur] + 1;
-                    if (!cost.TryGetValue(n, out int old) || nc < old) { cost[n] = nc; came[n] = cur; open.Enqueue(n, nc + Manhattan(n, goal)); }
+                    Point next = current.Tile + d;
+                    if (visited.Add(next) && passable(next))
+                        queue.Enqueue((next, current.Cost + 1));
                 }
             }
-            if (!this.following) this.pending = null;   // unreachable: give up this target
+            return null;
+        }
+
+        private bool OnWalkCooldown(Act action, Point tile)
+        {
+            if (!this.unreachableUntil.TryGetValue((action, tile), out long until)) return false;
+            if (this.tick < until) return true;
+            this.unreachableUntil.Remove((action, tile));
+            return false;
+        }
+
+        private void AbandonWalk()
+        {
+            if (this.pending is Cand failed)
+            {
+                if (this.unreachableUntil.Count >= 256) this.unreachableUntil.Clear();
+                this.unreachableUntil[(failed.Act, failed.Tile)] = this.tick + 600;
+            }
+            this.walkGoal = null;
+            this.pending = null;
+            this.pendingScripted = false;
+            this.refilling = false;
+            this.nextStepTick = this.tick + 90;
+            this.Monitor.Log("[PASSO] O golem deixou o alvo de lado por enquanto.", LogLevel.Debug);
         }
 
         private bool Passable(GameLocation loc, Point t)
         {
             var v = new Vector2(t.X, t.Y);
-            if (!loc.isTileOnMap(v) || loc.isWaterTile(t.X, t.Y) || !loc.isTilePassable(v)) return false;
+            if (loc == null || !loc.isTileOnMap(v) || loc.isWaterTile(t.X, t.Y) || !loc.isTilePassable(v)) return false;
+            // Stardew's HoeDirt collision knows which crops use trellises.
+            if (loc.terrainFeatures.TryGetValue(v, out TerrainFeature feature) && feature is HoeDirt dirt && !dirt.isPassable(null)) return false;
             CollisionMask mask = CollisionMask.All & ~CollisionMask.Farmers & ~CollisionMask.Characters;
             return !loc.IsTileBlockedBy(v, mask, CollisionMask.All, false);
         }
