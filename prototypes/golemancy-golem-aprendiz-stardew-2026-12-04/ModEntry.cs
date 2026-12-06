@@ -79,6 +79,7 @@ namespace GolemancyApprentice
         private bool inside, goingHome;
         private int introStage, introTicks; // 1 dormindo, 2 despertando, 3 levantando
         private int homeTries;
+        private int robinLaterDay = -1;       // the day the player said "Depois" to Robin (not saved)
         private Action deferred;              // opened on the next free tick (a dialogue cannot open another from its callback)
         private Point? dragStart;             // marking the area: where the mouse went down
         private bool dragAdd;                 // the drag adds (started outside the area) or removes (started inside)
@@ -377,6 +378,12 @@ namespace GolemancyApprentice
                 Game1.currentLocation.createQuestionDialogue(this.Helper.Translation.Get("robin.offer"), answers, (_, key) =>
                 {
                     if (key == "yes") this.deferred = () => this.BeginRobinScene(robin);
+                    else
+                    {
+                        // "Depois": the normal talk with Robin, and no more asking today
+                        this.robinLaterDay = SDate.Now().DaysSinceStart;
+                        this.deferred = () => robin.checkAction(Game1.player, Game1.currentLocation);
+                    }
                 });
             }
             else if (elapsed >= 14 && !this.data.RobinStudyFinished)
@@ -623,7 +630,8 @@ namespace GolemancyApprentice
             if (!Context.IsPlayerFree) return;
             if (Context.IsMainPlayer && e.Button.IsActionButton() && this.data.LoreTutorialStep >= 5 && SDate.Now().DaysSinceStart >= 2 &&
                 Game1.currentLocation.NameOrUniqueName == "ScienceHouse" &&
-                (this.data.RobinStudyStartedDay == 0 || (!this.data.RobinStudyFinished && SDate.Now().DaysSinceStart - this.data.RobinStudyStartedDay + 1 >= 14)))
+                Game1.player.ActiveObject == null &&   // holding an item: let the gift go through as normal
+                (this.data.RobinStudyStartedDay == 0 && this.robinLaterDay != SDate.Now().DaysSinceStart || (!this.data.RobinStudyFinished && SDate.Now().DaysSinceStart - this.data.RobinStudyStartedDay + 1 >= 14)))
             {
                 Point target = new((int)e.Cursor.GrabTile.X, (int)e.Cursor.GrabTile.Y);
                 NPC robin = Game1.currentLocation.characters.FirstOrDefault(n => n.Name == "Robin" && n.TilePoint == target);

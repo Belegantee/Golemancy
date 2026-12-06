@@ -40,12 +40,10 @@ Protótipo descartável: [`prototypes/golemancy-golem-aprendiz-stardew-2026-12-0
 | 1.7 | Conversar com o golem: nome, seguir ou trabalhar, área, o que sabe | ✅ | Claude | PR #13 |
 | 1.8 | Marcar a área arrastando, com botão "Pronto" | ✅ | Claude | PR #14 |
 | 1.9 | Sons do jogo nas ações | ✅ | Claude | PR #14 |
-| 1.13 | Primeiro trecho jogável da lore no protótipo (2026-12-06) | 🟡 no código; falta testar no jogo | GPT | `prototypes/golemancy-golem-aprendiz-stardew-2026-12-04/` |
-| 1.14 | Pausar o golem ao perder o foco quando o jogo pausa (2026-12-06) | 🟡 compilado; falta testar no jogo | GPT | `prototypes/golemancy-golem-aprendiz-stardew-2026-12-04/ModEntry.cs` |
 | 1.10 | Robin mover a casa (testar no jogo) | ⬜ | livre | — |
 | 1.11 | Avaliar os 5 critérios do primeiro jogável (índice, "First Playable Criteria") e escrever os achados no README do protótipo | 🟡 avaliado pelo código; critério 1 não atendido, 2 a 5 falta jogar | GPT | README do protótipo, PR #15 |
 | 1.12 | Andar com a rede de passo do Spike 4, no lugar do A* (opcional no protótipo) | 🟡 no código; falta testar no jogo | GPT | `StepPolicy.cs`, PR #15 |
-| 1.13 | Primeiro trecho jogável da lore no protótipo (2026-12-06) | 🟡 cena da Robin aprovada; falta testar conclusão e saves | GPT | `prototypes/golemancy-golem-aprendiz-stardew-2026-12-04/` |
+| 1.13 | Primeiro trecho jogável da lore no protótipo (2026-12-06) | 🟡 cena da Robin aprovada; falta testar conclusão e saves ("Depois" abre a conversa normal da Robin: Claude, 2026-12-06) | GPT | `prototypes/golemancy-golem-aprendiz-stardew-2026-12-04/`, PR #16 |
 | 1.14 | Pausar o golem ao perder o foco quando o jogo pausa (2026-12-06) | 🟡 compilado; falta testar no jogo | GPT | `prototypes/golemancy-golem-aprendiz-stardew-2026-12-04/ModEntry.cs` |
 | 1.15 | Seleção da arte do golem de cobre (2026-12-06) | ✅ visual estático escolhido; animações futuras | GPT | `design/art/pixellab/golem-cobre/` |
 
