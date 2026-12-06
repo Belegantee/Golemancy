@@ -8,15 +8,18 @@
 ## O que entra
 
 - **O golem de pedra** do PixelLab (`078bd59b`), desenhado a 2×, com as animações de parado, andar, regar, mexer no chão (colher) e sentado.
-- **Seguir:** tecla **K** liga e desliga. Seguindo, ele vai atrás de você.
+- **Seguir:** pelo diálogo ("Me siga" / "Pode trabalhar sozinho"). Seguindo, ele vai atrás de você.
 - **Captura** (Spike 1): enquanto ele segue, cada rega (o regador perde água e o tile fica molhado) e cada colheita (a planta madura some e o item entra no seu inventário) vira uma demonstração.
 - **Do seu ponto de vista** (condição C6): o exemplo de treino usa a sua posição e os seus últimos tiles regados ou colhidos.
 - **Liberação:** a primeira rega libera regar; a primeira colheita libera colher (uma observação basta).
-- **Área:** cada demonstração põe o tile e os 8 vizinhos na área. Com a tecla **L** (ou pelo diálogo), você abre o modo de edição: a área aparece no chão em giz. Clique e arraste para selecionar um retângulo, como na área de trabalho: começando fora da área, o retângulo (verde) entra; começando dentro, ele (vermelho) sai. Um clique sem arrastar põe ou tira um tile. **L** de novo fecha e salva. (Como a área vai funcionar no jogo de verdade ainda será decidido.)
+- **Onde ele trabalha** (decisão de 2026-12-06): por padrão, em **qualquer lugar da fazenda** (modo livre). A área é **opcional** e não vem mais das demonstrações: pelo diálogo, "Quero marcar uma área só para você" abre o modo de edição, com a área desenhada no chão em giz. Clique e arraste para selecionar um retângulo, como na área de trabalho: começando fora da área, o retângulo (verde) entra; começando dentro, ele (vermelho) sai. Um clique sem arrastar põe ou tira um tile. O botão "Pronto, terminar a área" no alto da tela (ou falar com ele) fecha; com algum tile marcado, ele passa a trabalhar só ali. "Pode trabalhar em qualquer lugar da fazenda" volta ao modo livre. Na área, uma demonstração fora dela não ensina o estilo.
 - **Água:** o golem tem uma reserva de 8 regas nas mãos. Quando vai regar com as mãos vazias, ele primeiro anda até a água mais perto, pega água (animação de pegar água) e depois rega. Com água nas mãos, ele anda e fica parado com as animações de água; a rega usa a animação parcial enquanto sobra água e a de esvaziar na última. **Derrubar a água:** antes de colher ou de sentar, ele esvazia as mãos (a água se perde), porque o golem de pedra carrega água nas mãos; o dia começa com as mãos vazias. (Roteirizado neste protótipo: no design, encher é uma decisão aprendida.)
 - **Cérebro** (Spike 3): uma rede pequena (16 neurônios) dá nota a cada tile candidato; escolhe com softmax (temperatura 0,35, corte `min_p` 0,05). Treina um pouco a cada demonstração (o "repasse da sessão" do Spike 3) e mais à noite.
 - **Sozinho:** com o Seguir desligado, ele decide o próximo tile, anda até o lado dele e rega ou colhe. Sem trabalho, ele senta.
-- **Dúvida visível:** um "?" quando a dúvida passa de 0,55, com uma pausa antes de agir.
+- **Balões** (2026-12-06): o golem mostra o que está pensando com 12 balões de 32×32, desenhados a 2× sobre a cabeça, que crescem ao aparecer e somem devagar (`assets/baloes/`, de `design/art/pixellab/baloes/conjunto-para-claude/`). **pensativo:** a dúvida passou de 0,55 (com uma pausa antes de agir). **aprendeu:** liberou uma atividade nova. **atento:** começou a te seguir, ou ganhou nome. **curioso:** ainda não sabe nada e você chegou perto. **chamando:** te seguindo, ficou a mais de 7 tiles. **sem-agua / sem-bau / bolsa-cheia:** travado (sem água; bolsa cheia sem baú permitido; bolsa cheia e nenhum baú alcançável). **sem-caminho:** não há caminho até o alvo. **confuso:** se perdeu no caminho e desistiu. **nao-mexa:** o carimbo impediu o que ele queria. **sono:** 19h, hora de ir para casa, ou foi sentar sem trabalho.
+- **"Não mexa" nos baús** (quick spec `action-risk-and-stamp.md`, escopo do MVP; decisão do usuário de 2026-12-06: um botão na tela do baú, em vez de um carimbo no inventário): com um baú aberto, o botão do rostinho com a barra de proibido fica embaixo dos botões da direita (cores, empilhar, organizar). Apagado = os golens podem usar; aceso = nenhum golem guarda nem tira nada dele. Passar o mouse explica. Depois de fechar um baú marcado, a marca aparece sobre ele por 2 segundos e some (a fazenda fica limpa). A marca fica no `modData` do baú. O carimbo como ferramenta pode voltar quando a marca chegar a árvores, objetos e chão.
+- **Portões** (pedido do usuário, 2026-12-06): o golem conta os portões como passagem. Quando chega a um portão fechado, para na frente, abre (com o som do próprio jogo), espera um instante, passa e fecha depois de sair da passagem, se ninguém estiver nela. Portão que ele encontrou aberto fica aberto. Portão duplo abre e fecha junto (o próprio jogo cuida disso). Se ele entra em casa ou muda de mapa, fecha o que deixou aberto.
+- **Trava de risco antes do cérebro:** cada ação tem um risco (regar, colher, limpar, pegar água e guardar = 0) e o golem de pedra só faz risco 0. Antes da rede, a trava corta os candidatos de risco alto e os alvos carimbados; a rede só escolhe entre o que passou e nunca aprende a passar por cima. A trava vale também para o recurso da bolsa cheia, o lazer e o guardar no fim do lazer, e roda de novo quando ele chega ao alvo (um baú carimbado enquanto ele andava fica de lado).
 - **Guardar:** à noite, o que ele colheu vai para um baú comum da fazenda (roteirizado neste protótipo).
 - **Memória:** o cérebro, as demonstrações e a história ficam salvos por save em `data/` do mod (não entram no save do jogo). Desde 2026-12-06 o arquivo só é gravado **quando o jogo salva** (ao dormir): recarregar o dia sem dormir também desfaz o que o golem aprendeu e o andamento da missão da Robin.
 
@@ -34,32 +37,24 @@ No primeiro encontro, ao aproximar-se da casa, o golem dorme sentado, desperta e
 - (Encher água, a bolsa de 10 itens e guardar no baú já entraram; veja o Status no topo.)
 - Distância pelo caminho nas features: aqui é distância de Manhattan.
 - Atenção: se você tirar o mod, a casa fica no save como uma construção sem dados; peça à Robin para demolir antes, num save de teste.
-- Multiplayer, a área do jeito final, balões próprios, núcleo aceso.
+- Multiplayer, a área do jeito final, núcleo aceso, o carimbo em árvores, objetos e chão (Vertical Slice), o carimbo como ferramenta.
 
 ## Teclas
 
-O jeito normal agora é falar com o golem (botão direito). As teclas ficam como atalhos de teste.
-
-| Tecla | O que faz |
-|---|---|
-| **G** | cria o golem ao seu lado (ou remove) |
-| **K** | liga ou desliga o Seguir |
-| **J** | resumo no console do SMAPI |
-| **L** | abre ou fecha o modo de editar a área (clique nos tiles para pôr ou tirar) |
-| **F7** | amadurece as plantas do mapa (para testar a colheita) |
-| **F6** | apaga o cérebro e as demonstrações deste save (recomeçar do zero) |
+O golem não tem teclas: tudo é pelo diálogo (botão direito nele). Os atalhos de teste (amadurecer plantas, apagar o cérebro, resumo, adiantar o relógio) ficam num mod de debug pessoal, fora do repositório, que chama o `DebugApi` deste protótipo.
 
 ## Roteiro de teste
 
-1. Num save com um canteiro plantado, aperte **G** e depois **K**.
+1. Num save com um canteiro plantado, fale com o golem e escolha "Me siga e veja como eu faço".
 2. Regue uns 10 a 15 tiles do seu jeito (por linha, em zigue-zague, o mais perto primeiro...). O console mostra cada demonstração.
-3. Aperte **K** de novo: ele sai sozinho. Molhe alguns tiles você mesmo antes, ou espere outro dia, para ele ter tiles secos.
+3. Fale com ele e escolha "Pode trabalhar sozinho agora". Molhe alguns tiles você mesmo antes, ou espere outro dia, para ele ter tiles secos.
 4. Durma: à noite ele treina. No dia seguinte, solte-o de novo e veja se rega do seu jeito.
-5. Para colher, aperte **F7**, colha alguns com ele seguindo, e solte-o.
+5. Para colher, deixe as plantas amadurecerem (ou use o atalho de teste), colha algumas com ele seguindo, e solte-o.
+6. **Não mexa:** com a bolsa dele enchendo, abra o baú que ele usa e clique no botão do rostinho com a barra. Feche o baú e veja a marca aparecer e sumir; ele deve parar de guardar ali (balão "nao-mexa" se não houver outro baú, e "sem-bau" quando travar com a bolsa cheia). Abra de novo e clique para liberar.
 
 ### Rega em terra arada vazia
 
-Em um save de teste com um golem que ainda não conhece a rega, ligue **Seguir** e regue um quadrado arado, seco e vazio. Confira com **J** se a demonstração contou e liberou regar. Na mesma área marcada, deixe um quadrado arado vazio seco, outro plantado seco e um já molhado. Deixe também um quadrado seco fora da área e um pedaço de chão sem arar. Escolha **Pode trabalhar sozinho agora** e observe quais quadrados ele molha. Uma lição de rega vale para solo arado seco com ou sem planta. O limite é a área de trabalho. A regra segue valendo nos dias seguintes.
+Em um save de teste com um golem que ainda não conhece a rega, ligue **Seguir** e regue um quadrado arado, seco e vazio. Confira no console do SMAPI se a demonstração contou e liberou regar. Na mesma área marcada, deixe um quadrado arado vazio seco, outro plantado seco e um já molhado. Deixe também um quadrado seco fora da área e um pedaço de chão sem arar. Escolha **Pode trabalhar sozinho agora** e observe quais quadrados ele molha. Uma lição de rega vale para solo arado seco com ou sem planta. O limite é a área de trabalho. A regra segue valendo nos dias seguintes.
 
 ## Achados
 
@@ -77,4 +72,4 @@ O [índice de sistemas](../../design/gdd/systems-index.md#first-playable-criteri
 | **4. Correção que vence** | **Pendente em jogo.** Uma nova demonstração entra no treino imediato com os exemplos recentes. O código não marca a repetição como correção nem dá prioridade específica a ela. | Anote o alvo escolhido e qual deveria ter sido a próxima escolha. Assim que o quadrado da correção estiver seco, peça que o golem siga e demonstre ali de novo. Repita a decisão com as mesmas opções e observe se ele muda a escolha na mesma sessão ou, no máximo, no dia seguinte. |
 | **5. Contraste controlado** | **Pendente em jogo.** O protótipo permite limpar o aprendizado e registrar duas sequências comparáveis. Os resultados do Spike 3 são evidência de simulação. | No mesmo canteiro, compare duas lições com o mesmo número de exemplos, como esquerda para direita e direita para esquerda. Entre tentativas, use duas cópias equivalentes de um save de teste ou F6, que também limpa a área. Reponha as mesmas condições de área, posição inicial, água e cultivos secos. Registre a ordem dos alvos e confira se a diferença acompanha a lição. |
 
-Use um save de teste e o diálogo do golem para alternar entre Seguir e trabalhar sozinho. O atalho **J** mostra o total de demonstrações, as ações aprendidas, as decisões com dúvida e se Seguir está ativo. Anote também a versão testada, o número de exemplos e o que o jogador viu. Se o golem já regar bem antes da primeira demonstração, registre isso como possível falso positivo. O primeiro jogável ainda não passa no conjunto dos cinco critérios.
+Use um save de teste e o diálogo do golem para alternar entre Seguir e trabalhar sozinho. O resumo do golem (atalho de teste) mostra o total de demonstrações, as ações aprendidas, as decisões com dúvida e se Seguir está ativo. Anote também a versão testada, o número de exemplos e o que o jogador viu. Se o golem já regar bem antes da primeira demonstração, registre isso como possível falso positivo. O primeiro jogável ainda não passa no conjunto dos cinco critérios.

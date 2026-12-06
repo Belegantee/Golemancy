@@ -5,7 +5,7 @@
   <PropertyGroup>
     <AssemblyName>GolemancyApprentice</AssemblyName>
     <RootNamespace>GolemancyApprentice</RootNamespace>
-    <Version>0.0.1</Version>
+    <Version>0.1.0</Version>
     <TargetFramework>net6.0</TargetFramework>
     <LangVersion>latest</LangVersion>
     <Nullable>disable</Nullable>

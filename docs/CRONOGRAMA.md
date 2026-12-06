@@ -47,6 +47,10 @@ Protótipo descartável: [`prototypes/golemancy-golem-aprendiz-stardew-2026-12-0
 | 1.14 | Pausar o golem ao perder o foco quando o jogo pausa (2026-12-06) | 🟡 compilado; falta testar no jogo | GPT | `prototypes/golemancy-golem-aprendiz-stardew-2026-12-04/ModEntry.cs` |
 | 1.15 | Seleção da arte do golem de cobre (2026-12-06) | ✅ visual estático escolhido; animações futuras | GPT | `design/art/pixellab/golem-cobre/` |
 | 1.16 | Gravar os dados do golem só quando o jogo salva (antes gravava na hora e recarregar o dia não desfazia nada) (2026-12-06) | 🟡 no código; falta testar no jogo | Claude | `ModEntry.cs` (`WriteData` no `Saving`) |
+| 1.17 | Modo livre: o golem trabalha na fazenda toda; a área fica opcional (marcada arrastando, pelo diálogo) e não cresce mais com as demonstrações; o golem não tem mais teclas (2026-12-06) | 🟡 no código; falta testar no jogo | Claude | `ModEntry.cs` (`InWork`, `UseArea`) |
+| 1.18 | Balões de expressão do golem (12), com teste de tamanho (2026-12-06) | 🟡 arte 32×32 entregue e ligada no protótipo; falta testar no jogo e padronizar o conjunto (tamanho, contorno, símbolos) | GPT (arte), Claude (código) | `design/art/pixellab/baloes/conjunto-para-claude/`, `assets/baloes/` |
+| 1.19 | "Não mexa" nos baús (botão na tela do baú, decisão do usuário) e trava de risco antes do cérebro (escopo MVP do quick spec) (2026-12-06) | 🟡 no código; falta testar no jogo | Claude | `ModEntry.cs` (`Locked`, `ApplyLock`, `TryNoTouchButton`) |
+| 1.20 | O golem abre, passa e fecha os portões, com o som do jogo (2026-12-06) | 🟡 no código; falta testar no jogo | Claude | `ModEntry.cs` (`GateAt`, `CloseGateBehind`) |
 
 ## Marco 2: Design do MVP fechado 🟡
 

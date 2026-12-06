@@ -19,17 +19,19 @@
   "tutorial.robin.hint": "Talvez a Robin consiga entender os desenhos de Mara. A partir de amanhã, procure-a na carpintaria.",
   "robin.show.option": "Mostrar as anotações de Mara.",
   "robin.first": "Robin: Que desenhos curiosos! Eles parecem mostrar como fazer uma casa para um golem. Posso dar uma olhada?",
-  "robin.started": "Robin: Vou estudar os desenhos por 14 dias, contando hoje. Depois volte a falar comigo!",
+  "robin.started": "Robin: Vou estudar os desenhos por alguns dias. Depois volte a falar comigo!",
   "robin.finished": "Robin: Terminei de estudar as anotações de Mara! Agora entendo melhor como a casa foi construída. Ainda estou preparando os projetos para criar e melhorar golens.",
   "robin.offer": "Você encontrou Robin na carpintaria. Quer mostrar a ela os desenhos de Mara?",
   "robin.later": "Agora não.",
   "robin.scene.1": "Que desenhos curiosos! Eles mostram uma casa para um golem? Deixe eu ver...",
   "robin.scene.2": "Estas peças foram feitas para se encaixar sem machucar o que está dentro. Mara conhecia muito bem o trabalho com pedra.",
-  "robin.scene.3": "Acho que consigo aprender. Vou estudar estes desenhos por 14 dias, contando hoje. Depois volte a falar comigo!",
+  "robin.scene.3": "Acho que consigo aprender. Vou estudar estes desenhos por alguns dias. Depois volte a falar comigo!",
   "quest.notes.title": "Os desenhos de Mara",
   "quest.notes.description": "Você encontrou anotações antigas na casa do golem. A Robin pode ajudar a entendê-las.",
   "quest.notes.objective": "Mostre os desenhos de Mara à Robin na carpintaria.",
   "quest.study.title": "O estudo da Robin",
-  "quest.study.description": "Robin está estudando os desenhos de Mara. Ela pediu 14 dias, contando o dia da entrega.",
-  "quest.study.objective": "Depois de 14 dias, converse com Robin na carpintaria."
+  "quest.study.description": "Robin está estudando os desenhos de Mara. Ela pediu alguns dias.",
+  "quest.study.objective": "Fale com a Robin na carpintaria no dia {{date}}.",
+  "notouch.off": "Não mexa: desligado.\nOs golens podem guardar neste baú.\nClique para proibir.",
+  "notouch.on": "Não mexa: ligado.\nNenhum golem mexe neste baú.\nClique para liberar."
 }

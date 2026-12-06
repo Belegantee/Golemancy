@@ -55,7 +55,7 @@ No modo livre, a área que o golem aprende ao seguir o jogador continua existind
 
 ## 5. Escopo
 
-- **MVP:** o golem de pedra só faz ações de risco 0. Entram no MVP: o carimbo em baús, a escolha de modo (livre ou na área) e a trava antes da rede.
+- **MVP:** o golem de pedra só faz ações de risco 0. Entram no MVP: o "Não mexa" em baús, a escolha de modo (livre ou na área) e a trava antes da rede. **Decisão do usuário de 2026-12-06:** no baú, a marca é um **botão na tela do baú aberto** (ao lado de cores, empilhar e organizar), e não um carimbo no inventário. O carimbo como ferramenta fica para quando a marca chegar a árvores, objetos e chão.
 - **Vertical Slice em diante:** o carimbo em árvores, objetos e chão; as regras B1 a B5, conforme chegam arar (A5), plantar (A6), transportar (A8), árvores (A10) e abastecer máquinas.
 
 ## Tuning knobs

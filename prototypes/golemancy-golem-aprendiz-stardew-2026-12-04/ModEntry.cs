@@ -54,6 +54,8 @@ namespace GolemancyApprentice
         public int LoreTutorialStep { get; set; }
         public int RobinStudyStartedDay { get; set; }
         public bool RobinStudyFinished { get; set; }
+        /// <summary>Area mode: works only inside the marked area. Off (default) = free mode, the whole farm (user decision 2026-12-06).</summary>
+        public bool UseArea { get; set; }
     }
 
     public sealed class ModEntry : Mod
@@ -74,12 +76,23 @@ namespace GolemancyApprentice
         private const string HouseId = "Golemancy.ApprenticePrototype_GolemHouse";
         private const string HouseAsset = "Mods/Golemancy.ApprenticePrototype/GolemHouse";
 
+        // "Não mexa" mark and the risk lock (quick spec action-risk-and-stamp, MVP scope). In the MVP the mark is a button in
+        // the chest menu (user decision 2026-12-06), not a stamp item; the stamp tool can come back with trees and ground.
+        private const string OldStampQid = "(O)Golemancy.ApprenticePrototype_Stamp";   // the item of the first try, removed on load
+        private const string NoTouchKey = "Golemancy.ApprenticePrototype/NaoMexa";
+        private const int StampShowTicks = 120;   // StampShowSeconds = 2
+        private const int TierMaxRisk = 0;        // the stone golem only does risk-0 actions
+        private static readonly Dictionary<Act, int> ActRisk = new()
+        {
+            [Act.Water] = 0, [Act.Harvest] = 0, [Act.Clear] = 0, [Act.Refill] = 0, [Act.Store] = 0,
+        };
+        private int stampShowTicks;
+
         // house: a real building (Robin can move it; collision and save come from the game), drawn by us at 2x
         private Texture2D houseArt;
         private bool inside, goingHome;
         private int introStage, introTicks; // 1 dormindo, 2 despertando, 3 levantando
         private int homeTries;
-        private int robinLaterDay = -1;       // the day the player said "Depois" to Robin (not saved)
         private Action deferred;              // opened on the next free tick (a dialogue cannot open another from its callback)
         private Point? dragStart;             // marking the area: where the mouse went down
         private bool dragAdd;                 // the drag adds (started outside the area) or removes (started inside)
@@ -96,6 +109,9 @@ namespace GolemancyApprentice
         private Vector2 pixel;
         private readonly StepPolicy stepPolicy = new();
         private Point? stepOrigin, stepDestination, walkGoal, teacherWalkTile;
+        private Point? openedGate;          // a gate the golem opened itself and still has to close behind it
+        private string openedGateLoc;
+        private int gateWait;               // ticks it waits in front of a gate it just opened
         private int walkBudget, repeatedSteps, bestWalkDistance, teacherHeading = -1;
         private readonly HashSet<Point> tripVisited = new();
         private readonly Dictionary<(Act Action, Point Tile), long> unreachableUntil = new();
@@ -103,7 +119,9 @@ namespace GolemancyApprentice
         private string facing = "south";
         private string anim = "idle";
         private int animTick, actTicksLeft, pauseTicks, bubbleTicks;
-        private string bubble;
+        private string bubble;                         // a balloon id (assets/baloes/<id>.png), or plain text
+        private int bubbleAge;
+        private long nextQuietEmote;
         private Cand pending;
         private bool pendingScripted;                     // a fallback action, not chosen by the net
         private Point? golemLast, golemPrev;
@@ -132,11 +150,13 @@ namespace GolemancyApprentice
 
         // art
         private readonly Dictionary<string, List<(Texture2D Tex, int Feet, float Cx)>> frames = new();
+        private readonly Dictionary<Texture2D, int> headRow = new();          // first opaque row of each frame
+        private readonly Dictionary<string, Texture2D> balloons = new();
 
         public override void Entry(IModHelper helper)
         {
             helper.Events.GameLoop.GameLaunched += (_, _) => this.LoadArt();
-            helper.Events.GameLoop.SaveLoaded += (_, _) => this.LoadData();
+            helper.Events.GameLoop.SaveLoaded += (_, _) => { this.LoadData(); if (Context.IsMainPlayer) this.RefreshStudyQuest(); this.RemoveOldStamp(); };
             helper.Events.GameLoop.DayStarted += this.OnDayStarted;
             helper.Events.GameLoop.DayEnding += this.OnDayEnding;
             helper.Events.GameLoop.Saving += (_, _) => this.WriteData();
@@ -154,9 +174,10 @@ namespace GolemancyApprentice
             helper.Events.Input.ButtonPressed += this.OnButtonPressed;
             helper.Events.Display.RenderedStep += (_, e) => { if (e.Step == RenderSteps.World_Sorted) this.Draw(e.SpriteBatch); };
             helper.Events.Display.RenderedHud += (_, e) => this.DrawHoverName(e.SpriteBatch);
+            helper.Events.Display.RenderedActiveMenu += (_, e) => this.DrawNoTouchButton(e.SpriteBatch);
             helper.Events.Content.AssetRequested += this.OnAssetRequested;
             helper.Events.Input.ButtonReleased += this.OnButtonReleased;
-            this.Monitor.Log("Golem aprendiz pronto. Clique com o botão direito no golem para falar com ele. Atalhos: G cria/remove, K Seguir, L área, J resumo, F7 amadurece, F6 apaga o cérebro.", LogLevel.Info);
+            this.Monitor.Log("Golem aprendiz pronto. Clique com o botão direito no golem para falar com ele.", LogLevel.Info);
         }
 
         // ---------------------------------------------------------------- house (a Data/Buildings entry)
@@ -167,7 +188,7 @@ namespace GolemancyApprentice
                 {
                     var quests = asset.AsDictionary<string, string>().Data;
                     quests[NotesQuest] = $"Basic/{this.Helper.Translation.Get("quest.notes.title")}/{this.Helper.Translation.Get("quest.notes.description")}/{this.Helper.Translation.Get("quest.notes.objective")}/-1/-1/0/-1/false";
-                    quests[StudyQuest] = $"Basic/{this.Helper.Translation.Get("quest.study.title")}/{this.Helper.Translation.Get("quest.study.description")}/{this.Helper.Translation.Get("quest.study.objective")}/-1/-1/0/-1/false";
+                    quests[StudyQuest] = $"Basic/{this.Helper.Translation.Get("quest.study.title")}/{this.Helper.Translation.Get("quest.study.description")}/{this.Helper.Translation.Get("quest.study.objective", new { date = this.StudyDoneDate() })}/-1/-1/0/-1/false";
                 });
             else if (e.NameWithoutLocale.IsEquivalentTo("Data/Buildings"))
                 e.Edit(asset =>
@@ -302,11 +323,13 @@ namespace GolemancyApprentice
             var r = new List<Response>
             {
                 this.following ? new Response("work", "Pode trabalhar sozinho agora.") : new Response("follow", "Me siga e veja como eu faço."),
-                new Response("area", this.editArea ? "Pronto, terminei de marcar a sua área." : "Vamos marcar onde você trabalha."),
+                new Response("area", this.editArea ? "Pronto, terminei de marcar a sua área." : this.data.UseArea ? "Vamos mudar a sua área." : "Quero marcar uma área só para você."),
                 new Response("know", "O que você já sabe fazer?"),
                 new Response("name", "Quero te dar outro nome."),
                 new Response("bye", "Nada, só passei para dar oi."),
             };
+            // free mode is the default; with an area marked, this puts it back to the whole farm
+            if (this.data.UseArea && !this.editArea) r.Insert(2, new Response("free", "Pode trabalhar em qualquer lugar da fazenda."));
             Game1.currentLocation.createQuestionDialogue($"{this.GolemName} olha para você, o núcleo brilhando.", r.ToArray(), (_, key) => this.OnAnswer(key));
         }
 
@@ -317,6 +340,11 @@ namespace GolemancyApprentice
                 case "follow": this.SetFollow(true); break;
                 case "work": this.SetFollow(false); break;
                 case "area": this.ToggleEditArea(); break;
+                case "free":
+                    this.data.UseArea = false;
+                    this.SaveData();
+                    this.deferred = () => Game1.drawObjectDialogue($"{this.GolemName} vai trabalhar em qualquer lugar da fazenda.");
+                    break;
                 case "name": this.deferred = () => this.AskName(first: false); break;
                 case "know":
                     string knows = this.data.Unlocked.Count == 0
@@ -324,7 +352,7 @@ namespace GolemancyApprentice
                         : $"{this.GolemName} já sabe: {string.Join(", ", this.data.Unlocked.Select(u => Enum.TryParse<Act>(u, out var a) ? Name(a) : u))}. Viu {this.data.Demos.Count} exemplos e treinou {this.data.Nights} noites.";
                     this.deferred = () => Game1.drawObjectDialogue(knows);
                     break;
-                default: this.Say("♥", 60); break;
+                default: this.Say("curioso", 60); break;
             }
         }
 
@@ -381,8 +409,7 @@ namespace GolemancyApprentice
                     if (key == "yes") this.deferred = () => this.BeginRobinScene(robin);
                     else
                     {
-                        // "Depois": the normal talk with Robin, and no more asking today
-                        this.robinLaterDay = SDate.Now().DaysSinceStart;
+                        // "Depois": the normal talk with Robin; the next click asks again
                         this.deferred = () => robin.checkAction(Game1.player, Game1.currentLocation);
                     }
                 });
@@ -396,12 +423,31 @@ namespace GolemancyApprentice
             }
         }
 
+        /// <summary>The day the study ends: 14 days counting the delivery day (delivered on day 2 -> day 15).</summary>
+        private string StudyDoneDate()
+        {
+            if (this.data.RobinStudyStartedDay <= 0) return "?";
+            return SDate.FromDaysSinceStart(this.data.RobinStudyStartedDay + 13).ToLocaleString(withYear: false);
+        }
+
+        // Rebuilds the quest text with the right day; a quest already in the journal is re-added to show it.
+        private void RefreshStudyQuest()
+        {
+            this.Helper.GameContent.InvalidateCache("Data/Quests");
+            if (Game1.player.hasQuest(StudyQuest))
+            {
+                Game1.player.removeQuest(StudyQuest);
+                Game1.player.addQuest(StudyQuest);
+            }
+        }
+
         private void BeginRobinScene(NPC robin)
         {
             // A entrega é confirmada antes do evento para continuar válida mesmo se a cena for pulada.
             this.data.RobinStudyStartedDay = SDate.Now().DaysSinceStart;
             this.SaveData();
             if (Game1.player.hasQuest(NotesQuest)) Game1.player.completeQuest(NotesQuest);
+            this.RefreshStudyQuest();
             if (!Game1.player.hasQuest(StudyQuest)) Game1.player.addQuest(StudyQuest);
             try
             {
@@ -446,7 +492,7 @@ namespace GolemancyApprentice
                 {
                     this.data.GolemName = n; this.SaveData();
                     this.Monitor.Log($"[NOME] o golem agora se chama {n}.", LogLevel.Info);
-                    this.Say("!", 60);
+                    this.Say("atento", 60);
                 }
                 Game1.exitActiveMenu();
                 if (first && !string.IsNullOrEmpty(this.data.GolemName)) this.deferred = this.ShowTutorial;
@@ -458,7 +504,7 @@ namespace GolemancyApprentice
             this.following = on;
             this.goingHome = false;
             this.ResetAction();
-            this.Say(on ? "..." : null, 60);
+            this.Say(on ? "atento" : null, 60);
             this.Monitor.Log(on ? $"[SEGUIR] ligado: {this.GolemName} observa o que você faz." : $"[SEGUIR] desligado: {this.GolemName} trabalha sozinho.", LogLevel.Info);
         }
 
@@ -490,8 +536,13 @@ namespace GolemancyApprentice
         {
             this.dragStart = null;
             this.editArea = !this.editArea;
-            if (!this.editArea) this.SaveData();
-            this.Monitor.Log(this.editArea ? $"[ÁREA] modo de edição: clique nos tiles para pôr ou tirar ({this.area.Count} tiles). Fale com o golem (ou L) para terminar." : $"[ÁREA] edição fechada: {this.area.Count} tiles.", LogLevel.Info);
+            if (!this.editArea)
+            {
+                // finishing the marking turns on area mode (an empty area keeps it free)
+                this.data.UseArea = this.area.Count > 0;
+                this.SaveData();
+            }
+            this.Monitor.Log(this.editArea ? $"[ÁREA] modo de edição: clique nos tiles para pôr ou tirar ({this.area.Count} tiles). Fale com o golem para terminar." : $"[ÁREA] edição fechada: {this.area.Count} tiles; modo {(this.data.UseArea ? "na área" : "livre")}.", LogLevel.Info);
         }
 
         private const string DoneLabel = "Pronto, terminar a área";
@@ -623,26 +674,34 @@ namespace GolemancyApprentice
                     {
                         var tex = this.Helper.ModContent.Load<Texture2D>(Path.GetRelativePath(this.Helper.DirectoryPath, file));
                         var px = new Color[tex.Width * tex.Height]; tex.GetData(px);
-                        int feet = 0, minX = tex.Width, maxX = 0;
+                        int feet = 0, top = tex.Height, minX = tex.Width, maxX = 0;
                         for (int y = 0; y < tex.Height; y++) for (int x = 0; x < tex.Width; x++)
-                            if (px[y * tex.Width + x].A > 0) { feet = Math.Max(feet, y); minX = Math.Min(minX, x); maxX = Math.Max(maxX, x); }
+                            if (px[y * tex.Width + x].A > 0) { feet = Math.Max(feet, y); top = Math.Min(top, y); minX = Math.Min(minX, x); maxX = Math.Max(maxX, x); }
                         list.Add((tex, feet, (minX + maxX) / 2f));
+                        this.headRow[tex] = top;
                     }
                     this.frames[$"{a}/{d}"] = list;
                 }
+            // expression balloons (design/art/pedidos/baloes-expressao.md): 32x32, drawn at 2x above the head
+            string bdir = Path.Combine(this.Helper.DirectoryPath, "assets", "baloes");
+            if (Directory.Exists(bdir))
+                foreach (string file in Directory.GetFiles(bdir, "*.png"))
+                    this.balloons[Path.GetFileNameWithoutExtension(file)] = this.Helper.ModContent.Load<Texture2D>(Path.GetRelativePath(this.Helper.DirectoryPath, file));
         }
 
         // ---------------------------------------------------------------- input
         private void OnButtonPressed(object sender, ButtonPressedEventArgs e)
         {
+            if (this.TryNoTouchButton(e)) return;
             if (!Context.IsPlayerFree) return;
             if (Context.IsMainPlayer && e.Button.IsActionButton() && this.data.LoreTutorialStep >= 5 && SDate.Now().DaysSinceStart >= 2 &&
                 Game1.currentLocation.NameOrUniqueName == "ScienceHouse" &&
-                Game1.player.ActiveObject == null &&   // holding an item: let the gift go through as normal
-                (this.data.RobinStudyStartedDay == 0 && this.robinLaterDay != SDate.Now().DaysSinceStart || (!this.data.RobinStudyFinished && SDate.Now().DaysSinceStart - this.data.RobinStudyStartedDay + 1 >= 14)))
+                (this.data.RobinStudyStartedDay == 0 || (!this.data.RobinStudyFinished && SDate.Now().DaysSinceStart - this.data.RobinStudyStartedDay + 1 >= 14)))
             {
+                // like the game: a click on her head (the tile above her feet) also counts
                 Point target = new((int)e.Cursor.GrabTile.X, (int)e.Cursor.GrabTile.Y);
-                NPC robin = Game1.currentLocation.characters.FirstOrDefault(n => n.Name == "Robin" && n.TilePoint == target);
+                Point below = new(target.X, target.Y + 1);
+                NPC robin = Game1.currentLocation.characters.FirstOrDefault(n => n.Name == "Robin" && (n.TilePoint == target || n.TilePoint == below));
                 if (robin != null && Manhattan(Game1.player.TilePoint, robin.TilePoint) <= 2)
                 {
                     this.Helper.Input.Suppress(e.Button);
@@ -670,18 +729,10 @@ namespace GolemancyApprentice
                 this.Talk();
                 return;
             }
+            // the golem has no keys of its own: everything goes through talking to it. Test shortcuts
+            // (ripen, reset brain, summary, clock) live in the personal debug mod, through DebugApi.
             switch (e.Button)
             {
-                case SButton.G:
-                    if (this.exists) { this.exists = false; this.data.GolemExists = false; this.Monitor.Log("[GOLEM] removido.", LogLevel.Info); }
-                    else this.Spawn(Game1.player.currentLocation, Game1.player.TilePoint);
-                    break;
-                case SButton.K:
-                    if (!this.exists) { this.Monitor.Log("Crie o golem com G primeiro.", LogLevel.Info); break; }
-                    this.SetFollow(!this.following);
-                    break;
-                case SButton.J: this.Summary(); break;
-                case SButton.L: this.ToggleEditArea(); break;
                 case SButton.MouseLeft:
                     if (!this.editArea) return;
                     if (this.DoneButton().Contains(Game1.getMouseX(true), Game1.getMouseY(true)))
@@ -698,21 +749,22 @@ namespace GolemancyApprentice
                         this.dragAdd = !this.area.Contains(t);
                     }
                     break;
-                case SButton.F7:
-                    foreach (var pair in Game1.player.currentLocation.terrainFeatures.Pairs)
-                        if (pair.Value is HoeDirt { crop: not null } dirt) dirt.crop.growCompletely();
-                    this.Monitor.Log("[DEBUG] plantas amadurecidas.", LogLevel.Info);
-                    break;
-                case SButton.F6:
-                    this.data = new SaveModel { Net = Mlp.Create(Features.Count, 16, 7), GolemExists = this.exists, GolemName = this.data.GolemName, HousePlaced = this.data.HousePlaced, LoreIntroSeen = this.data.LoreIntroSeen, LoreTutorialStep = this.data.LoreTutorialStep, RobinStudyStartedDay = this.data.RobinStudyStartedDay, RobinStudyFinished = this.data.RobinStudyFinished };
-                    this.area.Clear();
-                    this.SaveData();
-                    this.Monitor.Log("[DEBUG] cérebro, demonstrações e área apagados: o golem nasce em branco de novo.", LogLevel.Info);
-                    break;
                 default: return;
             }
             this.Helper.Input.Suppress(e.Button);
         }
+
+        /// <summary>Test helper for the personal debug mod: blank brain, no demonstrations, no area (name and story kept).</summary>
+        internal void ResetBrain()
+        {
+            this.data = new SaveModel { Net = Mlp.Create(Features.Count, 16, 7), GolemExists = this.exists, GolemName = this.data.GolemName, HousePlaced = this.data.HousePlaced, LoreIntroSeen = this.data.LoreIntroSeen, LoreTutorialStep = this.data.LoreTutorialStep, RobinStudyStartedDay = this.data.RobinStudyStartedDay, RobinStudyFinished = this.data.RobinStudyFinished };
+            this.area.Clear();
+            this.SaveData();
+            this.Monitor.Log("[DEBUG] cérebro, demonstrações e área apagados: o golem nasce em branco de novo.", LogLevel.Info);
+        }
+
+        /// <summary>The API the personal debug mod reads with ModRegistry.GetApi.</summary>
+        public override object GetApi() => new DebugApi(this);
 
         private void ResetAction()
         {
@@ -811,11 +863,12 @@ namespace GolemancyApprentice
                 && this.introStage == 0 && Game1.currentLocation is Farm && Context.IsPlayerFree && this.deferred == null)
             { this.ShowTutorial(); return; }
             this.EnsureLoreQuest();
+            if (this.openedGate != null && Game1.shouldTimePass()) this.CloseGateBehind();
             if (!this.exists || this.inside || !Game1.shouldTimePass()) return;
             // Count simulated ticks only, so pending actions do not age while paused.
             this.tick++;
             this.animTick++;
-            if (this.bubbleTicks > 0) this.bubbleTicks--;
+            if (this.bubbleTicks > 0) { this.bubbleTicks--; this.bubbleAge++; }
 
             Farmer p = Game1.player;
             if (this.introStage > 0)
@@ -843,6 +896,7 @@ namespace GolemancyApprentice
             {
                 if (p.currentLocation?.NameOrUniqueName != this.golemLoc) this.Spawn(p.currentLocation, p.TilePoint);
                 this.Capture(p);
+                if (Manhattan(p.TilePoint, this.Tile) > 7) this.SayQuiet("chamando", 90, 300);
                 if (this.teacherWalkTile != p.TilePoint)
                 {
                     this.teacherHeading = this.teacherWalkTile is Point last
@@ -884,6 +938,7 @@ namespace GolemancyApprentice
                 this.ResetAction();
                 this.goingHome = true;
                 this.homeTries = 0;
+                this.Say("sono", 120);
                 if (this.water > 0) { this.StartSpill("vai para casa"); }
                 this.Monitor.Log($"[CASA] {Game1.timeOfDay}: hora de recolher; {this.GolemName} vai para a casinha.", LogLevel.Info);
                 return true;
@@ -935,11 +990,125 @@ namespace GolemancyApprentice
             return null;
         }
 
-        private IEnumerable<(Point Tile, Chest Chest)> Chests(GameLocation loc)
+        /// <summary>The farm's plain player chests. Stamped ones ("Não mexa") are left out unless <paramref name="withStamped"/>.</summary>
+        private IEnumerable<(Point Tile, Chest Chest)> Chests(GameLocation loc, bool withStamped = false)
         {
             foreach (var pair in loc.objects.Pairs)
-                if (pair.Value is Chest ch && ch.playerChest.Value && ch.SpecialChestType == Chest.SpecialChestTypes.None)
+                if (pair.Value is Chest ch && ch.playerChest.Value && ch.SpecialChestType == Chest.SpecialChestTypes.None && (withStamped || !IsStamped(ch)))
                     yield return (new Point((int)pair.Key.X, (int)pair.Key.Y), ch);
+        }
+
+        private static bool IsStamped(SObject o) => o.modData.ContainsKey(NoTouchKey);
+
+        /// <summary>The stamp item of the first try (2026-12-06) is gone; take it out of the inventory so no error item stays.</summary>
+        private void RemoveOldStamp()
+        {
+            for (int i = 0; i < Game1.player.Items.Count; i++)
+                if (Game1.player.Items[i]?.QualifiedItemId == OldStampQid) Game1.player.Items[i] = null;
+        }
+
+        // ---------------------------------------------------------------- risk lock (before the brain)
+        /// <summary>
+        /// The hard lock that runs before the net (quick spec action-risk-and-stamp): returns why the golem may not take this
+        /// candidate, or null. The net only ever chooses among what passes, so it can never learn its way past a lock.
+        /// </summary>
+        private string Locked(Cand c, GameLocation loc)
+        {
+            if (!ActRisk.TryGetValue(c.Act, out int risk) || risk > TierMaxRisk) return "risco";
+            if (loc != null && loc.objects.TryGetValue(new Vector2(c.Tile.X, c.Tile.Y), out SObject o) && IsStamped(o)) return "carimbo";
+            return null;
+        }
+
+        /// <summary>Drops the locked candidates. True when the stamp stopped something the golem wanted.</summary>
+        private bool ApplyLock(List<Cand> cands, GameLocation loc)
+        {
+            bool stamped = false;
+            cands.RemoveAll(c =>
+            {
+                string why = this.Locked(c, loc);
+                if (why == null) return false;
+                stamped |= why == "carimbo";
+                this.Monitor.Log($"[TRAVA] {Name(c.Act)} em {c.Tile} cortado: {why}.", LogLevel.Trace);
+                return true;
+            });
+            return stamped;
+        }
+
+        /// <summary>The nearest chest the golem may store into, or default; shows "nao-mexa" when only stamped ones are left.</summary>
+        private (Point Tile, Chest Chest) StoreChest(GameLocation loc)
+        {
+            var all = this.Chests(loc, withStamped: true).Where(x => !this.OnWalkCooldown(Act.Store, x.Tile))
+                .Select(x => new Cand(Act.Store, x.Tile, false, false)).ToList();
+            bool stamped = this.ApplyLock(all, loc);
+            Cand best = all.OrderBy(x => Manhattan(x.Tile, this.Tile)).FirstOrDefault();
+            if (best == null) { if (stamped) this.SayQuiet("nao-mexa", 90, 600); return default; }
+            return this.Chests(loc).First(x => x.Tile == best.Tile);
+        }
+
+        // ---------------------------------------------------------------- the "Não mexa" mark (a button in the chest menu)
+        /// <summary>The chest whose menu is open, if it is one the golems could use (plain player chest).</summary>
+        private static Chest OpenGolemChest(out ItemGrabMenu menu)
+        {
+            menu = Game1.activeClickableMenu as ItemGrabMenu;
+            return menu?.context is Chest ch && ch.playerChest.Value && ch.SpecialChestType == Chest.SpecialChestTypes.None ? ch : null;
+        }
+
+        /// <summary>
+        /// Where the button sits (user request 2026-12-06): in its own little box on the left of the chest's grid, under the
+        /// chest tab, so it reads as part of the chest and not of the game's buttons on the right.
+        /// </summary>
+        private static Rectangle NoTouchBounds(ItemGrabMenu menu)
+        {
+            IClickableMenu grid = menu.ItemsToGrabMenu;
+            int size = 72;
+            int x = (grid?.xPositionOnScreen ?? menu.xPositionOnScreen) - 36 - size + 4;   // touching the panel's left border, like the tab
+            int y = (grid?.yPositionOnScreen ?? menu.yPositionOnScreen) + 88;             // under the chest tab
+            return new Rectangle(x, y, size, size);
+        }
+
+        /// <summary>A click on the button marks the open chest "Não mexa", or takes the mark off.</summary>
+        private bool TryNoTouchButton(ButtonPressedEventArgs e)
+        {
+            if (e.Button != SButton.MouseLeft || OpenGolemChest(out ItemGrabMenu menu) is not Chest ch) return false;
+            if (!NoTouchBounds(menu).Contains(Game1.getMouseX(), Game1.getMouseY())) return false;
+            this.Helper.Input.Suppress(e.Button);
+            bool on = !IsStamped(ch);
+            if (on) ch.modData[NoTouchKey] = "1"; else ch.modData.Remove(NoTouchKey);
+            Game1.playSound(on ? "stoneStep" : "smallSelect");
+            this.stampShowTicks = StampShowTicks;   // the mark shows on the chest for a moment once the menu closes
+            this.Monitor.Log($"[NÃO MEXA] baú em {ch.TileLocation} {(on ? "marcado: os golens não mexem nele" : "liberado")}.", LogLevel.Info);
+            return true;
+        }
+
+        /// <summary>Draws the button over the chest menu: full colour when marked, faded when not; the tooltip says which.</summary>
+        private void DrawNoTouchButton(SpriteBatch b)
+        {
+            if (OpenGolemChest(out ItemGrabMenu menu) is not Chest ch || !this.balloons.TryGetValue("nao-mexa", out Texture2D icon)) return;
+            Rectangle r = NoTouchBounds(menu);
+            bool on = IsStamped(ch), hover = r.Contains(Game1.getMouseX(), Game1.getMouseY());
+            // the game's small box, as in its own tabs and buttons; it tints when marked, so on and off read apart
+            IClickableMenu.drawTextureBox(b, Game1.mouseCursors, new Rectangle(384, 373, 18, 18), r.X, r.Y, r.Width, r.Height,
+                on ? new Color(255, 200, 200) : Color.White, 3f, drawShadow: false);
+            float scale = hover ? 1.6f : 1.5f;
+            b.Draw(icon, new Vector2(r.Center.X, r.Center.Y), null, Color.White * (on ? 1f : 0.4f), 0f,
+                new Vector2(icon.Width / 2f, icon.Height / 2f), scale, SpriteEffects.None, 1f);
+            if (hover) IClickableMenu.drawHoverText(b, this.Helper.Translation.Get(on ? "notouch.on" : "notouch.off"), Game1.smallFont);
+            menu.drawMouse(b);
+        }
+
+        /// <summary>The marks show only for a moment after you close a chest you marked (a tidy farm, quick spec section 2).</summary>
+        private void DrawStampMarks(SpriteBatch b)
+        {
+            if (this.stampShowTicks > 0 && Game1.activeClickableMenu == null) this.stampShowTicks--;
+            if (this.stampShowTicks == 0 || Game1.currentLocation == null
+                || !this.balloons.TryGetValue("nao-mexa", out Texture2D mark)) return;
+            foreach (var pair in Game1.currentLocation.objects.Pairs)
+            {
+                if (pair.Value is not Chest || !IsStamped(pair.Value)) continue;
+                Vector2 at = Game1.GlobalToLocal(Game1.viewport, new Vector2(pair.Key.X * 64 + 32, pair.Key.Y * 64 - 56));
+                float fade = Math.Min(1f, this.stampShowTicks / 20f);
+                b.Draw(mark, at, null, Color.White * fade, 0f, new Vector2(mark.Width / 2f, mark.Height), 2f, SpriteEffects.None, 0.99f);
+            }
         }
 
         private static Point? NearestWaterTile(GameLocation loc, Point from)
@@ -1025,8 +1194,6 @@ namespace GolemancyApprentice
                     if (near && evidence)
                     {
                         this.canDropBudget--;
-                        // Expand the existing work area before building the pre-watering view.
-                        this.GrowArea(pt);
                         this.RecordDemo(Act.Water, pt, this.BuildTeacherView(loc, before, debrisBefore, p, canFracBefore));
                     }
                 }
@@ -1084,7 +1251,6 @@ namespace GolemancyApprentice
 
         private void RecordDemo(Act act, Point tile, View v)
         {
-            if (Features.IsTileAct(act)) this.GrowArea(tile);
             int label = v.Cands.FindIndex(c => c.Act == act && (act == Act.Refill || c.Tile == tile));
             if (act is Act.Water or Act.Harvest) { this.teacherPrev = this.teacherLast; this.teacherLast = tile; }
             if (label < 0)
@@ -1099,7 +1265,7 @@ namespace GolemancyApprentice
             if (!this.Has(act))
             {
                 this.data.Unlocked.Add(act.ToString());
-                this.Say("!", 90);
+                this.Say("aprendeu", 120);
                 this.Monitor.Log($"[APRENDEU] o golem viu você {Name(act)} e agora pode fazer isso.", LogLevel.Info);
             }
             var recent = this.data.Demos.Skip(Math.Max(0, this.data.Demos.Count - 200)).ToList();
@@ -1107,11 +1273,9 @@ namespace GolemancyApprentice
             this.Monitor.Log($"[DEMO] {Name(act)} em {tile} ({v.Cands.Count} candidatos). Total: {this.data.Demos.Count}. Acerto recente: {acc:P0}.", LogLevel.Info);
         }
 
-        /// <summary>A demonstration adds the tile and its 8 neighbours to the area; the player can edit it with L.</summary>
-        private void GrowArea(Point t)
-        {
-            for (int dx = -1; dx <= 1; dx++) for (int dy = -1; dy <= 1; dy++) this.area.Add(new Point(t.X + dx, t.Y + dy));
-        }
+        /// <summary>Free mode (default): any tile. Area mode: only inside the marked area.</summary>
+        private bool InWork(Point t) => !this.data.UseArea || this.area.Contains(t);
+
 
         /// <summary>
         /// Candidates from one viewpoint. For the teacher: every activity (the matcher ignores unlocks and the golem's
@@ -1127,7 +1291,7 @@ namespace GolemancyApprentice
             foreach (var (tile, s) in world)
             {
                 var pt = new Point((int)tile.X, (int)tile.Y);
-                if (!this.area.Contains(pt)) continue;
+                if (!this.InWork(pt)) continue;
                 if (s.HasCrop) v.CropTiles++;
                 if (canWater && (forTeacher || !s.Watered)) v.Cands.Add(new Cand(Act.Water, pt, !s.Watered, s.Ready));
                 if (canHarvest && s.HasCrop && s.Ready) v.Cands.Add(new Cand(Act.Harvest, pt, !s.Watered, true));
@@ -1139,7 +1303,7 @@ namespace GolemancyApprentice
                 if (w.HasValue) v.Cands.Add(new Cand(Act.Refill, w.Value, false, false));
             }
             if (loc != null && (forTeacher ? bagFrac > 0 : this.Has(Act.Store) && this.bag.Count > 0))
-                foreach (var (ctile, _) in this.Chests(loc))
+                foreach (var (ctile, _) in this.Chests(loc, withStamped: true))
                     v.Cands.Add(new Cand(Act.Store, ctile, false, false));
             return v;
         }
@@ -1174,14 +1338,19 @@ namespace GolemancyApprentice
         {
             GameLocation loc = Game1.getLocationFromName(this.golemLoc);
             if (loc == null) return;
-            if (this.data.Unlocked.Count == 0) { this.anim = "idle"; return; }
+            if (this.data.Unlocked.Count == 0)
+            {
+                // knows nothing yet: curious when you come close, as if asking to be shown
+                this.anim = "idle";
+                if (Game1.player.currentLocation?.NameOrUniqueName == this.golemLoc && Manhattan(Game1.player.TilePoint, this.Tile) <= 4) this.SayQuiet("curioso", 90, 900);
+                return;
+            }
             this.stuckReason = null;
 
             // full-bag fallback (user decision Q4): without having learned to store, it stores only when the bag is full
             if (this.BagItems() >= BagCap && !this.Has(Act.Store))
             {
-                var c = this.Chests(loc).Where(x => !this.OnWalkCooldown(Act.Store, x.Tile))
-                    .OrderBy(x => Manhattan(x.Tile, this.Tile)).FirstOrDefault();
+                var c = this.StoreChest(loc);
                 if (c.Chest != null) { this.Begin(new Cand(Act.Store, c.Tile, false, false), loc, scripted: true); return; }
             }
 
@@ -1189,10 +1358,13 @@ namespace GolemancyApprentice
             var deb = ReadDebris(loc);
             View v = this.BuildView(loc, world, deb, this.Tile, this.golemLast, this.golemPrev, this.water / (float)WaterCap, this.BagFrac(), forTeacher: false);
             v.Cands.RemoveAll(c => !Features.Needed(c, v) || this.OnWalkCooldown(c.Act, c.Tile));
+            // the risk lock and the stamp, before the net: the brain only chooses among what passes
+            bool wantedStore = v.Cands.Any(c => c.Act == Act.Store);
+            if (this.ApplyLock(v.Cands, loc) && wantedStore && !v.Cands.Any(c => c.Act == Act.Store)) this.SayQuiet("nao-mexa", 90, 600);
 
             // a refill alone is not work: with nothing to water, it would only go fill up
             bool hasWork = v.Cands.Any(c => c.Act is Act.Water or Act.Harvest or Act.Store);
-            bool dryTiles = this.Has(Act.Water) && world.Any(kv => !kv.Value.Watered && this.area.Contains(new Point((int)kv.Key.X, (int)kv.Key.Y)));
+            bool dryTiles = this.Has(Act.Water) && world.Any(kv => !kv.Value.Watered && this.InWork(new Point((int)kv.Key.X, (int)kv.Key.Y)));
             if (!hasWork && !(dryTiles && v.Cands.Any(c => c.Act == Act.Refill)))
             {
                 if (this.StuckCheck(loc, world, dryTiles)) return;
@@ -1200,8 +1372,7 @@ namespace GolemancyApprentice
                 // the end of leisure: what it picked up on its own it also puts away on its own, before resting
                 if (this.bag.Count > 0)
                 {
-                    var c = this.Chests(loc).Where(x => !this.OnWalkCooldown(Act.Store, x.Tile))
-                    .OrderBy(x => Manhattan(x.Tile, this.Tile)).FirstOrDefault();
+                    var c = this.StoreChest(loc);
                     if (c.Chest != null)
                     {
                         this.Monitor.Log($"[LAZER] acabou o lazer; leva o que juntou ({this.bag.Sum(i => i.Stack)} itens) para o baú em {c.Tile}.", LogLevel.Trace);
@@ -1210,6 +1381,7 @@ namespace GolemancyApprentice
                     }
                 }
                 if (this.water > 0) { this.StartSpill("vai sentar"); return; }
+                if (this.anim != "sit") this.SayQuiet("sono", 90, 1800);
                 this.anim = "sit";
                 return;
             }
@@ -1221,7 +1393,7 @@ namespace GolemancyApprentice
             double u = this.rng.NextDouble(), acc = 0; int pick = p.Length - 1;
             for (int i = 0; i < p.Length; i++) { acc += p[i]; if (acc > u) { pick = i; break; } }
             this.decisionsToday++;
-            if (doubt > DoubtEmote) { this.doubtfulToday++; this.Say("?", 50); this.pauseTicks = (int)(doubt * 60); }
+            if (doubt > DoubtEmote) { this.doubtfulToday++; this.Say("pensativo", 60); this.pauseTicks = (int)(doubt * 60); }
             this.Monitor.Log($"[DECIDE] {Name(v.Cands[pick].Act)} {v.Cands[pick].Tile} entre {v.Cands.Count} (p={p[pick]:F2}, dúvida={doubt:F2}, água={this.water}, bolsa={this.bag.Count}).", LogLevel.Trace);
             this.Begin(v.Cands[pick], loc, scripted: false);
         }
@@ -1234,7 +1406,7 @@ namespace GolemancyApprentice
         {
             if (this.BagItems() >= BagCap || deb.Count == 0) return false;
             var near = deb.Keys.Select(k => new Point((int)k.X, (int)k.Y))
-                .Where(t => Manhattan(t, this.Tile) <= LeisureRadius && !this.OnWalkCooldown(Act.Clear, t))
+                .Where(t => Manhattan(t, this.Tile) <= LeisureRadius && !this.OnWalkCooldown(Act.Clear, t) && this.Locked(new Cand(Act.Clear, t, false, false), loc) == null)
                 .OrderBy(t => Manhattan(t, this.Tile)).Take(3).ToList();
             if (near.Count == 0) return false;
             Point pick = near[this.rng.Next(near.Count)];
@@ -1249,14 +1421,17 @@ namespace GolemancyApprentice
             string reason = null;
             if (dryTiles && this.water == 0 && (!this.Has(Act.Refill) || NearestWaterTile(loc, this.Tile) == null) && !this.PathToWater(loc, dryRun: true))
                 reason = "sem água";
-            bool ripe = this.Has(Act.Harvest) && world.Any(kv => kv.Value.Ready && this.area.Contains(new Point((int)kv.Key.X, (int)kv.Key.Y)));
+            bool ripe = this.Has(Act.Harvest) && world.Any(kv => kv.Value.Ready && this.InWork(new Point((int)kv.Key.X, (int)kv.Key.Y)));
             if (reason == null && this.BagItems() >= BagCap && ripe && !this.Chests(loc).Any())
                 reason = "sem baú";
+            // there are chests, but it could not reach any of them lately: hands and bag full, nowhere to put it
+            if (reason == null && this.BagItems() >= BagCap && ripe && this.Chests(loc).All(x => this.OnWalkCooldown(Act.Store, x.Tile)))
+                reason = "bolsa cheia";
             if (reason == null) return false;
             if (this.stuckReason != reason) this.Monitor.Log($"[TRAVADO] {reason}: quer trabalhar e não pode.", LogLevel.Info);
             this.stuckReason = reason;
             this.anim = "stuck";
-            if (this.bubbleTicks == 0) this.Say(reason, 120);
+            if (this.bubbleTicks == 0) this.Say(reason switch { "sem água" => "sem-agua", "bolsa cheia" => "bolsa-cheia", _ => "sem-bau" }, 120);
             return true;
         }
 
@@ -1343,6 +1518,15 @@ namespace GolemancyApprentice
                 this.pendingScripted = false;
                 return;
             }
+            // the lock again on arrival: a chest stamped while it walked there is left alone
+            if (this.Locked(this.pending, loc) is string why)
+            {
+                this.Monitor.Log($"[TRAVA] chegou para {Name(this.pending.Act)} em {this.pending.Tile}, mas está travado ({why}).", LogLevel.Info);
+                if (why == "carimbo") this.Say("nao-mexa", 90);
+                this.pending = null;
+                this.pendingScripted = false;
+                return;
+            }
             this.FaceTowards(this.pending.Tile);
             this.anim = this.pending.Act == Act.Water ? (this.water > 1 ? "waterpartial" : "water") : "dig";   // harvest, clear and store use the hands
             this.animTick = 0;
@@ -1355,7 +1539,7 @@ namespace GolemancyApprentice
         private bool TryGetWaterTarget(GameLocation loc, Point tile, out HoeDirt dirt)
         {
             dirt = null;
-            if (loc == null || this.water <= 0 || !this.area.Contains(tile)
+            if (loc == null || this.water <= 0 || !this.InWork(tile)
                 || !loc.terrainFeatures.TryGetValue(new Vector2(tile.X, tile.Y), out TerrainFeature feature)
                 || feature is not HoeDirt soil || soil.isWatered())
                 return false;
@@ -1457,7 +1641,7 @@ namespace GolemancyApprentice
                     this.bestWalkDistance = Math.Min(distance, this.bestWalkDistance);
                     if (this.repeatedSteps >= 16 || this.walkBudget-- <= 0)
                     {
-                        this.AbandonWalk();
+                        this.AbandonWalk("confuso");
                         return;
                     }
                 }
@@ -1474,6 +1658,29 @@ namespace GolemancyApprentice
             }
 
             Point destination = this.stepDestination.Value;
+            if (this.gateWait > 0) { this.gateWait--; return; }
+            // a closed gate ahead: stop in front of it, open it (the game's own sound), wait a moment, then go through
+            if (GateAt(loc, destination) is Fence gate && gate.gatePosition.Value != Fence.gateOpenedPosition)
+            {
+                Point origin = this.stepOrigin.Value;
+                this.pixel = new Vector2(origin.X * 64, origin.Y * 64);
+                this.FaceTowards(destination);
+                this.anim = "idle";
+                gate.toggleGate(true, false, Game1.player);
+                if (gate.gatePosition.Value != Fence.gateOpenedPosition)
+                {
+                    // a gate that will not open (broken): give up this way for now
+                    this.stepOrigin = this.stepDestination = null;
+                    this.AbandonWalk("sem-caminho");
+                    return;
+                }
+                if (this.openedGate is Point earlier && earlier != destination) this.CloseGateBehind(force: true);
+                this.openedGate = destination;
+                this.openedGateLoc = loc.NameOrUniqueName;
+                this.gateWait = 20;
+                this.Monitor.Log($"[PORTÃO] abriu o portão em {destination}.", LogLevel.Trace);
+                return;
+            }
             if (!this.Passable(loc, destination))
             {
                 Point origin = this.stepOrigin.Value;
@@ -1495,6 +1702,30 @@ namespace GolemancyApprentice
                     this.walkGoal = null;
             }
             else this.pixel += delta / dist * Speed;
+        }
+
+        private static Fence GateAt(GameLocation loc, Point t) =>
+            loc != null && loc.objects.TryGetValue(new Vector2(t.X, t.Y), out SObject o) && o is Fence f && f.isGate.Value ? f : null;
+
+        /// <summary>
+        /// Closes the gate it opened once it is through (one tile past it, or standing still off it) and nobody stands in
+        /// the gateway. A gate it found open is left open. <paramref name="force"/>: close now (it left the map, went home).
+        /// </summary>
+        private void CloseGateBehind(bool force = false)
+        {
+            if (this.openedGate is not Point g) return;
+            GameLocation loc = Game1.getLocationFromName(this.openedGateLoc);
+            bool away = force || loc == null || this.golemLoc != this.openedGateLoc || this.inside
+                || Manhattan(this.Tile, g) >= 2 || (this.Tile != g && this.stepDestination != g && this.stepOrigin != g);
+            if (!away) return;
+            if (loc != null && loc.farmers.Any(f => f.TilePoint == g)) return;   // someone is in the gateway: wait
+            if (GateAt(loc, g) is Fence gate && gate.gatePosition.Value == Fence.gateOpenedPosition)
+            {
+                gate.toggleGate(false, false, Game1.player);
+                this.Monitor.Log($"[PORTÃO] fechou o portão em {g} depois de passar.", LogLevel.Trace);
+            }
+            this.openedGate = null;
+            this.openedGateLoc = null;
         }
 
         private Tl ReadWalkTile(GameLocation loc, Point tile)
@@ -1521,7 +1752,7 @@ namespace GolemancyApprentice
             var access = this.FindWalkAccess(this.Tile, goal, stopDistance, tile => this.Passable(loc, tile));
             if (access is not { } reachable)
             {
-                this.AbandonWalk();
+                this.AbandonWalk("sem-caminho");
                 return;
             }
             this.walkGoal = reachable.Tile;
@@ -1563,8 +1794,10 @@ namespace GolemancyApprentice
             return false;
         }
 
-        private void AbandonWalk()
+        /// <summary>Gives up the target for now. <paramref name="balloon"/>: "sem-caminho" (no way there) or "confuso" (got lost on the way).</summary>
+        private void AbandonWalk(string balloon)
         {
+            this.SayQuiet(balloon, 90, 240);
             if (this.pending is Cand failed)
             {
                 if (this.unreachableUntil.Count >= 256) this.unreachableUntil.Clear();
@@ -1581,7 +1814,9 @@ namespace GolemancyApprentice
         private bool Passable(GameLocation loc, Point t)
         {
             var v = new Vector2(t.X, t.Y);
-            if (loc == null || !loc.isTileOnMap(v) || loc.isWaterTile(t.X, t.Y) || !loc.isTilePassable(v)) return false;
+            if (loc == null || !loc.isTileOnMap(v) || loc.isWaterTile(t.X, t.Y)) return false;
+            if (GateAt(loc, t) != null) return true;   // it opens gates (user request 2026-12-06)
+            if (!loc.isTilePassable(v)) return false;
             // Stardew's HoeDirt collision knows which crops use trellises.
             if (loc.terrainFeatures.TryGetValue(v, out TerrainFeature feature) && feature is HoeDirt dirt && !dirt.isPassable(null)) return false;
             CollisionMask mask = CollisionMask.All & ~CollisionMask.Farmers & ~CollisionMask.Characters;
@@ -1594,6 +1829,7 @@ namespace GolemancyApprentice
         private void Draw(SpriteBatch b)
         {
             this.DrawHouse(b);
+            this.DrawStampMarks(b);
             if (!this.exists || this.inside || Game1.currentLocation?.NameOrUniqueName != this.golemLoc) return;
             if (this.editArea)
             {
@@ -1651,7 +1887,16 @@ namespace GolemancyApprentice
                 0f, new Vector2(sh.Bounds.Center.X, sh.Bounds.Center.Y), 4f, SpriteEffects.None, Math.Max(0f, depth - 0.0001f));
             b.Draw(tex, Game1.GlobalToLocal(Game1.viewport, world), null, Color.White, 0f, Vector2.Zero, 2f, flip, depth);
 
-            if (this.bubbleTicks > 0 && this.bubble != null)
+            if (this.bubbleTicks > 0 && this.bubble != null && this.balloons.TryGetValue(this.bubble, out Texture2D bt))
+            {
+                // the balloon's tail sits just above the head; it pops in and fades out (art request: the code animates it)
+                int head = this.headRow.TryGetValue(tex, out int hr) ? hr : 0;
+                Vector2 tip = Game1.GlobalToLocal(Game1.viewport, new Vector2(this.pixel.X + 32, world.Y + head * 2 - 2));
+                float pop = Math.Min(1f, this.bubbleAge / 6f), fade = Math.Min(1f, this.bubbleTicks / 12f);
+                float scale = 2f * (0.5f + 0.5f * pop);
+                b.Draw(bt, tip, null, Color.White * fade, 0f, new Vector2(bt.Width / 2f, bt.Height), scale, SpriteEffects.None, 0.99f);
+            }
+            else if (this.bubbleTicks > 0 && this.bubble != null)
             {
                 Vector2 top = Game1.GlobalToLocal(Game1.viewport, new Vector2(this.pixel.X + 32, world.Y + 4));
                 Vector2 size = Game1.dialogueFont.MeasureString(this.bubble);
@@ -1666,9 +1911,18 @@ namespace GolemancyApprentice
             }
         }
 
-        private void Say(string text, int ticks) { this.bubble = text; this.bubbleTicks = text == null ? 0 : ticks; }
+        /// <summary>Shows a balloon (an id from assets/baloes) or, with no such art, the text itself.</summary>
+        private void Say(string id, int ticks) { this.bubble = id; this.bubbleTicks = id == null ? 0 : ticks; this.bubbleAge = 0; }
 
-        private void Summary()
+        /// <summary>A low-priority balloon: only when none is showing, and at most once per <paramref name="cooldown"/> ticks.</summary>
+        private void SayQuiet(string id, int ticks, int cooldown)
+        {
+            if (this.bubbleTicks > 0 || this.tick < this.nextQuietEmote) return;
+            this.Say(id, ticks);
+            this.nextQuietEmote = this.tick + cooldown;
+        }
+
+        internal void Summary()
         {
             string count(Act a) => $"{Name(a)} {this.data.Demos.Count(d => d.Act == a.ToString())}";
             this.Monitor.Log($"\n===== GOLEM APRENDIZ =====\n  demonstrações: {this.data.Demos.Count} ({string.Join(", ", Enum.GetValues<Act>().Select(count))}); hoje {this.demosToday}\n" +
@@ -1677,5 +1931,18 @@ namespace GolemancyApprentice
                 $"  decisões hoje: {this.decisionsToday} (com dúvida visível: {this.doubtfulToday}); travado: {this.stuckReason ?? "não"}\n" +
                 $"  seguindo: {this.following}\n", LogLevel.Alert);
         }
+    }
+
+    /// <summary>Test hooks for the personal debug mod (it maps this through its own interface).</summary>
+    public sealed class DebugApi
+    {
+        private readonly ModEntry mod;
+        internal DebugApi(ModEntry mod) => this.mod = mod;
+
+        /// <summary>Blank brain, no demonstrations, no area.</summary>
+        public void ResetBrain() => this.mod.ResetBrain();
+
+        /// <summary>Writes the golem summary to the SMAPI console.</summary>
+        public void Summary() => this.mod.Summary();
     }
 }
