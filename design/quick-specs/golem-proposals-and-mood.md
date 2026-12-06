@@ -91,7 +91,7 @@ Não é uma moeda que se ganha e se gasta. São duas coisas separadas:
 **Ânimo** (muda ao longo do dia):
 - **sobe:** concluir uma atividade de que gosta, ter tempo de lazer, conversar com o jogador, uma proposta aprovada;
 - **desce:** ficar travado, acumular esforço sem descanso;
-- **descanso na casinha recupera.**
+- **descanso na casa recupera.**
 - **Não desce** por recusa, nem por repetir a mesma tarefa (uma fazenda de uma cultura só é um jeito legítimo de jogar). Variedade só conta como bônus no lazer.
 - **Efeito:** muda o jeito, nunca a capacidade. Animado, anda um pouco mais rápido e propõe mais; desanimado, hesita mais e propõe menos. Ele nunca foge, nunca para de trabalhar e nunca estraga nada.
 

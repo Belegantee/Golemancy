@@ -13,6 +13,7 @@ using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using StardewModdingAPI;
 using StardewModdingAPI.Events;
+using StardewModdingAPI.Utilities;
 using StardewValley;
 using StardewValley.Buildings;
 using StardewValley.Characters;
@@ -49,6 +50,10 @@ namespace GolemancyApprentice
         public int Nights { get; set; }
         public string GolemName { get; set; }
         public bool HousePlaced { get; set; }
+        public bool LoreIntroSeen { get; set; }
+        public int LoreTutorialStep { get; set; }
+        public int RobinStudyStartedDay { get; set; }
+        public bool RobinStudyFinished { get; set; }
     }
 
     public sealed class ModEntry : Mod
@@ -64,12 +69,15 @@ namespace GolemancyApprentice
         private const int CurfewTime = 1900;  // the golem walks home at 7 pm (unless it is following you)
         private const int HouseW = 3, HouseH = 3; // footprint (user decision 2026-12-04: 3 wide; the 4-tile-wide 2x art overhangs half a tile each side)
         private const int ArtDrop = 32;        // px the 2x art sits lower than the footprint, onto the game's building shadow
+        private const string NotesQuest = "Golemancy.ApprenticePrototype_Notes";
+        private const string StudyQuest = "Golemancy.ApprenticePrototype_Study";
         private const string HouseId = "Golemancy.ApprenticePrototype_GolemHouse";
         private const string HouseAsset = "Mods/Golemancy.ApprenticePrototype/GolemHouse";
 
         // house: a real building (Robin can move it; collision and save come from the game), drawn by us at 2x
         private Texture2D houseArt;
         private bool inside, goingHome;
+        private int introStage, introTicks; // 1 dormindo, 2 despertando, 3 levantando
         private int homeTries;
         private Action deferred;              // opened on the next free tick (a dialogue cannot open another from its callback)
         private Point? dragStart;             // marking the area: where the mouse went down
@@ -135,6 +143,7 @@ namespace GolemancyApprentice
                 this.exists = false;
                 this.data = new SaveModel();
                 this.testActionNet = null;
+                this.introStage = this.introTicks = 0;
             };
             helper.ConsoleCommands.Add("golem_cerebro_teste",
                 "Troca temporariamente a rede de ações. Use dia1, dia30 ou original.", this.OnTestBrainCommand);
@@ -151,13 +160,20 @@ namespace GolemancyApprentice
         // ---------------------------------------------------------------- house (a Data/Buildings entry)
         private void OnAssetRequested(object sender, AssetRequestedEventArgs e)
         {
-            if (e.NameWithoutLocale.IsEquivalentTo("Data/Buildings"))
+            if (e.NameWithoutLocale.IsEquivalentTo("Data/Quests"))
+                e.Edit(asset =>
+                {
+                    var quests = asset.AsDictionary<string, string>().Data;
+                    quests[NotesQuest] = $"Basic/{this.Helper.Translation.Get("quest.notes.title")}/{this.Helper.Translation.Get("quest.notes.description")}/{this.Helper.Translation.Get("quest.notes.objective")}/-1/-1/0/-1/false";
+                    quests[StudyQuest] = $"Basic/{this.Helper.Translation.Get("quest.study.title")}/{this.Helper.Translation.Get("quest.study.description")}/{this.Helper.Translation.Get("quest.study.objective")}/-1/-1/0/-1/false";
+                });
+            else if (e.NameWithoutLocale.IsEquivalentTo("Data/Buildings"))
                 e.Edit(asset =>
                 {
                     var dict = asset.AsDictionary<string, BuildingData>().Data;
                     dict[HouseId] = new BuildingData
                     {
-                        Name = "Casinha do golem",
+                        Name = "Casa do golem",
                         Description = "Onde o seu golem de pedra dorme.",
                         Texture = HouseAsset,
                         Size = new Point(HouseW, HouseH),
@@ -225,10 +241,10 @@ namespace GolemancyApprentice
                             { var v = new Vector2(x, y); farm.objects.Remove(v); farm.terrainFeatures.Remove(v); }
                         Building b = Building.CreateInstanceFromId(HouseId, new Vector2(at.X, at.Y));
                         farm.buildings.Add(b);
-                        this.Monitor.Log($"[CASA] casinha posta em {at}, colada à casa principal ({hx},{hy} {hw}x{hh}).", LogLevel.Info);
+                        this.Monitor.Log($"[CASA] casa posta em {at}, colada à casa principal ({hx},{hy} {hw}x{hh}).", LogLevel.Info);
                         return b;
                     }
-            this.Monitor.Log("[CASA] não achei 4x3 tiles livres ao lado da casa principal; o golem fica sem casinha até a Robin pôr uma.", LogLevel.Warn);
+            this.Monitor.Log("[CASA] não achei 4x3 tiles livres ao lado da casa principal; o golem fica sem casa até a Robin pôr uma.", LogLevel.Warn);
             return null;
         }
 
@@ -280,7 +296,7 @@ namespace GolemancyApprentice
         private void Talk()
         {
             this.FaceTowards(Game1.player.TilePoint);
-            if (string.IsNullOrEmpty(this.data.GolemName)) { this.AskName(first: true); return; }
+            if (string.IsNullOrEmpty(this.data.GolemName)) { this.IntroduceGolem(); return; }
             var r = new List<Response>
             {
                 this.following ? new Response("work", "Pode trabalhar sozinho agora.") : new Response("follow", "Me siga e veja como eu faço."),
@@ -310,6 +326,109 @@ namespace GolemancyApprentice
             }
         }
 
+        // A primeira parte da história é opcional e reaproveita a casa já existente.
+        private void IntroduceGolem()
+        {
+            Response[] choices =
+            {
+                new("hello", this.Helper.Translation.Get("intro.hello")),
+                new("hand", this.Helper.Translation.Get("intro.hand"))
+            };
+            Game1.currentLocation.createQuestionDialogue(this.Helper.Translation.Get("intro.text"), choices,
+                (_, _) => this.deferred = () => { if (string.IsNullOrEmpty(this.data.GolemName)) this.AskName(first: true); else this.ShowTutorial(); });
+        }
+
+        // A sequência é salva a cada confirmação e pode continuar após recarregar o save.
+        private void ShowTutorial()
+        {
+            if (this.data.LoreTutorialStep >= 5 || string.IsNullOrEmpty(this.data.GolemName)) return;
+            string key = this.data.LoreTutorialStep switch
+            {
+                0 => "history.plaque.text",
+                1 => "tutorial.look",
+                2 => "history.grandpa.text",
+                3 => "history.artisan.text",
+                _ => "history.learn.text"
+            };
+            string option = this.data.LoreTutorialStep == 0 ? "tutorial.look.option" : "tutorial.next";
+            Response[] responses = { new("next", this.Helper.Translation.Get(option)) };
+            Game1.currentLocation.createQuestionDialogue(this.Helper.Translation.Get(key), responses, (_, _) =>
+            {
+                this.data.LoreTutorialStep++;
+                this.SaveData();
+                if (this.data.LoreTutorialStep < 5) this.deferred = this.ShowTutorial;
+                else this.deferred = () => Game1.drawObjectDialogue(this.Helper.Translation.Get("tutorial.robin.hint"));
+            });
+        }
+
+        private void EnsureLoreQuest()
+        {
+            if (!Context.IsMainPlayer || this.data.LoreTutorialStep < 5 || SDate.Now().DaysSinceStart < 2) return;
+            if (this.data.RobinStudyStartedDay == 0 && !Game1.player.hasQuest(NotesQuest)) Game1.player.addQuest(NotesQuest);
+            else if (this.data.RobinStudyStartedDay > 0 && !this.data.RobinStudyFinished && !Game1.player.hasQuest(StudyQuest)) Game1.player.addQuest(StudyQuest);
+        }
+
+        private void TalkToRobinAboutNotes(NPC robin)
+        {
+            int elapsed = this.data.RobinStudyStartedDay > 0 ? SDate.Now().DaysSinceStart - this.data.RobinStudyStartedDay + 1 : 0;
+            if (this.data.RobinStudyStartedDay == 0)
+            {
+                Response[] answers = { new("yes", this.Helper.Translation.Get("robin.show.option")), new("later", this.Helper.Translation.Get("robin.later")) };
+                Game1.currentLocation.createQuestionDialogue(this.Helper.Translation.Get("robin.offer"), answers, (_, key) =>
+                {
+                    if (key == "yes") this.deferred = () => this.BeginRobinScene(robin);
+                });
+            }
+            else if (elapsed >= 14 && !this.data.RobinStudyFinished)
+            {
+                this.data.RobinStudyFinished = true;
+                this.SaveData();
+                if (Game1.player.hasQuest(StudyQuest)) Game1.player.completeQuest(StudyQuest);
+                Game1.drawObjectDialogue(this.Helper.Translation.Get("robin.finished"));
+            }
+        }
+
+        private void BeginRobinScene(NPC robin)
+        {
+            // A entrega é confirmada antes do evento para continuar válida mesmo se a cena for pulada.
+            this.data.RobinStudyStartedDay = SDate.Now().DaysSinceStart;
+            this.SaveData();
+            if (Game1.player.hasQuest(NotesQuest)) Game1.player.completeQuest(NotesQuest);
+            if (!Game1.player.hasQuest(StudyQuest)) Game1.player.addQuest(StudyQuest);
+            try
+            {
+                Point playerTile = Game1.player.TilePoint;
+                Point robinTile = robin.TilePoint;
+                string line1 = this.Helper.Translation.Get("robin.scene.1");
+                string line2 = this.Helper.Translation.Get("robin.scene.2");
+                string line3 = this.Helper.Translation.Get("robin.scene.3");
+                string script = $"continue/{playerTile.X} {playerTile.Y}/farmer {playerTile.X} {playerTile.Y} 0 Robin {robinTile.X} {robinTile.Y} 2/skippable/pause 300/speak Robin \"{line1}\"/pause 300/speak Robin \"{line2}\"/emote Robin 20/pause 500/speak Robin \"{line3}\"/end";
+                Game1.currentLocation.startEvent(new StardewValley.Event(script));
+            }
+            catch (Exception error)
+            {
+                this.Monitor.Log($"[HISTÓRIA] A cena da Robin não pôde começar: {error.Message}", LogLevel.Warn);
+                Game1.drawObjectDialogue(this.Helper.Translation.Get("robin.started"));
+            }
+        }
+        private void ShowHistory()
+        {
+            Response[] choices =
+            {
+                new("plaque", this.Helper.Translation.Get("history.plaque")),
+                new("grandpa", this.Helper.Translation.Get("history.grandpa")),
+                new("artisan", this.Helper.Translation.Get("history.artisan")),
+                new("learn", this.Helper.Translation.Get("history.learn")),
+                new("back", this.Helper.Translation.Get("history.back"))
+            };
+            Game1.currentLocation.createQuestionDialogue(this.Helper.Translation.Get("history.title"), choices, (_, key) =>
+            {
+                if (key == "back") return;
+                if (key is not ("plaque" or "grandpa" or "artisan" or "learn")) return;
+                string text = this.Helper.Translation.Get("history." + key + ".text");
+                this.deferred = () => Game1.drawObjectDialogue(text);
+            });
+        }
         private void AskName(bool first)
         {
             Game1.activeClickableMenu = new NamingMenu(name =>
@@ -322,7 +441,7 @@ namespace GolemancyApprentice
                     this.Say("!", 60);
                 }
                 Game1.exitActiveMenu();
-                if (first && !string.IsNullOrEmpty(this.data.GolemName)) this.deferred = this.Talk;
+                if (first && !string.IsNullOrEmpty(this.data.GolemName)) this.deferred = this.ShowTutorial;
             }, first ? "Um golem de pedra acordou. Como ele vai se chamar?" : $"Novo nome para {this.GolemName}:", this.data.GolemName ?? "");
         }
 
@@ -479,7 +598,7 @@ namespace GolemancyApprentice
         // ---------------------------------------------------------------- art
         private void LoadArt()
         {
-            foreach (string a in new[] { "idle", "walk", "dig", "water", "sit", "idlewater", "walkwater", "waterpartial", "refill", "stuck" })
+            foreach (string a in new[] { "idle", "walk", "dig", "water", "sit", "idlewater", "walkwater", "waterpartial", "refill", "stuck", "sleepintro", "standintro" })
                 foreach (string d in new[] { "south", "east", "north", "west" })
                 {
                     string dir = Path.Combine(this.Helper.DirectoryPath, "assets", a, d);
@@ -502,6 +621,33 @@ namespace GolemancyApprentice
         private void OnButtonPressed(object sender, ButtonPressedEventArgs e)
         {
             if (!Context.IsPlayerFree) return;
+            if (Context.IsMainPlayer && e.Button.IsActionButton() && this.data.LoreTutorialStep >= 5 && SDate.Now().DaysSinceStart >= 2 &&
+                Game1.currentLocation.NameOrUniqueName == "ScienceHouse" &&
+                (this.data.RobinStudyStartedDay == 0 || (!this.data.RobinStudyFinished && SDate.Now().DaysSinceStart - this.data.RobinStudyStartedDay + 1 >= 14)))
+            {
+                Point target = new((int)e.Cursor.GrabTile.X, (int)e.Cursor.GrabTile.Y);
+                NPC robin = Game1.currentLocation.characters.FirstOrDefault(n => n.Name == "Robin" && n.TilePoint == target);
+                if (robin != null && Manhattan(Game1.player.TilePoint, robin.TilePoint) <= 2)
+                {
+                    this.Helper.Input.Suppress(e.Button);
+                    this.TalkToRobinAboutNotes(robin);
+                    return;
+                }
+            }
+            if (this.introStage > 0 && e.Button.IsActionButton() && this.CursorOnGolem(e.Cursor, needNear: true)) { this.Helper.Input.Suppress(e.Button); return; }
+            if (e.Button.IsActionButton() && !this.CursorOnGolem(e.Cursor, needNear: true) && Game1.currentLocation is Farm loreFarm && FindHouse(loreFarm) is Building loreHouse)
+            {
+                Point t = new((int)e.Cursor.GrabTile.X, (int)e.Cursor.GrabTile.Y);
+                bool onHouse = t.X >= loreHouse.tileX.Value && t.X < loreHouse.tileX.Value + loreHouse.tilesWide.Value
+                    && t.Y >= loreHouse.tileY.Value && t.Y < loreHouse.tileY.Value + loreHouse.tilesHigh.Value;
+                Point door = HouseDoor(loreHouse);
+                if (onHouse && Manhattan(Game1.player.TilePoint, door) <= 3)
+                {
+                    this.Helper.Input.Suppress(e.Button);
+                    if (this.data.LoreTutorialStep < 5) this.ShowTutorial(); else this.ShowHistory();
+                    return;
+                }
+            }
             if (e.Button.IsActionButton() && this.CursorOnGolem(e.Cursor, needNear: true))
             {
                 this.Helper.Input.Suppress(e.Button);
@@ -542,7 +688,7 @@ namespace GolemancyApprentice
                     this.Monitor.Log("[DEBUG] plantas amadurecidas.", LogLevel.Info);
                     break;
                 case SButton.F6:
-                    this.data = new SaveModel { Net = Mlp.Create(Features.Count, 16, 7), GolemExists = this.exists, GolemName = this.data.GolemName, HousePlaced = this.data.HousePlaced };
+                    this.data = new SaveModel { Net = Mlp.Create(Features.Count, 16, 7), GolemExists = this.exists, GolemName = this.data.GolemName, HousePlaced = this.data.HousePlaced, LoreIntroSeen = this.data.LoreIntroSeen, LoreTutorialStep = this.data.LoreTutorialStep, RobinStudyStartedDay = this.data.RobinStudyStartedDay, RobinStudyFinished = this.data.RobinStudyFinished };
                     this.area.Clear();
                     this.SaveData();
                     this.Monitor.Log("[DEBUG] cérebro, demonstrações e área apagados: o golem nasce em branco de novo.", LogLevel.Info);
@@ -584,6 +730,7 @@ namespace GolemancyApprentice
             this.teacherLast = this.teacherPrev = this.golemLast = this.golemPrev = null;
             this.demosToday = this.decisionsToday = this.doubtfulToday = 0;
             this.soilLoc = null; this.water = 0;
+            this.introStage = this.introTicks = 0;
             this.inside = this.goingHome = false;
             Farm farm = Game1.getFarm();
             Building house = FindHouse(farm);
@@ -591,7 +738,7 @@ namespace GolemancyApprentice
             {
                 // a house placed by an older build of this prototype (4x3): shrink it to the current footprint
                 house.tilesWide.Value = HouseW; house.tilesHigh.Value = HouseH;
-                this.Monitor.Log($"[CASA] casinha ajustada para {HouseW}x{HouseH} tiles.", LogLevel.Info);
+                this.Monitor.Log($"[CASA] casa ajustada para {HouseW}x{HouseH} tiles.", LogLevel.Info);
             }
             // one golem from the start (user decision 2026-12-04): the first day with the mod puts its house by the farmhouse.
             // With no free space it tries again every morning (Robin cannot build it: it is not in her list).
@@ -610,6 +757,8 @@ namespace GolemancyApprentice
                 this.Spawn(farm, door, exact: house != null);
                 this.following = false;
                 this.facing = "south";
+                if (!this.data.LoreIntroSeen && house != null && this.frames.ContainsKey("sleepintro/south") && this.frames.ContainsKey("standintro/south"))
+                { this.introStage = 1; this.anim = "sleepintro"; this.animTick = 0; }
             }
         }
 
@@ -635,15 +784,45 @@ namespace GolemancyApprentice
         // ---------------------------------------------------------------- tick
         private void OnUpdateTicked(object sender, UpdateTickedEventArgs e)
         {
+            if (!Context.IsWorldReady) return;
+            // Match the single-player pause check in Game1._update: SMAPI ticks still arrive
+            // while the world is stopped when the window loses focus.
+            if (!Context.IsMultiplayer && (Game1.paused ||
+                (Game1.options.pauseWhenOutOfFocus && !Game1.game1.IsActiveNoOverlay))) return;
             if (this.deferred != null && Game1.activeClickableMenu == null && Context.IsPlayerFree)
             { Action a = this.deferred; this.deferred = null; a(); }
-            if (!Context.IsWorldReady || !this.exists || this.inside) return;
-            this.tick = e.Ticks;
+            if (this.data.LoreIntroSeen && this.data.LoreTutorialStep < 5 && !string.IsNullOrEmpty(this.data.GolemName)
+                && this.introStage == 0 && Game1.currentLocation is Farm && Context.IsPlayerFree && this.deferred == null)
+            { this.ShowTutorial(); return; }
+            this.EnsureLoreQuest();
+            if (!this.exists || this.inside || !Game1.shouldTimePass()) return;
+            // Count simulated ticks only, so pending actions do not age while paused.
+            this.tick++;
             this.animTick++;
             if (this.bubbleTicks > 0) this.bubbleTicks--;
-            if (!Game1.shouldTimePass()) return;
 
             Farmer p = Game1.player;
+            if (this.introStage > 0)
+            {
+                if (p.currentLocation?.NameOrUniqueName != this.golemLoc) return;
+                if (this.introStage == 1)
+                {
+                    if (Context.IsPlayerFree && Manhattan(p.TilePoint, this.Tile) <= 4)
+                    { this.introStage = 2; this.introTicks = 0; }
+                    return;
+                }
+                if (!Context.IsPlayerFree) return;
+                this.introTicks++;
+                if (this.introStage == 2 && this.introTicks >= 24)
+                { this.introStage = 3; this.introTicks = 0; this.anim = "standintro"; }
+                else if (this.introStage == 3 && this.introTicks >= this.frames["standintro/south"].Count * FrameTicks)
+                {
+                    this.introStage = 0; this.anim = "idle"; this.animTick = 0;
+                    this.data.LoreIntroSeen = true; this.SaveData();
+                    this.IntroduceGolem();
+                }
+                return;
+            }
             if (this.following)
             {
                 if (p.currentLocation?.NameOrUniqueName != this.golemLoc) this.Spawn(p.currentLocation, p.TilePoint);
@@ -1433,13 +1612,15 @@ namespace GolemancyApprentice
             string key = this.anim;
             if (this.water > 0 && key == "idle") key = "idlewater";
             if (this.water > 0 && key == "walk") key = "walkwater";
-            string dir = key == "sit" ? "south" : this.facing;
+            string dir = key is "sit" or "sleepintro" or "standintro" ? "south" : this.facing;
             var flip = SpriteEffects.None;
             if (!this.frames.ContainsKey($"{key}/{dir}") && dir == "west" && this.frames.ContainsKey($"{key}/east")) { dir = "east"; flip = SpriteEffects.FlipHorizontally; }
             if (!this.frames.TryGetValue($"{key}/{dir}", out var list) || list.Count == 0)
                 if (!this.frames.TryGetValue($"idle/{this.facing}", out list) || list.Count == 0) return;
             int frame = key switch
             {
+                "sleepintro" => this.introStage == 1 ? 1 + this.animTick / 12 % Math.Min(9, list.Count - 1) : Math.Min(list.Count - 1, 10 + this.introTicks / 8),
+                "standintro" => Math.Min(list.Count - 1, this.introTicks / FrameTicks),
                 "water" or "waterpartial" or "dig" or "refill" => Math.Min(list.Count - 1, this.animTick / FrameTicks),
                 "stuck" => Math.Min(list.Count - 1, this.animTick / (FrameTicks * 2)),
                 "walk" or "walkwater" => this.animTick / FrameTicks % list.Count,

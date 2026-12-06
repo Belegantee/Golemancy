@@ -213,7 +213,7 @@ O estado depois de uma decisão que termina em `wait` (por ser o único legal ou
 - **A busca global é só um sentido** (condição C2 do diretor criativo): ela decide `Unreachable` e a feature de custo da rede de ação (regra 7) e mede o progresso de um trajeto (busca reversa, `locomotion.md` L6). Ela **nunca** move o golem e nenhuma feature da rede de passo a lê.
 - **O resultado `Failed(Lost)`** e o estado **Perdido** entram neste documento só como resultado e estado (regra 11 e States and Transitions); quando acontecem e como saem é do `locomotion.md` (L6, L7).
 
-**13. A mente cresce com o tier (decisão do usuário, 2026-12-01).** Cada melhoria da casinha na Robin deixa as duas redes mais capazes, **sem apagar** o que o golem aprendeu:
+**13. A mente cresce com o tier (decisão do usuário, 2026-12-01).** Cada melhoria da casa na Robin deixa as duas redes mais capazes, **sem apagar** o que o golem aprendeu:
 - **Mais sensores:** o manifesto libera as posições reservadas do tier (regra 9; o hash não muda), e a visão da rede de passo cresce (proposta do Spike 4: raio 2, 3, 4, 6 e 8 de Pedra a Irídio). A visão continua **local** e com as mesmas features, normalizadas por `R_max` (regra 12, condição C3): crescer o raio é uma capacidade nova de verdade (ele passa a ver obstáculos mais longe), mas não muda o hash nem a escala do que ele já aprendeu.
 - **Mais neurônios:** a camada escondida cresce pelo `GrowHidden` do ADR-0002 (emenda 2). Os neurônios novos entram **no fim**, com **peso de saída zero**, então as notas ficam **idênticas bit a bit** no momento da melhoria (a mesma garantia do ADR; antes este documento pedia só tolerância 1e−6, terceira revisão, item 7), e o golem passa a usar a capacidade nova aprendendo.
 - **Os pesos de entrada dos neurônios novos seguem o ADR-0002 sem mudança** (terceira revisão, item 7):
@@ -558,7 +558,7 @@ Todas as dependências abaixo são **duras**, exceto onde marcadas "leve". Os GD
 | 5 Entidade (sincronia) | leve | o resumo por golem; o contrato **nunca** manda posições ou passos, e a sincronia do golem andando nos clientes é do 5 |
 | 26 Inspetor do cérebro | leve | o registro inteiro (candidatos, notas, cortes, features) |
 | 27 Tiers (Vertical Slice) | dura quando chegar | a tabela de tiers, a **liberação** das posições reservadas do layout e o **tamanho da camada escondida** por tier (regra 13) |
-| 28/29 Construção e melhoria pela Robin | leve | a melhoria da casinha dispara a subida de tier (caso 21) |
+| 28/29 Construção e melhoria pela Robin | leve | a melhoria da casa dispara a subida de tier (caso 21) |
 | 30 Agendador global (Vertical Slice) | leve | o orçamento de tempo das decisões (hoje cada decisão custa o necessário, limitada por `max_candidates`) |
 | Tarefas futuras (A4 a A15, quick-specs) | dura | cada tarefa nova acrescenta **uma fonte de candidatos** e libera posições reservadas; nenhuma cria um caminho paralelo ao contrato |
 

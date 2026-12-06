@@ -37,9 +37,9 @@ Quando acabam o trabalho principal, os golens brincam pela fazenda, "conversam" 
 - **Como a personalidade nasce (usuário, 2026-12-01):** pelos **incentivos do lazer**. Quando uma atividade nova é liberada (ex.: pesca), o golem **experimenta** no tempo de lazer e "vê se gosta" pelo incentivo que recebe; depois de alguns dias, faz mais o que gostou. A personalidade emerge disso, e não de um rótulo dado na construção.
 - Leitura técnica (proposta): uma escolha de lazer do tipo "bandit" por golem, com um gosto inato pequeno e diferente em cada um (o que faz dois golens divergirem), exploração garantida de cada atividade recém-liberada e um teto para o lazer nunca tomar o lugar do trabalho ensinado.
 
-## 6. Construção pela Robin e casinha do golem (2026-12-01) — incorporada
+## 6. Construção pela Robin e casa do golem (2026-12-01) — incorporada
 
-- A Robin constrói cada golem com a sua casinha; melhorar a casinha melhora o golem (nível da casinha = tier). O núcleo deixa de ser peça e vira **ingrediente raro** da receita, obtível desde o começo; Irídio pede barras de irídio + Fragmento Prismático.
+- A Robin constrói cada golem com a sua casa; melhorar a casa melhora o golem (nível da casa = tier). O núcleo deixa de ser peça e vira **ingrediente raro** da receita, obtível desde o começo; Irídio pede barras de irídio + Fragmento Prismático.
 - **Incorporado** em `design/gdd/game-concept.md` (seção "Construção pela Robin"), no índice (sistemas 28 e 29) e no quick-spec de tiers.
 
 ## 7. A mente cresce com o tier (2026-12-01) — incorporada no conceito
@@ -69,8 +69,8 @@ Quando acabam o trabalho principal, os golens brincam pela fazenda, "conversam" 
   - **Spoiler e equilíbrio:** um golem que passa do jogador pode trazer coisas de andares que o jogador ainda não viu (minérios, gemas, itens raros). Decidir se ele traz tudo ou só o que o jogador já conhece.
   - **Economia:** o que ele traz de volta (tabela de minérios derivada das chances do jogo) e quanto, para não virar "dinheiro parado" que compete com o jogador.
   - **No andar real com monstros:** o golem é invulnerável, foge ou só segue o jogador? Ele não luta.
-  - **Fim do dia:** ele volta para a casinha à noite, como os outros.
-  - **Toque de recolher (usuário, 2026-12-04, visto no protótipo jogável):** definir, junto com a casinha (sistema 28) e o laço de trabalho (sistema 17), um horário em que **todos** os golens voltam para casa e um horário em que saem de manhã sozinhos, sem depender do jogador. No protótipo, sem casinha, o golem começa o dia na frente da porta da casa do jogador.
+  - **Fim do dia:** ele volta para a casa à noite, como os outros.
+  - **Toque de recolher (usuário, 2026-12-04, visto no protótipo jogável):** definir, junto com a casa (sistema 28) e o laço de trabalho (sistema 17), um horário em que **todos** os golens voltam para casa e um horário em que saem de manhã sozinhos, sem depender do jogador. No protótipo, sem casa, o golem começa o dia na frente da porta da casa do jogador.
 - **Decisões do usuário (2026-12-01):**
   - **Progressão própria por golem:** cada golem tem a sua profundidade na mina, independente do jogador e dos outros golens.
   - **Pode ir mais fundo que o jogador.**
