@@ -29,7 +29,7 @@ O risco de uma ação mede cinco coisas: se **consome** algo, se **muda a fazend
 ## 2. O carimbo "Não mexa"
 
 - **Desenho:** o rostinho do golem dentro de um círculo com a barra de proibido.
-- **Como se ganha:** vem junto com o primeiro golem (na carta ou na casinha). É uma ferramenta do inventário do jogador.
+- **Como se ganha:** vem junto com o primeiro golem (na carta ou na casa). É uma ferramenta do inventário do jogador.
 - **No que se carimba:** baú, árvore, máquina, objeto, e um pedaço de chão (arrastando, como a marcação da área hoje). Carimbar de novo tira o carimbo.
 - **O que o carimbo faz:** nenhum golem mexe no que está carimbado. Num baú carimbado, ele não guarda nem tira nada. Num chão carimbado, ele não age em nada daquele tile.
 - **Fazenda apresentável:** as marcas do carimbo só aparecem enquanto o jogador segura o carimbo, ou por um instante logo depois de carimbar. No resto do tempo ficam invisíveis.

@@ -1,7 +1,7 @@
 # Estado do projeto — Golemancy
 
 > **Para quem chega agora (pessoa ou IA, como o GPT/Codex):** este é o resumo do que já está pronto, do que funciona e do que falta.
-> **Atualizado em:** 2026-12-05, pelo Claude (quem lidera o projeto e trabalha na `main`).
+> **Atualizado em:** 2026-12-06, por GPT (lore e seleção visual do cobre).
 > **Regra:** quando algo importante mudar, este arquivo muda junto. Se ele contradisser um documento de design, vale o documento de design, e este arquivo precisa ser corrigido.
 
 ## Em uma frase
@@ -22,17 +22,23 @@ Protótipo: [`prototypes/golemancy-golem-aprendiz-stardew-2026-12-04/`](../proto
 | **Bolsa** | 10 itens; com a bolsa cheia, guarda no baú mais perto |
 | **Lazer** | sem afazeres, limpa ervas, galhos e pedrinhas a até 12 tiles (não é aprendido); galho dá madeira, pedrinha dá pedra |
 | **Travado** | mostra o motivo: "sem água", "sem baú" |
-| **Casinha** | construção de verdade do jogo, base de 3×3 tiles, posta sozinha ao lado da casa principal no primeiro dia; a Robin muda de lugar (ainda não testado); arte a 2× com a sombra de construção do jogo |
-| **Rotina** | sai da casinha de manhã; às 19h entra (toque de recolher) |
+| **Casa** | construção de verdade do jogo, base de 3×3 tiles, posta sozinha ao lado da casa principal no primeiro dia; a Robin muda de lugar (ainda não testado); arte a 2× com a sombra de construção do jogo |
+| **Rotina** | sai da casa de manhã; às 19h entra (toque de recolher) |
 | **Conversar** | clique com o botão direito no golem: dar nome, me seguir ou trabalhar sozinho, marcar a área, o que ele já sabe |
 | **Área** | marcada clicando e arrastando, como na área de trabalho (verde entra, vermelho sai), com o botão "Pronto" na tela |
 | **Sons** | os do próprio jogo: regador enchendo, regando, baú abrindo, quebrar erva, galho e pedra |
 
 Spikes que deram **SIM** (cada pasta tem `README.md`): captura das ações do jogador (`golemancy-capture-spike-2026-11-27`), golem como entidade do mod (`golemancy-entity-spike-2026-11-27`), rede pequena aprendendo o estilo (`golemancy-brain-spike-2026-11-28`), golem regando e colhendo pelo código do jogo (`golemancy-toolbody-spike-2026-11-28`), andar aprendido (`golemancy-walk-spike-2026-12-01`, só no harness).
 
+## Atualização de 2026-12-06
+
+- **Lore no protótipo:** despertar com animações, tutorial na casa, lembranças, missão e cena da Robin. O usuário aprovou a cena da Robin em jogo; a conclusão após 14 dias e a compatibilidade com mapas modificados ainda precisam de teste.
+- **Pausa:** o golem respeita a pausa de janela inativa em jogador único; falta confirmar no jogo.
+- **Cobre:** opção 3 da votação, `Cobre Neutro 04` no PixelLab; vistas estáticas em `design/art/pixellab/golem-cobre/`. O tier e as animações ainda não estão implementados.
+- **Economia e história propostas:** `design/quick-specs/golem-lore-e-economia.md`; receitas e quantidades precisam de calibração.
 ## Decisões de design que valem hoje
 
-- **MVP:** só o golem de pedra; o jogador **começa com um golem** e a casinha; tudo pelo diálogo com o golem; o golem tem nome. Sem os tiers de cobre para cima. Detalhe em [`design/gdd/game-concept.md`](../design/gdd/game-concept.md) (MVP Definition).
+- **MVP:** só o golem de pedra; o jogador **começa com um golem** e a casa; tudo pelo diálogo com o golem; o golem tem nome. Sem os tiers de cobre para cima. Detalhe em [`design/gdd/game-concept.md`](../design/gdd/game-concept.md) (MVP Definition).
 - **Pilar 1, "Ensinado por Mim" (começa em mim, cresce sozinho)**, revisado em 2026-12-05: o golem nasce em branco e aprende o básico com você; a partir do Cobre cresce sozinho só por prática, observação do Vale, combinação do que já aprendeu e os seus vereditos. Nenhum caminho cria uma atividade nova.
 - **O golem nunca vende.** **Comprar** só dentro de um plano que o jogador aprovou.
 - **Escala de risco 0 a 5, carimbo "Não mexa" e modo livre** (a área é opcional): [`design/quick-specs/action-risk-and-stamp.md`](../design/quick-specs/action-risk-and-stamp.md). Pedra grande e árvore fora da fazenda (tirando o toco): sem pedir. Árvore dentro da fazenda: só com o ✔ do jogador.

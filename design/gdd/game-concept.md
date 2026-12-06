@@ -81,7 +81,7 @@ propósito, e cada um parece um ser inteligente, não um script.
 4. **Tiers de golem** — pedra, cobre, ferro, ouro, irídio, construídos com recursos vanilla; cada tier libera sensores, memória e tipos de tarefa (capacidade de aprender, nunca a habilidade pronta).
 5. **Aprendizado visível** — a dúvida da rede (quanto ela separa a melhor opção da típica — lição do protótipo: entropia faz um golem competente parecer perdido quando há várias tarefas igualmente boas) vira postura, ritmo e emotes; o núcleo do golem mostra o domínio da tarefa.
 6. **Corpo-ferramenta** — o golem *é* todas as ferramentas no nível do seu tier; nunca pega ou troca ferramenta. Ver seção abaixo.
-7. **Construção pela Robin** — cada golem é construído pela Robin, junto com a sua casinha, com uma receita de material do corpo mais um ingrediente raro (o "núcleo"); melhorar a casinha melhora o golem. Ver seção abaixo.
+7. **Construção pela Robin** — cada golem é construído pela Robin, junto com a sua casa, com uma receita de material do corpo mais um ingrediente raro (o "núcleo"); melhorar a casa melhora o golem. Ver seção abaixo.
 
 ### Corpo-ferramenta (decisão do usuário, 2026-11-27)
 - **Todas as ferramentas, no nível do tier.** Pedra ≈ ferramentas básicas, cobre, ferro (≈ aço vanilla), ouro, irídio — espelhando os cinco níveis de ferramenta vanilla. Valores exatos a consultar na wiki/código descompilado antes do GDD, nunca de memória.
@@ -92,11 +92,11 @@ propósito, e cada um parece um ser inteligente, não um script.
 
 ### Construção pela Robin — limite de golens (decisão do usuário, 2026-12-01; substitui os "núcleos raros" de 2026-11-27)
 - **Objetivo (o mesmo):** impedir que o jogador tenha centenas de golens em uma semana. Um golem é mais forte que um aspersor, então a progressão precisa de freio (*Pertence ao Vale*).
-- **Quem constrói:** a **Robin**, no menu de construção dela, como os prédios vanilla. Cada golem vem com a sua **casinha** (um prédio por golem na fazenda). O **nível da casinha é o tier do golem**: melhorar a casinha na Robin melhora o golem junto, e ele mantém tudo o que aprendeu. Viável sem Harmony: `Data/Buildings` tem `Builder`, `BuildCost`, `BuildMaterials`, `BuildDays`, `BuildCondition` e a cadeia de melhoria `BuildingToUpgrade` (conferido no jogo 1.6.15).
+- **Quem constrói:** a **Robin**, no menu de construção dela, como os prédios vanilla. Cada golem vem com a sua **casa** (um prédio por golem na fazenda). O **nível da casa é o tier do golem**: melhorar a casa na Robin melhora o golem junto, e ele mantém tudo o que aprendeu. Viável sem Harmony: `Data/Buildings` tem `Builder`, `BuildCost`, `BuildMaterials`, `BuildDays`, `BuildCondition` e a cadeia de melhoria `BuildingToUpgrade` (conferido no jogo 1.6.15).
 - **O núcleo é embutido:** não existe núcleo como peça que se coloca ou se troca. Cada golem nasce com o seu e aprende a partir dali; não há troca de núcleo entre golens. O núcleo âmbar continua visível no corpo (art bible).
 - **A receita da Robin** = material do corpo do tier + um **ingrediente de núcleo** raro. Ele pode ser um item novo do mod ou um item vanilla, mas precisa ser **possível de conseguir desde o começo do jogo, e raro**. Os ingredientes sobem de raridade com os tiers; âncora do usuário: o **golem de Irídio** pede barras de irídio **e um Fragmento Prismático**.
 - **Os freios:** dinheiro e material, os dias de obra da Robin (uma obra por vez, como no vanilla) e a raridade do ingrediente. Continua sem teto de golens, sem manutenção diária e sem custo crescente.
-- **A mente cresce com o tier, sem ser substituída (usuário, 2026-12-01):** ao ser construído de Pedra, o golem ganha a sua mente única, pequena (menos neurônios, menos sensores), que vai aprendendo. Cada melhoria da casinha deixa a mente **mais capaz**: mais **sensores** (features novas, liberadas nas posições reservadas do tier) e mais **neurônios** (camada escondida maior), sem apagar o que ele já aprendeu. É o Pilar 3 no corpo: o tier muda o que a mente consegue aprender. Tecnicamente viável: neurônios novos entram com peso de saída zero, então as decisões não mudam no momento da melhoria e o golem passa a usar a capacidade nova aprendendo (exige a emenda 2 do ADR-0002, que hoje trata mudar a camada escondida como troca de cérebro).
+- **A mente cresce com o tier, sem ser substituída (usuário, 2026-12-01):** ao ser construído de Pedra, o golem ganha a sua mente única, pequena (menos neurônios, menos sensores), que vai aprendendo. Cada melhoria da casa deixa a mente **mais capaz**: mais **sensores** (features novas, liberadas nas posições reservadas do tier) e mais **neurônios** (camada escondida maior), sem apagar o que ele já aprendeu. É o Pilar 3 no corpo: o tier muda o que a mente consegue aprender. Tecnicamente viável: neurônios novos entram com peso de saída zero, então as decisões não mudam no momento da melhoria e o golem passa a usar a capacidade nova aprendendo (exige a emenda 2 do ADR-0002, que hoje trata mudar a camada escondida como troca de cérebro).
 - **O primeiro golem** também é construído pela Robin, com uma receita de Pedra que dá para juntar cedo (interpretação da decisão de 2026-12-01; confirmar).
 - **Régua:** os custos e a curva de golens por estação são calibrados contra aspersores e cabanas de Junimo (Pilar 4), no GDD de economia de construção.
 - **Em aberto:** os valores (preço, material, dias de obra e ingrediente de cada tier). **Resolvido (2026-12-01):** o golem recém-construído começa **em branco** e só faz uma atividade depois de ver o mestre fazê-la.
@@ -310,7 +310,7 @@ Golens usam recursos, arte, ritmo e economia do Stardew. Na ficção é **magia 
 **Core hypothesis**: Ver um golem aprender seguindo o jogador dá a sensação de "mágica", e ele chega a uma competência útil (regar e colher) em tempo razoável.
 
 **Required for MVP**:
-1. Golem de pedra (entidade do mod, host autoritativo) com Modo Seguir. **O jogador começa com um golem** (decisão de 2026-12-04): ele mora numa casinha de pedra posta, por padrão, colada à casa principal da fazenda (ao lado da casa do jogador), o que funciona também em mods que mudam o mapa da fazenda; a Robin muda a casinha de lugar depois. Construir mais golens pela Robin continua no Vertical Slice.
+1. Golem de pedra (entidade do mod, host autoritativo) com Modo Seguir. **O jogador começa com um golem** (decisão de 2026-12-04): ele mora numa casa de pedra posta, por padrão, colada à casa principal da fazenda (ao lado da casa do jogador), o que funciona também em mods que mudam o mapa da fazenda; a Robin muda a casa de lugar depois. Construir mais golens pela Robin continua no Vertical Slice.
 1a. Interação pelo diálogo com o golem: falar com ele abre as opções (Seguir, Trabalhar, editar a área, dar um nome). O golem tem um nome escolhido pelo jogador, que dá identidade e carinho.
 1b. Corpo-ferramenta mínimo: reserva de água limitada e reabastecimento numa fonte de água como decisão aprendida.
 2. Captura de demonstrações de regar e colher na fazenda.
@@ -327,7 +327,7 @@ Golens usam recursos, arte, ritmo e economia do Stardew. Na ficção é **magia 
 - Teste profundo de co-op (a arquitetura já nasce pronta para ele).
 - Propostas com permissão, passeios pelo Vale, ânimo e gostos (sistemas 46 a 48, `design/quick-specs/golem-proposals-and-mood.md`).
 
-**Questão aberta (MVP):** como posicionar a casinha em mods que mudam a fazenda. Padrão atual do protótipo: ao lado da casa principal, com meio tile de folga, procurando um espaço livre de 3×3 tiles (mais a fileira da frente) em volta dela; se não houver, o golem passa o dia sem casinha e o mod tenta de novo na manhã seguinte.
+**Questão aberta (MVP):** como posicionar a casa em mods que mudam a fazenda. Padrão atual do protótipo: ao lado da casa principal, com meio tile de folga, procurando um espaço livre de 3×3 tiles (mais a fileira da frente) em volta dela; se não houver, o golem passa o dia sem casa e o mod tenta de novo na manhã seguinte.
 
 ### Scope Tiers (if budget/time shrinks)
 
@@ -353,7 +353,7 @@ Golens usam recursos, arte, ritmo e economia do Stardew. Na ficção é **magia 
 - **Área de trabalho**: proposta editável (usuário), revertendo a ideia inicial de "demonstração primeiro, demarcação só se falhar".
 - **Minas**: golem minera e carrega, sem combate (usuário).
 - **Cérebro em branco e andar aprendido (usuário, 2026-12-01):** o golem nasce em branco e só faz uma atividade depois de ver o mestre fazê-la (sem cérebro inicial no jogo); andar e seguir passam a ser aprendidos (revisão do Pilar 1, pendente de Spike 4 e de nova passada do diretor criativo); a personalidade nasce dos incentivos do lazer (`design/ideas-backlog.md`).
-- **Construção pela Robin (usuário, 2026-12-01):** os golens são construídos e melhorados pela Robin, cada um com a sua casinha (nível da casinha = tier); o núcleo deixa de ser peça e vira ingrediente raro da receita (Irídio pede Fragmento Prismático). Substitui a regra dos núcleos raros de 2026-11-27. Ideias de lazer e personalidade em `design/ideas-backlog.md`.
+- **Construção pela Robin (usuário, 2026-12-01):** os golens são construídos e melhorados pela Robin, cada um com a sua casa (nível da casa = tier); o núcleo deixa de ser peça e vira ingrediente raro da receita (Irídio pede Fragmento Prismático). Substitui a regra dos núcleos raros de 2026-11-27. Ideias de lazer e personalidade em `design/ideas-backlog.md`.
 
 ---
 
