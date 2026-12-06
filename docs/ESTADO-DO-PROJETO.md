@@ -22,7 +22,7 @@ Protótipo: [`prototypes/golemancy-golem-aprendiz-stardew-2026-12-04/`](../proto
 | **Bolsa** | 10 itens; com a bolsa cheia, guarda no baú mais perto |
 | **Lazer** | sem afazeres, limpa ervas, galhos e pedrinhas a até 12 tiles (não é aprendido); galho dá madeira, pedrinha dá pedra |
 | **Travado** | mostra o motivo: "sem água", "sem baú" |
-| **Casa** | construção de verdade do jogo, base de 3×3 tiles, posta sozinha ao lado da casa principal no primeiro dia; a Robin muda de lugar (ainda não testado); arte a 2× com a sombra de construção do jogo |
+| **Casa** | construção de verdade do jogo, base de 3×3 tiles, posta sozinha ao lado da casa principal no primeiro dia; a Robin muda de lugar; arte a 2× com a sombra de construção do jogo |
 | **Rotina** | sai da casa de manhã; às 19h entra (toque de recolher) |
 | **Conversar** | clique com o botão direito no golem: dar nome, me seguir ou trabalhar sozinho, marcar a área, o que ele já sabe |
 | **Área** | marcada clicando e arrastando, como na área de trabalho (verde entra, vermelho sai), com o botão "Pronto" na tela |
