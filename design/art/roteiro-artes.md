@@ -22,9 +22,9 @@
 
 **Para manter o mesmo golem:** todas as direções e animações saem do mesmo personagem no PixelLab, na mesma tela de 64×64 e na mesma vista. Os pés ficam na mesma linha e o núcleo no mesmo lugar em todos os quadros.
 
-**ChatGPT: conceitos.** O teste do ChatGPT para sprites não saiu numa grade exata de pixels, então ele fica para **conceitos** (como a casinha, ou ideias de forma dos tiers). Um sprite final que nasça de um conceito do ChatGPT é refeito no PixelLab ou à mão.
+**ChatGPT: conceitos.** O teste do ChatGPT para sprites não saiu numa grade exata de pixels, então ele fica para **conceitos** (como a casa, ou ideias de forma dos tiers). Um sprite final que nasça de um conceito do ChatGPT é refeito no PixelLab ou à mão.
 
-**O resto do mod** (ícones, retratos, casinhas) continua no tamanho do jogo, a 4×. Só os golens são a 2×.
+**O resto do mod** (ícones, retratos, casas) continua no tamanho do jogo, a 4×. Só os golens são a 2×.
 
 ## 3. A lista de artes
 
@@ -49,19 +49,19 @@ Os nomes de arquivo seguem o art bible: `[categoria]_[nome]_[variante]_[tamanho]
 
 | # | Arte | Ferramenta | Tamanho | Arquivo |
 |---|---|---|---|---|
-| 7 | **Casinha do golem**, conceito (5 níveis lado a lado: pedra, cobre, ferro, ouro, irídio) | **ChatGPT** | conceito | `concept_golem-house_tiers.png` (fica em `design/art/concepts/`, não vai para o jogo) |
-| 8 | Casinha de pedra (nível 1) | PixelLab | **128×160**, desenhada a 2× (base de 4×3 tiles no grid; decisão de 2026-12-03) | `building_golem-house_stone_128x160.png` |
-| 9 | Casinhas de cobre, ferro, ouro e irídio (as melhorias) | PixelLab | **128×160** cada, a 2× | `building_golem-house_[tier]_128x160.png` |
+| 7 | **Casa do golem**, conceito (5 níveis lado a lado: pedra, cobre, ferro, ouro, irídio) | **ChatGPT** | conceito | `concept_golem-house_tiers.png` (fica em `design/art/concepts/`, não vai para o jogo) |
+| 8 | Casa de pedra (nível 1) | PixelLab | **128×160**, desenhada a 2× (base de 4×3 tiles no grid; decisão de 2026-12-03) | `building_golem-house_stone_128x160.png` |
+| 9 | Casas de cobre, ferro, ouro e irídio (as melhorias) | PixelLab | **128×160** cada, a 2× | `building_golem-house_[tier]_128x160.png` |
 | 10 | Golem de cobre, de ferro e de ouro (folhas), cada um maior e mais humanoide que o anterior (art bible 3.3a) | PixelLab | **64×64** | `golem_[tier]_sheet_64x64.png` |
 | 11 | Golem de irídio (folha), o mais humanoide, perto da altura do fazendeiro | PixelLab | **64×64** | `golem_iridium_sheet_64x64.png` |
 | 12 | Retratos dos tiers | PixelLab | **64×64** | `portrait_golem-[tier]_64x64.png` |
 | 13 | Ícones das tarefas novas (limpar, arar, plantar, forragear, transportar) | PixelLab | **16×16** | `icon_task-[nome]_16x16.png` |
 
-> **Casinha decorativa (decisão do usuário, 2026-12-03):** a casinha não tem interior. É um prédio de fazenda como a cabana dos Junimos: o golem entra pela porta no fim do dia e sai de manhã. Conceito aprovado em `design/art/concepts/concept_golem-house_tiers.png` (gerado pelo ChatGPT; não está numa grade exata, então a versão do jogo é refeita no tamanho certo, **de frente**, como os prédios do Stardew, e com as pontas de cristal do irídio suavizadas).
+> **Casa decorativa (decisão do usuário, 2026-12-03):** a casa não tem interior. É um prédio de fazenda como a cabana dos Junimos: o golem entra pela porta no fim do dia e sai de manhã. Conceito aprovado em `design/art/concepts/concept_golem-house_tiers.png` (gerado pelo ChatGPT; não está numa grade exata, então a versão do jogo é refeita no tamanho certo, **de frente**, como os prédios do Stardew, e com as pontas de cristal do irídio suavizadas).
 >
-> **Tamanho da casinha (decisão do usuário, 2026-12-03):** a casinha do golem também é desenhada **a 2×** (decisão do usuário, 2026-12-03: "ela fica boa e bem bonita"), na mesma densidade de pixel do golem que mora nela: base de **4×3 tiles** no grid, sprite de **128×160** pixels de arte (64×80 no mundo, 4 tiles de largura e 5 de altura com o telhado), porta em arco de ~56×60 pixels de arte (~28×30 no mundo) para o golem (26×26) passar. É a segunda exceção de estilo, junto com os golens; os outros prédios, os ícones e o mundo continuam a 4×. A primeira geração no PixelLab (48×64 a 4×, em `design/art/pixellab/casinha/`) ficou bonita, mas com a porta de 10 a 12 pixels, estreita para o golem de 26. **A conferir** antes da versão do jogo: a base de 4×3 contra um prédio vanilla parecido em `Data/Buildings`, no GDD do sistema 28.
+> **Tamanho da casa (decisão do usuário, 2026-12-03):** a casa do golem também é desenhada **a 2×** (decisão do usuário, 2026-12-03: "ela fica boa e bem bonita"), na mesma densidade de pixel do golem que mora nela: base de **4×3 tiles** no grid, sprite de **128×160** pixels de arte (64×80 no mundo, 4 tiles de largura e 5 de altura com o telhado), porta em arco de ~56×60 pixels de arte (~28×30 no mundo) para o golem (26×26) passar. É a segunda exceção de estilo, junto com os golens; os outros prédios, os ícones e o mundo continuam a 4×. A primeira geração no PixelLab (48×64 a 4×, em `design/art/pixellab/casinha/`) ficou bonita, mas com a porta de 10 a 12 pixels, estreita para o golem de 26. **A conferir** antes da versão do jogo: a base de 4×3 contra um prédio vanilla parecido em `Data/Buildings`, no GDD do sistema 28.
 
-> **Talvez saiam:** o altar do núcleo (16×32) e o ponto de descanso (16×16) do art bible são de antes da casinha. Com a casinha, os dois podem não ser mais necessários. Decidir no GDD do sistema 28 antes de produzi-los.
+> **Talvez saiam:** o altar do núcleo (16×32) e o ponto de descanso (16×16) do art bible são de antes da casinha. Com a casa, os dois podem não ser mais necessários. Decidir no GDD do sistema 28 antes de produzi-los.
 
 ## 4. Briefing para o ChatGPT (cole isto antes de pedir qualquer imagem)
 
@@ -124,7 +124,7 @@ OUTPUT (concept sheets; I redraw the final sprites at the exact game size):
 
 ## 5. Prompts para o ChatGPT
 
-### 5.1 Conceito da casinha (5 níveis)
+### 5.1 Conceito da casa (5 níveis)
 
 ```text
 Concept sheet: the "golem house", a tiny farm building where ONE golem sleeps at night.
@@ -154,6 +154,6 @@ Transparent or flat light-gray background, no text.
 1. **Feito (2026-12-02):** o golem de pedra parado foi escolhido no PixelLab e testado no jogo a 2×. Fazer o teste de silhueta do art bible (3.1): preencher de preto e ver se ainda dá para ler "pedra", "aprendiz" e "não é inimigo".
 2. Se passar, a folha completa do golem de pedra (item 2) e o retrato (item 3).
 3. Os ícones do MVP (itens 4 e 5).
-4. Depois, no Vertical Slice: o conceito da casinha no ChatGPT, a casinha de pedra, os outros tiers.
+4. Depois, no Vertical Slice: o conceito da casa no ChatGPT, a casa de pedra, os outros tiers.
 
 Registre a origem de cada arte (gerada no PixelLab ou no ChatGPT, e corrigida à mão) para os créditos na página do mod (art bible 8.1).

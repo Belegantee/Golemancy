@@ -1,15 +1,15 @@
-# Casinha do golem — versão 2
+# Casa do golem — versão 2
 
 ## Decisão (usuário, 2026-12-03)
 
 - **Pedra: a v2** (a 03 com a porta alargada). Copiada como `building_golem-house_stone_128x160.png`; a 03 original continua em `candidatas-pedra/pedra_03_128x160.png` e a v3 (arco) fica guardada sem uso.
 - Os 5 níveis lado a lado, com o golem e o fazendeiro na escala do jogo: `previa-5-niveis-no-jogo.png` (conferido por Claude: mesma forma e mesma porta em todos, nenhum pixel laranja ou âmbar).
-- **Cobre: a v2** (telhado com pátina verde; usuário, 2026-12-03). Copiada como `building_golem-house_copper_128x160.png`; a primeira versão foi para `alternativas/building_golem-house_copper_128x160_v1.png`.
+- **Cobre: a v2** (telhado com pátina verde; usuário, 2026-12-03). Copiada como `building_golem-house_copper_128x160.png`; a primeira versão local foi removida a pedido do usuário em 2026-12-06.
 - **Conjunto final dos 5 níveis:** `building_golem-house_{stone,copper,iron,gold,iridium}_128x160.png`, telas de 128×160 desenhadas a 2× (base de 4×3 tiles).
 
 ## Quatro melhorias — 2026-12-03
 
-Geradas como estados do objeto-base pedra v2 `fbacfc04-e586-43e2-a740-ea9be51cfe2f`, uma chamada por material, 10 gerações cada. Todos os arquivos têm tela 128×160. A primeira versão de cobre continua salva; esta nova usa sufixo `_v2`.
+Geradas como estados do objeto-base pedra v2 `fbacfc04-e586-43e2-a740-ea9be51cfe2f`, uma chamada por material, 10 gerações cada. Todos os arquivos têm tela 128×160. A imagem de cobre escolhida também está salva com sufixo `_v2`; a primeira versão local foi removida.
 
 | Material | Arquivo | Objeto PixelLab | Caixa visível | Abertura escura* | Laranja/âmbar luminoso** |
 |---|---|---|---|---|---|
@@ -22,9 +22,9 @@ Geradas como estados do objeto-base pedra v2 `fbacfc04-e586-43e2-a740-ea9be51cfe
 
 **Triagem RGB de laranja/âmbar luminoso: R≥160, G≥70, G<0,85R, B<0,65G; não garante ausência perceptual de cores próximas. Ouro pálido permitido como material, sem brilho âmbar.
 
-## Cobre — gerado a partir da pedra v2
+## Cobre — registro histórico da primeira versão
 
-- Objeto/estado [Cobre no PixelLab](https://www.pixellab.ai/create-object/319ebcfe-d778-4ea1-9c04-4e40dc5f8e98), ID `319ebcfe-d778-4ea1-9c04-4e40dc5f8e98`, derivado do objeto-base `fbacfc04-e586-43e2-a740-ea9be51cfe2f`. Arquivo `building_golem-house_copper_128x160.png`. Custo: 10 gerações.
+- Objeto/estado [Cobre no PixelLab](https://www.pixellab.ai/create-object/319ebcfe-d778-4ea1-9c04-4e40dc5f8e98), ID `319ebcfe-d778-4ea1-9c04-4e40dc5f8e98`, derivado do objeto-base `fbacfc04-e586-43e2-a740-ea9be51cfe2f`. A imagem local desta primeira versão foi removida; o arquivo `building_golem-house_copper_128x160.png` agora corresponde à v2 escolhida. Custo original: 10 gerações.
 - Tela transparente 128×160; caixa visível 104×134 px. A inspeção das faixas escuras dentro da porta aponta aproximadamente 37–39 px de largura; o agrupamento mais amplo de uma única cor inclui sombras conectadas e mede 59×49 px, portanto não deve ser tomado como passagem livre. Confirmar abertura e adequação ao golem de 52×52 no jogo.
 - Triagem RGB de laranja/âmbar luminoso (R≥160, G≥70, G<0,85R, B<0,65G): zero pixels. Verificação de cores por critério aproximado, não prova de ausência de todo tom percebido como âmbar.
 
@@ -40,7 +40,7 @@ A tela permanece 128×160, e o rostinho e o degrau ficaram fora da máscara de e
 
 ## Objeto de pedra — aguardando avaliação
 
-- Criado diretamente como objeto PRO Flash: [Golemancy casinha pedra 128x160 v2](https://www.pixellab.ai/create-object/c11644c7-d272-4155-b1a7-d7b2e1fa77fa), ID `c11644c7-d272-4155-b1a7-d7b2e1fa77fa`, job `b9b7d4a1-a83c-44f0-9893-ad78a89c5261`. Pasta PixelLab: Golemancy. Custo: 6 gerações.
+- Criado diretamente como objeto PRO Flash: [Golemancy casa pedra 128x160 v2](https://www.pixellab.ai/create-object/c11644c7-d272-4155-b1a7-d7b2e1fa77fa), ID `c11644c7-d272-4155-b1a7-d7b2e1fa77fa`, job `b9b7d4a1-a83c-44f0-9893-ad78a89c5261`. Pasta PixelLab: Golemancy. Custo: 6 gerações.
 - [Arquivo original](building_golem-house_stone_128x160.png): tela 128×160 transparente; caixa visível 44×53 px. O maior agrupamento da abertura escura mede 10×19 px, insuficiente para o alvo de 56×60 e para o golem de 52×52. Não aprovado para uso.
 - Triagem RGB de laranja/âmbar luminoso (R≥160, G≥70, G<0,85R, B<0,65G): zero pixels. Resultado não prova ausência perceptual de todo tom possível.
 - Pela limitação do criador de objetos, o usuário autorizou usar somente a imagem 48×64 como referência de estilo e descrever a forma no prompt. O conteúdo anterior abaixo foi gerado como imagem, não como objeto.
@@ -49,7 +49,7 @@ A tela permanece 128×160, e o rostinho e o degrau ficaram fora da máscara de e
 
 - PixelLab Create Image Pro; job `503c7ec4-6f5c-4304-b1d0-b2a582d24b5a`, asset `866a5be5-2333-5b4c-9d6d-d67c4ae89ea0`; [galeria](https://www.pixellab.ai/create). Data: 2026-12-03.
 - Uma chamada, quatro candidatas; custo confirmado: 15 gerações. Nenhuma foi aprovada ainda.
-- Referências: recorte da primeira casinha de `design/art/concepts/concept_golem-house_tiers_v2.png` para a forma; `design/art/pixellab/casinha/golem_house_stone_48x64.png` para estilo de pixel. Pedidos: fachada frontal, porta aberta larga, rosto sem boca, musgo e ardósia.
+- Referências: recorte da primeira casa de `design/art/concepts/concept_golem-house_tiers_v2.png` para a forma; `design/art/pixellab/casinha/golem_house_stone_48x64.png` para estilo de pixel. Pedidos: fachada frontal, porta aberta larga, rosto sem boca, musgo e ardósia.
 - Arquivos originais: `candidatas-pedra/pedra_01_128x160.png` a `pedra_04_128x160.png`. **Escolhida: a 03**, copiada como `building_golem-house_stone_128x160.png`. Conferido por Claude na escala do jogo (`previa-candidatas-no-jogo.png`): a abertura da 03 é a mais larga (45 px), mas o golem tem 52 nesta escala; falta **abrir a porta uns 4 px de cada lado** (retoque à mão ou variação no PixelLab) antes de integrar.
 - Links oficiais: [01](https://api.pixellab.ai/mcp/images/503c7ec4-6f5c-4304-b1d0-b2a582d24b5a/download?index=0), [02](https://api.pixellab.ai/mcp/images/503c7ec4-6f5c-4304-b1d0-b2a582d24b5a/download?index=1), [03](https://api.pixellab.ai/mcp/images/503c7ec4-6f5c-4304-b1d0-b2a582d24b5a/download?index=2), [04](https://api.pixellab.ai/mcp/images/503c7ec4-6f5c-4304-b1d0-b2a582d24b5a/download?index=3).
 
