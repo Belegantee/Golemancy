@@ -139,6 +139,7 @@ namespace GolemancyApprentice
             helper.Events.GameLoop.SaveLoaded += (_, _) => this.LoadData();
             helper.Events.GameLoop.DayStarted += this.OnDayStarted;
             helper.Events.GameLoop.DayEnding += this.OnDayEnding;
+            helper.Events.GameLoop.Saving += (_, _) => this.WriteData();
             helper.Events.GameLoop.ReturnedToTitle += (_, _) =>
             {
                 this.exists = false;
@@ -596,9 +597,16 @@ namespace GolemancyApprentice
             this.Monitor.Log($"[DATA] {this.data.Demos.Count} demonstrações, sabe: {string.Join(", ", this.data.Unlocked)}, área: {this.area.Count} tiles, noites: {this.data.Nights}.", LogLevel.Info);
         }
 
+        // Only syncs the in-memory model. The file is written when the game saves (WriteData on Saving),
+        // so reloading a day without sleeping also undoes what the golem learned and the lore steps, as in the game.
         private void SaveData()
         {
             this.data.AreaTiles = this.area.Select(p => $"{p.X},{p.Y}").ToList();
+        }
+
+        private void WriteData()
+        {
+            this.SaveData();
             this.Helper.Data.WriteJsonFile(this.DataPath, this.data);
         }
 

@@ -46,6 +46,7 @@ Protótipo descartável: [`prototypes/golemancy-golem-aprendiz-stardew-2026-12-0
 | 1.13 | Primeiro trecho jogável da lore no protótipo (2026-12-06) | 🟡 cena da Robin aprovada; falta testar conclusão e saves ("Depois" abre a conversa normal da Robin: Claude, 2026-12-06) | GPT | `prototypes/golemancy-golem-aprendiz-stardew-2026-12-04/`, PR #16 |
 | 1.14 | Pausar o golem ao perder o foco quando o jogo pausa (2026-12-06) | 🟡 compilado; falta testar no jogo | GPT | `prototypes/golemancy-golem-aprendiz-stardew-2026-12-04/ModEntry.cs` |
 | 1.15 | Seleção da arte do golem de cobre (2026-12-06) | ✅ visual estático escolhido; animações futuras | GPT | `design/art/pixellab/golem-cobre/` |
+| 1.16 | Gravar os dados do golem só quando o jogo salva (antes gravava na hora e recarregar o dia não desfazia nada) (2026-12-06) | 🟡 no código; falta testar no jogo | Claude | `ModEntry.cs` (`WriteData` no `Saving`) |
 
 ## Marco 2: Design do MVP fechado 🟡
 
