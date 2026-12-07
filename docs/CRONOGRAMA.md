@@ -63,7 +63,7 @@ Protótipo descartável: [`prototypes/golemancy-golem-aprendiz-stardew-2026-12-0
 | 2.5 | Modo Seguir e captura (10 a 12) | 🟡 escrito, **Needs Revision** | Claude | `design/gdd/follow-and-capture.md` |
 | 2.6 | Tarefas da fazenda (9, 17) | 🟡 rascunho, falta revisão | GPT | `design/gdd/farm-tasks.md` |
 | 2.7 | Entidade e save do golem (5, 6) | ⬜ | livre | `design/gdd/golem-entity.md` |
-| 2.8 | Aprendizado e harness (18, 19) | ⬜ | livre | `design/gdd/learning-pipeline.md` |
+| 2.8 | Aprendizado e harness (18, 19) | 🟡 proposta e ensaio em andamento | Codex | `design/gdd/learning-pipeline.md` |
 | 2.9 | Área de trabalho (8, 20, 21) | ⬜ | livre | `design/gdd/work-area.md` |
 | 2.10 | Expressão, animação, travado e diálogo do golem (22 a 25) | ⬜ | livre | `design/gdd/golem-feedback.md` |
 | 2.11 | Inspetor do cérebro (26) | ⬜ | livre | `design/quick-specs/brain-inspector.md` |
