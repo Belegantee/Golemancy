@@ -60,6 +60,12 @@ Spikes que deram **SIM** (cada pasta tem `README.md`): captura das ações do jo
 
 Os sistemas 3, 4, 7 e 10 a 16 estão marcados **Needs Revision** no índice: a revisão conjunta achou itens bloqueantes, que ainda não foram aplicados.
 
+## Ensaio de caminhada em 6 de dezembro de 2026
+
+A comparação offline conferiu 57.082 passos contra a DLL experimental instalada. No L com portão a quatro casas, guardar os obstáculos observados elevou as idas e voltas completas no segundo dia de 13 para 27 em 80 tentativas. Nos desvios a dez e dezesseis casas, nenhum dos modos completou o ciclo. Uma pista aprendida de portão piorou o resultado após a troca de passagem. Os pesos e os cinco tiers continuam em avaliação. [Ensaio e reprodução](../prototypes/golemancy-navegacao-exploracao-2026-12-06/comparacao-pareada/README.md) · [Proposta de aprendizado](../design/gdd/learning-pipeline.md).
+
+Em 07/12, o [ensaio de setas por tier](../prototypes/golemancy-navegacao-exploracao-2026-12-06/setas-por-tier/README.md) preservou os pesos de passos e testou alcance e precisão. No L longo, o Irídio com direção e comprimento atravessou em 0/48 tentativas sem aula. No L curto, o Pedra passou de 0/48 para 21/48 travessias após seis demonstrações corretivas. O teste foi encerrado sem instalar mudanças.
+
 ## O que falta
 
 A lista completa, com quem faz cada item e o que já está marcado como pronto, fica no **[cronograma](CRONOGRAMA.md)**. Quem pega ou termina um item atualiza lá.
