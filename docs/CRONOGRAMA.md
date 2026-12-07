@@ -64,6 +64,7 @@ Protótipo descartável: [`prototypes/golemancy-golem-aprendiz-stardew-2026-12-0
 | 2.6 | Tarefas da fazenda (9, 17) | 🟡 rascunho, falta revisão | GPT | `design/gdd/farm-tasks.md` |
 | 2.7 | Entidade e save do golem (5, 6) | ⬜ | livre | `design/gdd/golem-entity.md` |
 | 2.8 | Aprendizado e harness (18, 19) | ✅ proposta e ensaio offline entregues para revisão | Codex | [Proposta](../design/gdd/learning-pipeline.md) e [prova](../prototypes/golemancy-navegacao-exploracao-2026-12-06/comparacao-pareada/README.md) |
+| 2.8a | Testar alcance e precisão de setas nos cinco tiers (2026-12-07) | ✅ ensaio offline encerrado | Codex | [Resultados](../prototypes/golemancy-navegacao-exploracao-2026-12-06/setas-por-tier/README.md) |
 | 2.9 | Área de trabalho (8, 20, 21) | ⬜ | livre | `design/gdd/work-area.md` |
 | 2.10 | Expressão, animação, travado e diálogo do golem (22 a 25) | ⬜ | livre | `design/gdd/golem-feedback.md` |
 | 2.11 | Inspetor do cérebro (26) | ⬜ | livre | `design/quick-specs/brain-inspector.md` |
