@@ -40,19 +40,20 @@ Protótipo descartável: [`prototypes/golemancy-golem-aprendiz-stardew-2026-12-0
 | 1.7 | Conversar com o golem: nome, seguir ou trabalhar, área, o que sabe | ✅ | Claude | PR #13 |
 | 1.8 | Marcar a área arrastando, com botão "Pronto" | ✅ | Claude | PR #14 |
 | 1.9 | Sons do jogo nas ações | ✅ | Claude | PR #14 |
-| 1.10 | Robin mover a casa (testar no jogo) | ⬜ | livre | — |
+| 1.10 | Robin mover a casa | ✅ testado no jogo (Christian, 2026-12-08) | Claude | `ModEntry.cs` |
 | 1.11 | Avaliar os 5 critérios do primeiro jogável (índice, "First Playable Criteria") e escrever os achados no README do protótipo | 🟡 avaliado pelo código; critério 1 não atendido, 2 a 5 falta jogar | GPT | README do protótipo, PR #15 |
-| 1.12 | Andar com a rede de passo do Spike 4, no lugar do A* (opcional no protótipo) | 🟡 no código; falta testar no jogo | GPT | `StepPolicy.cs`, PR #15 |
-| 1.13 | Primeiro trecho jogável da lore no protótipo (2026-12-06) | 🟡 cena da Robin aprovada; falta testar conclusão e saves ("Depois" abre a conversa normal da Robin: Claude, 2026-12-06) | GPT | `prototypes/golemancy-golem-aprendiz-stardew-2026-12-04/`, PR #16 |
-| 1.14 | Pausar o golem ao perder o foco quando o jogo pausa (2026-12-06) | 🟡 compilado; falta testar no jogo | GPT | `prototypes/golemancy-golem-aprendiz-stardew-2026-12-04/ModEntry.cs` |
+| 1.12 | Andar com a rede de passo do Spike 4, no lugar do A* (opcional no protótipo) | ✅ em uso no protótipo; o golem anda com ela nos testes (2026-12-08) | GPT | `StepPolicy.cs`, PR #15 |
+| 1.13 | Primeiro trecho jogável da lore no protótipo (2026-12-06) | 🟡 cena da Robin aprovada; anotações e data da missão corretas no jogo (Christian, 2026-12-08); falta a conclusão ("Depois" abre a conversa normal da Robin: Claude, 2026-12-06) | GPT | `prototypes/golemancy-golem-aprendiz-stardew-2026-12-04/`, PR #16 |
+| 1.14 | Pausar o golem ao perder o foco quando o jogo pausa (2026-12-06) | ✅ testado no jogo (2026-12-08) | GPT | `prototypes/golemancy-golem-aprendiz-stardew-2026-12-04/ModEntry.cs` |
 | 1.15 | Seleção da arte do golem de cobre (2026-12-06) | ✅ visual estático escolhido; animações futuras | GPT | `design/art/pixellab/golem-cobre/` |
-| 1.16 | Gravar os dados do golem só quando o jogo salva (antes gravava na hora e recarregar o dia não desfazia nada) (2026-12-06) | 🟡 no código; falta testar no jogo | Claude | `ModEntry.cs` (`WriteData` no `Saving`) |
-| 1.17 | Modo livre: o golem trabalha na fazenda toda; a área fica opcional (marcada arrastando, pelo diálogo) e não cresce mais com as demonstrações; o golem não tem mais teclas (2026-12-06) | 🟡 no código; falta testar no jogo | Claude | `ModEntry.cs` (`InWork`, `UseArea`) |
-| 1.18 | Balões de expressão do golem (12), com teste de tamanho (2026-12-06) | 🟡 arte 32×32 entregue e ligada no protótipo; falta testar no jogo e padronizar o conjunto (tamanho, contorno, símbolos) | GPT (arte), Claude (código) | `design/art/pixellab/baloes/conjunto-para-claude/`, `assets/baloes/` |
-| 1.19 | "Não mexa" nos baús (botão na tela do baú, decisão do usuário) e trava de risco antes do cérebro (escopo MVP do quick spec) (2026-12-06) | 🟡 no código; falta testar no jogo | Claude | `ModEntry.cs` (`Locked`, `ApplyLock`, `TryNoTouchButton`) |
-| 1.20 | O golem abre, passa e fecha os portões, com o som do jogo (2026-12-06) | 🟡 no código; falta testar no jogo | Claude | `ModEntry.cs` (`GateAt`, `CloseGateBehind`) |
-| 1.21 | Obstáculo em L: o golem de pedra empaca e chama; você anda com ele no Seguir e ele guarda o caminho inteiro como trilha (balão "aprendeu" ao usar sozinho); regras validadas no simulador (2026-12-08) | ⬜ decidido | Claude | `design/quick-specs/golem-activities-and-tiers.md` (Progressão) |
-| 1.22 | Aba dos golens no menu do jogo, igual à aba dos animais: um cartão por golem (2026-12-08) | ⬜ para depois (pedido do Christian); pode virar a porta de entrada do painel por golem (Marco 2, 2.10–2.11) | livre | — |
+| 1.16 | Gravar os dados do golem só quando o jogo salva (antes gravava na hora e recarregar o dia não desfazia nada) (2026-12-06) | ✅ testado no jogo: recarregar desfaz o dia (2026-12-08) | Claude | `ModEntry.cs` (`WriteData` no `Saving`) |
+| 1.17 | Modo livre: o golem trabalha na fazenda toda; a área fica opcional (marcada arrastando, pelo diálogo) e não cresce mais com as demonstrações; o golem não tem mais teclas (2026-12-06) | ✅ testado no jogo: fazenda inteira, pôr e tirar a área (2026-12-08) | Claude | `ModEntry.cs` (`InWork`, `UseArea`) |
+| 1.18 | Balões de expressão do golem (12), com teste de tamanho (2026-12-06) | 🟡 arte 32×32 entregue e ligada no protótipo; testado no jogo e aprovado; falta padronizar o conjunto (tamanho, contorno, símbolos) | GPT (arte), Claude (código) | `design/art/pixellab/baloes/conjunto-para-claude/`, `assets/baloes/` |
+| 1.19 | "Não mexa" nos baús (botão na tela do baú, decisão do usuário) e trava de risco antes do cérebro (escopo MVP do quick spec) (2026-12-06) | ✅ testado no jogo; botão como a aba do baú do jogo (2026-12-08) | Claude | `ModEntry.cs` (`Locked`, `ApplyLock`, `TryNoTouchButton`) |
+| 1.20 | O golem abre, passa e fecha os portões, com o som do jogo (2026-12-06) | ✅ testado no jogo (2026-12-08) | Claude | `ModEntry.cs` (`GateAt`, `CloseGateBehind`) |
+| 1.21 | Obstáculo em L: o golem de pedra empaca e chama; você anda com ele no Seguir e ele guarda o caminho inteiro como trilha (balão "aprendeu" ao usar sozinho); regras validadas no simulador (2026-12-08) | ✅ no jogo (2026-12-08): tenta 2 vezes tateando a cerca só um pouco (12 passos), depois pede ajuda com diálogo e marca do destino; a lição termina quando você pisa no quadrado; testado, achou sozinho um portão a 1 casa | Claude | `ModEntry.cs` (`TryAgain`, `FeelAim`, `AskForHelp`, `TrackHelpWalk`), commits 85f3b45 e 45114db |
+| 1.22 | Aba dos golens no menu do jogo, igual à aba dos animais: um cartão por golem (2026-12-08) | ⬜ bem para depois: quando todos os golens estiverem prontos (Christian); pode virar a porta de entrada do painel por golem (Marco 2, 2.10–2.11) | livre | — |
+| 1.23 | Guardar como trilha também o caminho do "Me siga" comum (hoje só depois de um pedido de ajuda) (2026-12-08) | ⬜ próximo | Claude | `ModEntry.cs` (`TrackHelpWalk`) |
 
 ## Marco 2: Design do MVP fechado 🟡
 
@@ -67,7 +68,7 @@ Protótipo descartável: [`prototypes/golemancy-golem-aprendiz-stardew-2026-12-0
 | 2.7 | Entidade e save do golem (5, 6) | ⬜ | livre | `design/gdd/golem-entity.md` |
 | 2.8 | Aprendizado e harness (18, 19) | 🟡 proposta e ensaio offline prontos; falta revisar a proposta (e dar a ela as 8 seções de GDD) | Codex | [Proposta](../design/gdd/learning-pipeline.md) e [prova](../prototypes/golemancy-navegacao-exploracao-2026-12-06/comparacao-pareada/README.md) |
 | 2.8a | Testar alcance e precisão de setas nos cinco tiers (2026-12-07) | ✅ ensaio offline encerrado | Codex | [Resultados](../prototypes/golemancy-navegacao-exploracao-2026-12-06/setas-por-tier/README.md) |
-| 2.8b | Progressão por tier: atividades com a área das ferramentas do jogo; andar com memória e visão crescendo (2026-12-08) | 🟡 direção decidida; andar validado no simulador `prototypes/golemancy-progressao-tiers-2026-12-08/` (falta revisão); valores das ferramentas a conferir no código do jogo | Claude | `design/quick-specs/golem-activities-and-tiers.md` (Progressão) |
+| 2.8b | Progressão por tier: atividades com a área das ferramentas do jogo; andar com memória e visão crescendo (2026-12-08) | 🟡 direção decidida; andar validado no simulador `prototypes/golemancy-progressao-tiers-2026-12-08/` (falta revisão); valores das ferramentas conferidos no código do jogo (2026-12-08) | Claude | `design/quick-specs/golem-activities-and-tiers.md` (Progressão) |
 | 2.9 | Área de trabalho (8, 20, 21) | ⬜ | livre | `design/gdd/work-area.md` |
 | 2.10 | Expressão, animação, travado e diálogo do golem (22 a 25) | ⬜ | livre | `design/gdd/golem-feedback.md` |
 | 2.11 | Inspetor do cérebro (26) | ⬜ | livre | `design/quick-specs/brain-inspector.md` |

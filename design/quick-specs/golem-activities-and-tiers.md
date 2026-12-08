@@ -79,12 +79,15 @@ O golem é a ferramenta no nível do tier (corpo-ferramenta), então a área de 
 | Tier | Regar (por golpe) | Colher | Água e bolsa |
 |---|---|---|---|
 | Pedra | 1 tile | 1 planta | 8 regas, 10 itens (protótipo) |
-| Cobre | fileira de 3 | a conferir | maior |
-| Ferro | fileira de 5 | a conferir | maior |
-| Ouro | quadrado 3×3 | a conferir | maior |
-| Irídio | a área do regador de irídio | a conferir | a maior |
+| Cobre | fileira de 3 | 1 planta | maior |
+| Ferro | fileira de 5 | 1 planta | maior |
+| Ouro | quadrado 3×3 | um pouco mais (foice de ouro) | maior |
+| Irídio | 3×6 (18 tiles) | um pouco mais ainda (foice de irídio) | a maior |
 
-- **Valores a conferir no código do jogo** (o wiki recusou a leitura automática em 2026-12-08). A coluna de regar é a lembrança dos níveis do regador vanilla e só vale depois da conferência. Colher: conferir se a foice de ouro muda a área em 1.6.
+- **Conferido no código do jogo (Stardew 1.6.15, 2026-12-08):**
+  - **Regar:** `Tool.tilesAffected` soma 1 à força da carga; força 1 = 1 tile, 2 = fileira de 3, 3 = fileira de 5, 4 = 3×3, 5 = 3×6 (18 tiles), 6 = 5×5 (só com o encantamento Alcance). A carga máxima é o nível do regador (básico 0 a irídio 4), então básico = 1 tile, cobre = 3, aço = 5, ouro = 3×3, irídio = 3×6. A mesma área vale para a enxada (arar, Vertical Slice).
+  - **Capacidade do regador:** 40, 55, 70, 85 e 100 (`WateringCan.OnUpgradeLevelChanged`). A água do golem (8 no Pedra) é escolha nossa e não segue esses números.
+  - **Colher (foice):** só há três foices, comum (`47`), de ouro (`53`) e de irídio (`66`). Em `Data/Weapons`, `AreaOfEffect` vale 0, 2 e 3; o jogo usa esse número para **alargar em pixels** o retângulo do golpe (`Rectangle.Inflate`) e pega os tiles que a borda toca. Então a foice de ouro e a de irídio pegam algumas plantas a mais em volta, não uma área grande. Cobre e Ferro ficam com a foice comum. Quantas plantas a mais exatamente: medir no jogo quando o tier chegar.
 - **Aberto:** a área maior só vale depois de o golem te ver regar com o regador carregado, ou já vem com o tier? (Decisão do usuário de 2026-12-08: segue as ferramentas; a forma de liberar fica para o GDD de tiers.)
 
 ### Andar: memória e visão crescem juntas
@@ -93,7 +96,7 @@ A regra de ouro (pilar, decisão do usuário 2026-12-08): **a rede de passo esco
 
 | Tier | Visão (tiles) | O que ele lembra | Estranha um portão novo depois de vê-lo em | O que o jogador vê |
 |---|---|---|---|---|
-| **Pedra** | 2 | Só as **trilhas que você mostrou**: preso atrás de uma cerca em L, ele empaca e chama. Você liga o Seguir e anda com ele até o trabalho; ele guarda o caminho inteiro (não só o portão) e, a partir daí, vai por ele. | 6 dias | Dia 1 empaca; dia 2 faz o trabalho todo. Dá para ver que aprendeu. |
+| **Pedra** | 2 | Só as **trilhas que você mostrou**. Quando se perde, tenta de novo 2 vezes, **tateando a cerca só um pouquinho** (12 passos por vez; decisão do usuário 2026-12-08, testado no jogo: achou sozinho um portão a 1 casa); se não achar, **para e pede ajuda** (balão confuso, aviso na tela, diálogo "está perdido e precisa de ajuda"). Você escolhe "Me siga" e anda na frente; a lição termina quando **você pisa no quadrado** que ele queria, com ele a até 3 casas. Ele guarda o caminho inteiro (não só o portão) e, a partir daí, vai por ele. Diferente do Cobre, **não guarda** como trilha o que achou tateando. | 6 dias | Dia 1 empaca e pede; dia 2 faz o trabalho todo. Dá para ver que aprendeu. |
 | **Cobre** | 3 | Também **tateia a cerca sozinho** depois de se perder uma vez (anda reto até a cerca e a segue com a mão direita até ficar mais perto e com o caminho livre) e guarda como trilha o caminho que achou. | 4 dias | Resolve cercas novas sem ajuda, devagar. |
 | **Ferro** | 4 | Lembra o chão que viu e **guarda todo caminho longo que deu certo**; planeja pelo que lembra. Continua acreditando num portão que conhece mesmo vendo-o fechado (perde uma viagem e então tateia). | 3 dias | Ida e volta limpas. |
 | **Ouro** | 6 | Como o Ferro, e **percebe portão fechado**: larga na hora as trilhas que passavam por ele. | 2 dias | Se adapta a mudanças sem perder viagem. |
@@ -102,7 +105,7 @@ A regra de ouro (pilar, decisão do usuário 2026-12-08): **a rede de passo esco
 **Ordem para escolher a mira** (a primeira que vale ganha; o tier só libera os itens que tem):
 1. **Portão estranho:** está na trilha de sempre e vê uma passagem aberta fora dela, para o lado do destino. Cada **dia** em que a vê conta uma vez; com dias suficientes (coluna acima), ele experimenta. Se der certo, o caminho novo vira a trilha principal; se se perder, zera a conta.
 2. **Trilha lembrada:** a mais nova que começa e termina a até 12 casas **andando** de onde ele está e do destino. Mira 2 casas adiante nela; se saiu dela, primeiro volta.
-3. **Tatear a cerca** (Cobre em diante): depois de se perder uma vez, ou quando o plano não acha nada.
+3. **Tatear a cerca:** depois de se perder uma vez, ou quando o plano não acha nada. Do Cobre em diante, sem limite e guardando o caminho achado; no Pedra, só um pouquinho (12 passos por tentativa, 2 tentativas) e sem guardar, antes de pedir ajuda.
 4. **Plano pelo que lembra** (Ferro em diante).
 5. **Alvo direto:** se não vê o alvo, mira a borda da visão mais perto dele.
 
