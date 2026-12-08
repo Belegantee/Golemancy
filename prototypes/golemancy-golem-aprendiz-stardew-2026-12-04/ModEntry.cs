@@ -102,6 +102,8 @@ namespace GolemancyApprentice
         public int HelpBalloonSeconds { get; set; } = 5;
         /// <summary>When it feels lost, how many more times it tries again (from where it is, forgetting where it went) before asking for help. User 2026-12-08: it asked for help too easily.</summary>
         public int ExtraTriesBeforeHelp { get; set; } = 2;
+        /// <summary>On each extra try, how many steps it feels along the fence before giving up that try. User 2026-12-08: "um pouquinho, não muito".</summary>
+        public int FeelSteps { get; set; } = 12;
         /// <summary>Shows where the golem wants to go while it waits for help or follows you there: an arrow at the edge of the screen, or a mark on the place.</summary>
         public bool ShowGoalMarker { get; set; } = true;
     }
@@ -184,6 +186,9 @@ namespace GolemancyApprentice
         private ModConfig config = new();
         private bool askingHelp;
         private Point helpGoal;
+        private int feelSteps, feelHand, feelStartDistance;              // feeling along the fence on a retry (simulator "tatear")
+        private bool feelTouching;
+        private static readonly Point[] Clockwise = { new(0, -1), new(1, 0), new(0, 1), new(-1, 0) };
         private int helpTries;                                     // extra tries used on this trip before asking for help
         private Texture2D arrowArt;                                // drawn at runtime: the goal marker arrow
         private Point? demoGoal;                                   // where you are taking it after it asked for help
@@ -1147,17 +1152,19 @@ namespace GolemancyApprentice
         private static Rectangle NoTouchBounds(ItemGrabMenu menu)
         {
             IClickableMenu grid = menu.ItemsToGrabMenu;
-            // the same tab the game draws for the chest (ItemGrabMenu.draw): 23x16 cursor pixels at 4x, 100 px left of the grid
+            // the same side tab the game draws for the chest (ItemGrabMenu.draw), 100 px left of the grid; measured on a
+            // screenshot (2026-12-08): 64 wide, 76 tall, the chest's tab sits from 4 to 80 px below the grid's top
             int x = (grid?.xPositionOnScreen ?? menu.xPositionOnScreen) - 100;
             int y = (grid?.yPositionOnScreen ?? menu.yPositionOnScreen) + 88;   // under the chest tab
-            return new Rectangle(x, y, 92, 64);
+            return new Rectangle(x, y, 64, 76);
         }
 
         /// <summary>A click on the button marks the open chest "Não mexa", or takes the mark off.</summary>
         private bool TryNoTouchButton(ButtonPressedEventArgs e)
         {
             if (e.Button != SButton.MouseLeft || OpenGolemChest(out ItemGrabMenu menu) is not Chest ch) return false;
-            if (!NoTouchBounds(menu).Contains(Game1.getMouseX(), Game1.getMouseY())) return false;
+            // menus are laid out at the UI scale; during input the plain getMouseX() reads at the world zoom, so ask for UI scale
+            if (!NoTouchBounds(menu).Contains(Game1.getMouseX(true), Game1.getMouseY(true))) return false;
             this.Helper.Input.Suppress(e.Button);
             bool on = !IsStamped(ch);
             if (on) ch.modData[NoTouchKey] = "1"; else ch.modData.Remove(NoTouchKey);
@@ -1174,11 +1181,14 @@ namespace GolemancyApprentice
             Rectangle r = NoTouchBounds(menu);
             bool on = IsStamped(ch), hover = r.Contains(Game1.getMouseX(), Game1.getMouseY());
             // the game's own side tab (user 2026-12-08: look like the vanilla tabs), drawn as the game draws the chest's:
-            // the left 12 px and the right 11 px of the tab sprite in Cursors; marked = icon at full colour, not marked = faded
-            b.Draw(Game1.mouseCursors, new Vector2(r.X, r.Y), new Rectangle(16, 368, 12, 16), Color.White, 0f, Vector2.Zero, 4f, SpriteEffects.None, 1f);
-            b.Draw(Game1.mouseCursors, new Vector2(r.X + 48, r.Y), new Rectangle(21, 368, 11, 16), Color.White, 0f, Vector2.Zero, 4f, SpriteEffects.None, 1f);
+            // the tab sprite in Cursors opens downward, so it is turned a quarter left to open toward the chest (user 2026-12-08);
+            // turned about its top-left corner, a piece w px long covers [y - 4w, y] and 64 px to the right.
+            // marked = icon at full colour, not marked = faded
+            const float quarterLeft = -MathF.PI / 2f;
+            b.Draw(Game1.mouseCursors, new Vector2(r.X, r.Y + 44), new Rectangle(21, 368, 11, 16), Color.White, quarterLeft, Vector2.Zero, 4f, SpriteEffects.None, 1f);
+            b.Draw(Game1.mouseCursors, new Vector2(r.X, r.Bottom), new Rectangle(16, 368, 12, 16), Color.White, quarterLeft, Vector2.Zero, 4f, SpriteEffects.None, 1f);
             float scale = hover ? 1.35f : 1.25f;
-            b.Draw(icon, new Vector2(r.X + 44, r.Y + 34), null, Color.White * (on ? 1f : 0.4f), 0f,
+            b.Draw(icon, new Vector2(r.X + 36, r.Y + 38), null, Color.White * (on ? 1f : 0.4f), 0f,
                 new Vector2(icon.Width / 2f, icon.Height / 2f), scale, SpriteEffects.None, 1f);
             if (hover) IClickableMenu.drawHoverText(b, this.Helper.Translation.Get(on ? "notouch.on" : "notouch.off"), Game1.smallFont);
             menu.drawMouse(b);
@@ -1727,6 +1737,7 @@ namespace GolemancyApprentice
                     bool firstVisit = this.tripVisited.Add(at);
                     Point aimTrail = this.TrailAim(loc, at, target);
                     if (aimTrail != target) aim = aimTrail;
+                    else if (this.feelSteps > 0) aim = this.FeelAim(loc, at, target);
                     if (distance < this.bestWalkDistance) this.repeatedSteps = 0;
                     else if (!firstVisit) this.repeatedSteps++;
                     this.bestWalkDistance = Math.Min(distance, this.bestWalkDistance);
@@ -1742,6 +1753,7 @@ namespace GolemancyApprentice
 
                 Point next = this.stepPolicy.Choose(at, aim, aim == target ? stopDistance : 0,
                     tile => this.ReadWalkTile(loc, tile), this.following ? this.teacherHeading : -1);
+                if (this.feelSteps > 0 && this.feelTouching && next != at) this.feelHand = ClockwiseTowards(at, next);
                 if (next == at)
                 {
                     this.nextStepTick = this.tick + 12;
@@ -1902,13 +1914,14 @@ namespace GolemancyApprentice
             this.walkBudget = reachable.Cost * 3 + 16;
             this.trailFor = null; this.activeTrail = null;
             this.helpTries = 0;
+            this.feelSteps = 0;
             this.repeatedSteps = 0;
             this.tripVisited.Clear();
         }
 
         // Feasibility and budget only. The network is never given the visited
         // tiles, parent links, or the direction of the shortest route.
-        private (Point Tile, int Cost)? FindWalkAccess(Point from, Point goal, int stopDistance, Func<Point, bool> passable)
+        private (Point Tile, int Cost)? FindWalkAccess(Point from, Point goal, int stopDistance, Func<Point, bool> passable, int maxCost = int.MaxValue)
         {
             var access = Dirs.Select(d => goal + d).Append(goal)
                 .Where(tile => Manhattan(tile, goal) <= stopDistance && passable(tile)).ToHashSet();
@@ -1920,6 +1933,7 @@ namespace GolemancyApprentice
             for (int nodes = 0; nodes < 8000 && queue.TryDequeue(out var current); nodes++)
             {
                 if (access.Contains(current.Tile)) return current;
+                if (current.Cost >= maxCost) continue;
                 foreach (Point d in Dirs)
                 {
                     Point next = current.Tile + d;
@@ -1965,11 +1979,46 @@ namespace GolemancyApprentice
             this.repeatedSteps = 0;
             this.tripVisited.Clear();
             this.bestWalkDistance = Manhattan(at, target);
-            this.walkBudget = reachable.Cost * 3 + 16;
+            // a short try (user 2026-12-08: "um pouquinho, não muito"): the steps along the fence plus the way from there
+            this.walkBudget = reachable.Cost + this.config.FeelSteps;
+            // this time it puts a hand on the fence and walks along it (2026-12-08: lost 2 tiles from the place, the gate one
+            // tile down; simulator essay 4: "feel, then ask" solved it). Only the aim changes; the net still picks each step.
+            this.feelSteps = this.config.FeelSteps; this.feelTouching = false;
+            this.feelHand = ClockwiseTowards(at, target); this.feelStartDistance = Manhattan(at, target);
             this.SayQuiet("confuso", 90, 240);
             this.nextStepTick = this.tick + 30;
             this.Monitor.Log($"[PASSO] {this.GolemName} se sentiu perdido em {at}; tenta de novo ({this.helpTries}/{this.config.ExtraTriesBeforeHelp}) antes de pedir ajuda.", LogLevel.Info);
             return true;
+        }
+
+        /// <summary>Where it aims while feeling the fence: straight at the place until it touches a fence, then the next tile with
+        /// its right hand on the fence; it lets go once it is closer than when it started and the way to the place is free.</summary>
+        private Point FeelAim(GameLocation loc, Point at, Point target)
+        {
+            this.feelSteps--;
+            bool Free(Point t) => this.Passable(loc, t);
+            if (this.feelTouching && Manhattan(at, target) < this.feelStartDistance && Free(at + Clockwise[ClockwiseTowards(at, target)]))
+            { this.feelSteps = 0; return target; }
+            if (!this.feelTouching)
+            {
+                if (Free(at + Clockwise[this.feelHand])) return at + Clockwise[this.feelHand];
+                this.feelTouching = true;
+                for (int i = 0; i < 4 && !Free(at + Clockwise[this.feelHand]); i++) this.feelHand = (this.feelHand + 3) % 4;
+                return at + Clockwise[this.feelHand];
+            }
+            for (int k = 1; k >= -2; k--)   // right hand on the fence: right, ahead, left, back
+            {
+                Point c = at + Clockwise[((this.feelHand + k) % 4 + 4) % 4];
+                if (Free(c)) return c;
+            }
+            return target;
+        }
+
+        private static int ClockwiseTowards(Point from, Point to)
+        {
+            int dx = to.X - from.X, dy = to.Y - from.Y;
+            if (Math.Abs(dx) >= Math.Abs(dy)) return dx >= 0 ? 1 : 3;
+            return dy >= 0 ? 2 : 0;
         }
 
         /// <summary>Where it wants to go, while it waits for help or follows you there: a mark on the place, or an arrow at the screen edge.</summary>
@@ -2078,9 +2127,13 @@ namespace GolemancyApprentice
             if (p.currentLocation?.NameOrUniqueName != this.golemLoc) { this.demoGoal = null; return; }   // you left the map: not a lesson
             if (this.demoPath[^1] != p.TilePoint) this.demoPath.Add(p.TilePoint);
             // arrived: it is near the place, or you are at the place and it is right behind you (user 2026-12-08: it stopped a few tiles short of you)
-            bool golemThere = Manhattan(this.Tile, goal) <= 3;
-            bool youThere = Manhattan(p.TilePoint, goal) <= 2 && Manhattan(this.Tile, p.TilePoint) <= 3;
-            if (!golemThere && !youThere) return;
+            // the lesson ends when YOU stand on the place it wants (user 2026-12-08: "eu preciso chegar no quadrado que ele quer";
+            // before, it ended at once when it was lost 2 tiles away across a fence). A place you cannot stand on (water, a
+            // chest) counts from a tile next to it. It must be close enough to see you there (3 tiles).
+            GameLocation hl = Game1.getLocationFromName(this.golemLoc);
+            Point you = p.TilePoint;
+            bool youOnIt = you == goal || (!this.Passable(hl, goal) && Manhattan(you, goal) == 1);
+            if (!youOnIt || Manhattan(this.Tile, you) > 3) return;
 
             // the path without the loops (if you walked back and forth, only the way that went forward stays)
             var clean = new List<Point>();
