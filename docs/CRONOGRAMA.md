@@ -51,6 +51,8 @@ Protótipo descartável: [`prototypes/golemancy-golem-aprendiz-stardew-2026-12-0
 | 1.18 | Balões de expressão do golem (12), com teste de tamanho (2026-12-06) | 🟡 arte 32×32 entregue e ligada no protótipo; falta testar no jogo e padronizar o conjunto (tamanho, contorno, símbolos) | GPT (arte), Claude (código) | `design/art/pixellab/baloes/conjunto-para-claude/`, `assets/baloes/` |
 | 1.19 | "Não mexa" nos baús (botão na tela do baú, decisão do usuário) e trava de risco antes do cérebro (escopo MVP do quick spec) (2026-12-06) | 🟡 no código; falta testar no jogo | Claude | `ModEntry.cs` (`Locked`, `ApplyLock`, `TryNoTouchButton`) |
 | 1.20 | O golem abre, passa e fecha os portões, com o som do jogo (2026-12-06) | 🟡 no código; falta testar no jogo | Claude | `ModEntry.cs` (`GateAt`, `CloseGateBehind`) |
+| 1.21 | Obstáculo em L: o golem de pedra empaca e chama; você anda com ele no Seguir e ele guarda o caminho inteiro como trilha (balão "aprendeu" ao usar sozinho); regras validadas no simulador (2026-12-08) | ⬜ decidido | Claude | `design/quick-specs/golem-activities-and-tiers.md` (Progressão) |
+| 1.22 | Aba dos golens no menu do jogo, igual à aba dos animais: um cartão por golem (2026-12-08) | ⬜ para depois (pedido do Christian); pode virar a porta de entrada do painel por golem (Marco 2, 2.10–2.11) | livre | — |
 
 ## Marco 2: Design do MVP fechado 🟡
 
@@ -63,8 +65,9 @@ Protótipo descartável: [`prototypes/golemancy-golem-aprendiz-stardew-2026-12-0
 | 2.5 | Modo Seguir e captura (10 a 12) | 🟡 escrito, **Needs Revision** | Claude | `design/gdd/follow-and-capture.md` |
 | 2.6 | Tarefas da fazenda (9, 17) | 🟡 rascunho, falta revisão | GPT | `design/gdd/farm-tasks.md` |
 | 2.7 | Entidade e save do golem (5, 6) | ⬜ | livre | `design/gdd/golem-entity.md` |
-| 2.8 | Aprendizado e harness (18, 19) | ✅ proposta e ensaio offline entregues para revisão | Codex | [Proposta](../design/gdd/learning-pipeline.md) e [prova](../prototypes/golemancy-navegacao-exploracao-2026-12-06/comparacao-pareada/README.md) |
+| 2.8 | Aprendizado e harness (18, 19) | 🟡 proposta e ensaio offline prontos; falta revisar a proposta (e dar a ela as 8 seções de GDD) | Codex | [Proposta](../design/gdd/learning-pipeline.md) e [prova](../prototypes/golemancy-navegacao-exploracao-2026-12-06/comparacao-pareada/README.md) |
 | 2.8a | Testar alcance e precisão de setas nos cinco tiers (2026-12-07) | ✅ ensaio offline encerrado | Codex | [Resultados](../prototypes/golemancy-navegacao-exploracao-2026-12-06/setas-por-tier/README.md) |
+| 2.8b | Progressão por tier: atividades com a área das ferramentas do jogo; andar com memória e visão crescendo (2026-12-08) | 🟡 direção decidida; andar validado no simulador `prototypes/golemancy-progressao-tiers-2026-12-08/` (falta revisão); valores das ferramentas a conferir no código do jogo | Claude | `design/quick-specs/golem-activities-and-tiers.md` (Progressão) |
 | 2.9 | Área de trabalho (8, 20, 21) | ⬜ | livre | `design/gdd/work-area.md` |
 | 2.10 | Expressão, animação, travado e diálogo do golem (22 a 25) | ⬜ | livre | `design/gdd/golem-feedback.md` |
 | 2.11 | Inspetor do cérebro (26) | ⬜ | livre | `design/quick-specs/brain-inspector.md` |

@@ -33,5 +33,10 @@
   "quest.study.description": "Robin está estudando os desenhos de Mara. Ela pediu alguns dias.",
   "quest.study.objective": "Fale com a Robin na carpintaria no dia {{date}}.",
   "notouch.off": "Não mexa: desligado.\nOs golens podem guardar neste baú.\nClique para proibir.",
-  "notouch.on": "Não mexa: ligado.\nNenhum golem mexe neste baú.\nClique para liberar."
+  "notouch.on": "Não mexa: ligado.\nNenhum golem mexe neste baú.\nClique para liberar.",
+  "help.hud": "{{name}} está perdido.",
+  "help.text": "{{name}} está perdido e precisa de ajuda para encontrar o caminho.",
+  "help.follow": "Me siga, vou te mostrar o caminho.",
+  "help.later": "Agora não.",
+  "help.learned": "{{name}} aprendeu o caminho."
 }

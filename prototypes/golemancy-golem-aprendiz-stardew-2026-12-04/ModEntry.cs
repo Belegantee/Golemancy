@@ -36,6 +36,39 @@ namespace GolemancyApprentice
 
     internal struct Soil { public bool HasCrop, Watered, Ready; public string HarvestId; }
 
+    /// <summary>
+    /// The game's own "push to pass" rule (FarmAnimal.farmerPushing: about 60 ticks of pushing, then the pusher may
+    /// walk through). One per pair of bodies: player into golem, golem into player, and later golem into golem.
+    /// </summary>
+    internal sealed class Push
+    {
+        public const int TicksToPass = 60;
+        private int ticks;
+        private long lastTick = -100;
+        /// <summary>True once the pusher has pushed long enough and may walk through.</summary>
+        public bool Through { get; private set; }
+
+        /// <summary>One tick of pushing. A pause of more than 10 ticks starts the count over.</summary>
+        public bool Pushing(long now)
+        {
+            if (now - this.lastTick > 10) this.ticks = 0;
+            this.lastTick = now;
+            if (++this.ticks >= TicksToPass) this.Through = true;
+            return this.Through;
+        }
+
+        /// <summary>The bodies came apart: next time they block again.</summary>
+        public void Apart() { this.ticks = 0; this.Through = false; }
+    }
+
+    /// <summary>A path you showed the golem by walking it with the golem following. It works both ways.</summary>
+    internal sealed class Trail
+    {
+        public string Loc;
+        public List<Point> Pts = new();
+        public int Fails;
+    }
+
     internal sealed class SaveModel
     {
         public Mlp Net { get; set; }
@@ -56,6 +89,21 @@ namespace GolemancyApprentice
         public bool RobinStudyFinished { get; set; }
         /// <summary>Area mode: works only inside the marked area. Off (default) = free mode, the whole farm (user decision 2026-12-06).</summary>
         public bool UseArea { get; set; }
+        /// <summary>Paths the player walked with the golem following after it asked for help ("Location|x,y;x,y;..."), newest first, at most 6.</summary>
+        public List<string> Trails { get; set; } = new();
+    }
+
+    /// <summary>Tunable values (config.json).</summary>
+    internal sealed class ModConfig
+    {
+        /// <summary>When lost, the golem stops and asks for help instead of only giving up the target for a while (test 2026-12-08).</summary>
+        public bool AskForHelp { get; set; } = true;
+        /// <summary>How often the "lost" balloon shows while it waits for you, in seconds.</summary>
+        public int HelpBalloonSeconds { get; set; } = 5;
+        /// <summary>When it feels lost, how many more times it tries again (from where it is, forgetting where it went) before asking for help. User 2026-12-08: it asked for help too easily.</summary>
+        public int ExtraTriesBeforeHelp { get; set; } = 2;
+        /// <summary>Shows where the golem wants to go while it waits for help or follows you there: an arrow at the edge of the screen, or a mark on the place.</summary>
+        public bool ShowGoalMarker { get; set; } = true;
     }
 
     public sealed class ModEntry : Mod
@@ -107,6 +155,10 @@ namespace GolemancyApprentice
         private readonly HashSet<Point> area = new();
         private string golemLoc;
         private Vector2 pixel;
+        // the golem takes up space like the game's NPCs and animals (user request 2026-12-08)
+        private readonly Push playerIntoGolem = new(), golemIntoPlayer = new();
+        private Vector2 lastPlayerPos;
+        private string lastPlayerLoc;
         private readonly StepPolicy stepPolicy = new();
         private Point? stepOrigin, stepDestination, walkGoal, teacherWalkTile;
         private Point? openedGate;          // a gate the golem opened itself and still has to close behind it
@@ -128,6 +180,18 @@ namespace GolemancyApprentice
         private readonly List<Item> bag = new();
         private GolemHands hands;
         private string stuckReason;
+        // asking for help (test 2026-12-08): lost, it stops and waits for you; "follow me" turns the walk into a lesson
+        private ModConfig config = new();
+        private bool askingHelp;
+        private Point helpGoal;
+        private int helpTries;                                     // extra tries used on this trip before asking for help
+        private Texture2D arrowArt;                                // drawn at runtime: the goal marker arrow
+        private Point? demoGoal;                                   // where you are taking it after it asked for help
+        private readonly List<Point> demoPath = new();
+        private readonly List<Trail> trails = new();
+        private Trail activeTrail;
+        private int trailIdx, trailEnd, trailProgress;
+        private Point? trailFor;
         private Point Tile => new((int)((this.pixel.X + 32) / 64), (int)((this.pixel.Y + 32) / 64));
 
         // capture
@@ -155,6 +219,7 @@ namespace GolemancyApprentice
 
         public override void Entry(IModHelper helper)
         {
+            this.config = helper.ReadConfig<ModConfig>();
             helper.Events.GameLoop.GameLaunched += (_, _) => this.LoadArt();
             helper.Events.GameLoop.SaveLoaded += (_, _) => { this.LoadData(); if (Context.IsMainPlayer) this.RefreshStudyQuest(); this.RemoveOldStamp(); };
             helper.Events.GameLoop.DayStarted += this.OnDayStarted;
@@ -320,6 +385,7 @@ namespace GolemancyApprentice
         {
             this.FaceTowards(Game1.player.TilePoint);
             if (string.IsNullOrEmpty(this.data.GolemName)) { this.IntroduceGolem(); return; }
+            if (this.askingHelp) { this.AskHelpDialogue(); return; }
             var r = new List<Response>
             {
                 this.following ? new Response("work", "Pode trabalhar sozinho agora.") : new Response("follow", "Me siga e veja como eu faço."),
@@ -338,7 +404,7 @@ namespace GolemancyApprentice
             switch (key)
             {
                 case "follow": this.SetFollow(true); break;
-                case "work": this.SetFollow(false); break;
+                case "work": this.demoGoal = null; this.SetFollow(false); break;
                 case "area": this.ToggleEditArea(); break;
                 case "free":
                     this.data.UseArea = false;
@@ -433,7 +499,8 @@ namespace GolemancyApprentice
         // Rebuilds the quest text with the right day; a quest already in the journal is re-added to show it.
         private void RefreshStudyQuest()
         {
-            this.Helper.GameContent.InvalidateCache("Data/Quests");
+            // by name without locale: the game caches "Data/Quests.pt-BR", and invalidating "Data/Quests" alone missed it (bug 2026-12-08: "dia ?")
+            this.Helper.GameContent.InvalidateCache(a => a.NameWithoutLocale.IsEquivalentTo("Data/Quests"));
             if (Game1.player.hasQuest(StudyQuest))
             {
                 Game1.player.removeQuest(StudyQuest);
@@ -570,6 +637,7 @@ namespace GolemancyApprentice
         private void DrawHoverName(SpriteBatch b)
         {
             this.DrawEditHud(b);
+            this.DrawGoalMarker(b);
             if (Game1.activeClickableMenu != null || string.IsNullOrEmpty(this.data.GolemName) || !Context.IsWorldReady) return;
             if (this.CursorOnGolem(this.Helper.Input.GetCursorPosition(), needNear: false))
                 IClickableMenu.drawHoverText(b, this.data.GolemName, Game1.smallFont);
@@ -645,6 +713,19 @@ namespace GolemancyApprentice
             }
             if (this.area.Count == 0 && this.data.AreaX0 != int.MaxValue)
                 for (int x = this.data.AreaX0; x <= this.data.AreaX1; x++) for (int y = this.data.AreaY0; y <= this.data.AreaY1; y++) this.area.Add(new Point(x, y));
+            this.trails.Clear();
+            foreach (string s in this.data.Trails)
+            {
+                string[] parts = s.Split('|');
+                if (parts.Length != 2) continue;
+                var pts = new List<Point>();
+                foreach (string xy in parts[1].Split(';', StringSplitOptions.RemoveEmptyEntries))
+                {
+                    string[] c = xy.Split(',');
+                    if (c.Length == 2 && int.TryParse(c[0], out int x) && int.TryParse(c[1], out int y)) pts.Add(new Point(x, y));
+                }
+                if (pts.Count >= 2) this.trails.Add(new Trail { Loc = parts[0], Pts = pts });
+            }
             this.Monitor.Log($"[DATA] {this.data.Demos.Count} demonstrações, sabe: {string.Join(", ", this.data.Unlocked)}, área: {this.area.Count} tiles, noites: {this.data.Nights}.", LogLevel.Info);
         }
 
@@ -653,6 +734,7 @@ namespace GolemancyApprentice
         private void SaveData()
         {
             this.data.AreaTiles = this.area.Select(p => $"{p.X},{p.Y}").ToList();
+            this.data.Trails = this.trails.Select(t => t.Loc + "|" + string.Join(";", t.Pts.Select(p => $"{p.X},{p.Y}"))).ToList();
         }
 
         private void WriteData()
@@ -800,6 +882,7 @@ namespace GolemancyApprentice
             this.soilLoc = null; this.water = 0;
             this.introStage = this.introTicks = 0;
             this.inside = this.goingHome = false;
+            this.askingHelp = false; this.demoGoal = null;
             Farm farm = Game1.getFarm();
             Building house = FindHouse(farm);
             if (house != null && (house.tilesWide.Value != HouseW || house.tilesHigh.Value != HouseH))
@@ -864,6 +947,7 @@ namespace GolemancyApprentice
             { this.ShowTutorial(); return; }
             this.EnsureLoreQuest();
             if (this.openedGate != null && Game1.shouldTimePass()) this.CloseGateBehind();
+            this.BlockPlayer();
             if (!this.exists || this.inside || !Game1.shouldTimePass()) return;
             // Count simulated ticks only, so pending actions do not age while paused.
             this.tick++;
@@ -904,8 +988,10 @@ namespace GolemancyApprentice
                         : -1;
                     this.teacherWalkTile = p.TilePoint;
                 }
+                this.TrackHelpWalk(p);
             }
             else if (Game1.timeOfDay >= CurfewTime && this.GoHome()) { }
+            else if (this.askingHelp) this.WaitForHelp();
             else
                 this.Work();
             this.Move();
@@ -934,6 +1020,7 @@ namespace GolemancyApprentice
             }
             if (!this.goingHome)
             {
+                this.askingHelp = false;
                 if (this.actTicksLeft > 0 || this.pauseTicks > 0) { this.Work(); return true; }   // finish the current action first
                 this.ResetAction();
                 this.goingHome = true;
@@ -1060,10 +1147,10 @@ namespace GolemancyApprentice
         private static Rectangle NoTouchBounds(ItemGrabMenu menu)
         {
             IClickableMenu grid = menu.ItemsToGrabMenu;
-            int size = 72;
-            int x = (grid?.xPositionOnScreen ?? menu.xPositionOnScreen) - 36 - size + 4;   // touching the panel's left border, like the tab
-            int y = (grid?.yPositionOnScreen ?? menu.yPositionOnScreen) + 88;             // under the chest tab
-            return new Rectangle(x, y, size, size);
+            // the same tab the game draws for the chest (ItemGrabMenu.draw): 23x16 cursor pixels at 4x, 100 px left of the grid
+            int x = (grid?.xPositionOnScreen ?? menu.xPositionOnScreen) - 100;
+            int y = (grid?.yPositionOnScreen ?? menu.yPositionOnScreen) + 88;   // under the chest tab
+            return new Rectangle(x, y, 92, 64);
         }
 
         /// <summary>A click on the button marks the open chest "Não mexa", or takes the mark off.</summary>
@@ -1086,11 +1173,12 @@ namespace GolemancyApprentice
             if (OpenGolemChest(out ItemGrabMenu menu) is not Chest ch || !this.balloons.TryGetValue("nao-mexa", out Texture2D icon)) return;
             Rectangle r = NoTouchBounds(menu);
             bool on = IsStamped(ch), hover = r.Contains(Game1.getMouseX(), Game1.getMouseY());
-            // the game's small box, as in its own tabs and buttons; it tints when marked, so on and off read apart
-            IClickableMenu.drawTextureBox(b, Game1.mouseCursors, new Rectangle(384, 373, 18, 18), r.X, r.Y, r.Width, r.Height,
-                on ? new Color(255, 200, 200) : Color.White, 3f, drawShadow: false);
-            float scale = hover ? 1.6f : 1.5f;
-            b.Draw(icon, new Vector2(r.Center.X, r.Center.Y), null, Color.White * (on ? 1f : 0.4f), 0f,
+            // the game's own side tab (user 2026-12-08: look like the vanilla tabs), drawn as the game draws the chest's:
+            // the left 12 px and the right 11 px of the tab sprite in Cursors; marked = icon at full colour, not marked = faded
+            b.Draw(Game1.mouseCursors, new Vector2(r.X, r.Y), new Rectangle(16, 368, 12, 16), Color.White, 0f, Vector2.Zero, 4f, SpriteEffects.None, 1f);
+            b.Draw(Game1.mouseCursors, new Vector2(r.X + 48, r.Y), new Rectangle(21, 368, 11, 16), Color.White, 0f, Vector2.Zero, 4f, SpriteEffects.None, 1f);
+            float scale = hover ? 1.35f : 1.25f;
+            b.Draw(icon, new Vector2(r.X + 44, r.Y + 34), null, Color.White * (on ? 1f : 0.4f), 0f,
                 new Vector2(icon.Width / 2f, icon.Height / 2f), scale, SpriteEffects.None, 1f);
             if (hover) IClickableMenu.drawHoverText(b, this.Helper.Translation.Get(on ? "notouch.on" : "notouch.off"), Game1.smallFont);
             menu.drawMouse(b);
@@ -1623,9 +1711,10 @@ namespace GolemancyApprentice
                 if (this.anim == "walk") this.anim = "idle";
                 if (this.tick < this.nextStepTick) return;
                 Point? goal = this.following ? Game1.player.TilePoint : this.walkGoal;
-                int stopDistance = this.following ? FollowStop : 0;
+                int stopDistance = this.following ? (this.demoGoal.HasValue ? 1 : FollowStop) : 0;   // showing it the way: it comes right next to you
                 Point at = this.Tile;
                 if (goal is not Point target) return;
+                Point aim = target;
 
                 int distance = Manhattan(at, target);
                 if (distance <= stopDistance)
@@ -1636,17 +1725,22 @@ namespace GolemancyApprentice
                 if (!this.following)
                 {
                     bool firstVisit = this.tripVisited.Add(at);
+                    Point aimTrail = this.TrailAim(loc, at, target);
+                    if (aimTrail != target) aim = aimTrail;
                     if (distance < this.bestWalkDistance) this.repeatedSteps = 0;
                     else if (!firstVisit) this.repeatedSteps++;
                     this.bestWalkDistance = Math.Min(distance, this.bestWalkDistance);
                     if (this.repeatedSteps >= 16 || this.walkBudget-- <= 0)
                     {
-                        this.AbandonWalk("confuso");
+                        if (this.helpTries < this.config.ExtraTriesBeforeHelp && this.TryAgain(loc, at, target)) return;
+                        if (this.activeTrail != null) this.activeTrail.Fails++;
+                        if (this.config.AskForHelp && !this.goingHome) this.AskForHelp(target);
+                        else this.AbandonWalk("confuso");
                         return;
                     }
                 }
 
-                Point next = this.stepPolicy.Choose(at, target, stopDistance,
+                Point next = this.stepPolicy.Choose(at, aim, aim == target ? stopDistance : 0,
                     tile => this.ReadWalkTile(loc, tile), this.following ? this.teacherHeading : -1);
                 if (next == at)
                 {
@@ -1688,6 +1782,15 @@ namespace GolemancyApprentice
                 this.stepOrigin = this.stepDestination = null;
                 return;
             }
+            // a farmer stands in the way: wait, pushing, like the game's NPCs; after a moment walk through
+            var ahead = new Rectangle(destination.X * 64 + 4, destination.Y * 64 + 4, 56, 56);
+            if (loc.farmers.Any(f => f.GetBoundingBox().Intersects(ahead) && !f.GetBoundingBox().Intersects(this.GolemBox))
+                && !this.golemIntoPlayer.Pushing(this.tick))
+            {
+                this.FaceTowards(destination);
+                this.anim = "idle";
+                return;
+            }
             var pixelTarget = new Vector2(destination.X * 64, destination.Y * 64);
             Vector2 delta = pixelTarget - this.pixel;
             float dist = delta.Length();
@@ -1700,8 +1803,47 @@ namespace GolemancyApprentice
                 this.stepOrigin = this.stepDestination = null;
                 if (this.walkGoal == destination)
                     this.walkGoal = null;
+                if (!loc.farmers.Any(f => f.GetBoundingBox().Intersects(this.GolemBox))) this.golemIntoPlayer.Apart();
             }
             else this.pixel += delta / dist * Speed;
+        }
+
+        /// <summary>The ground the golem's body takes up (about one tile, like an NPC's).</summary>
+        private Rectangle GolemBox => new((int)this.pixel.X + 4, (int)this.pixel.Y + 4, 56, 56);
+
+        /// <summary>
+        /// The golem takes up space: walking into it stops the local player, who slides along it like along any
+        /// obstacle. Pushing on it for about a second lets the player through (the game's rule for animals and pets).
+        /// Done by undoing the player's step after the game's own update, so no Harmony patch is needed.
+        /// </summary>
+        private void BlockPlayer()
+        {
+            Farmer p = Game1.player;
+            string here = p.currentLocation?.NameOrUniqueName;
+            bool same = this.exists && !this.inside && here == this.golemLoc && here == this.lastPlayerLoc;
+            Vector2 before = this.lastPlayerPos, now = p.Position;
+            this.lastPlayerPos = now;
+            this.lastPlayerLoc = here;
+            if (!same || p.ignoreCollisions || Game1.eventUp) { this.playerIntoGolem.Apart(); return; }
+            Rectangle box = this.GolemBox;
+            Rectangle At(Vector2 pos)
+            {
+                Vector2 real = p.Position;
+                p.Position = pos;
+                Rectangle r = p.GetBoundingBox();
+                p.Position = real;
+                return r;
+            }
+            if (!p.GetBoundingBox().Intersects(box)) { this.playerIntoGolem.Apart(); return; }
+            // already touching last tick: the golem walked into the player, or the player is passing through
+            if (At(before).Intersects(box)) return;
+            if (this.playerIntoGolem.Pushing(Game1.ticks)) return;
+            // blocked: keep the part of the step that does not run into the golem
+            var onlyX = new Vector2(now.X, before.Y);
+            var onlyY = new Vector2(before.X, now.Y);
+            Vector2 fix = !At(onlyX).Intersects(box) ? onlyX : !At(onlyY).Intersects(box) ? onlyY : before;
+            p.Position = fix;
+            this.lastPlayerPos = fix;
         }
 
         private static Fence GateAt(GameLocation loc, Point t) =>
@@ -1758,6 +1900,8 @@ namespace GolemancyApprentice
             this.walkGoal = reachable.Tile;
             this.bestWalkDistance = Manhattan(this.Tile, reachable.Tile);
             this.walkBudget = reachable.Cost * 3 + 16;
+            this.trailFor = null; this.activeTrail = null;
+            this.helpTries = 0;
             this.repeatedSteps = 0;
             this.tripVisited.Clear();
         }
@@ -1809,6 +1953,212 @@ namespace GolemancyApprentice
             this.refilling = false;
             this.nextStepTick = this.tick + 90;
             this.Monitor.Log("[PASSO] O golem deixou o alvo de lado por enquanto.", LogLevel.Debug);
+        }
+
+        /// <summary>Felt lost, but tries again before asking for help: from where it is, with a fresh budget and forgetting where it went.
+        /// Only the aim and the budget change; the net still picks every step.</summary>
+        private bool TryAgain(GameLocation loc, Point at, Point target)
+        {
+            this.helpTries++;
+            if (this.FindWalkAccess(at, target, 0, tile => this.Passable(loc, tile)) is not { } reachable) return false;
+            if (this.activeTrail != null) { this.activeTrail.Fails++; this.activeTrail = null; this.trailFor = null; }
+            this.repeatedSteps = 0;
+            this.tripVisited.Clear();
+            this.bestWalkDistance = Manhattan(at, target);
+            this.walkBudget = reachable.Cost * 3 + 16;
+            this.SayQuiet("confuso", 90, 240);
+            this.nextStepTick = this.tick + 30;
+            this.Monitor.Log($"[PASSO] {this.GolemName} se sentiu perdido em {at}; tenta de novo ({this.helpTries}/{this.config.ExtraTriesBeforeHelp}) antes de pedir ajuda.", LogLevel.Info);
+            return true;
+        }
+
+        /// <summary>Where it wants to go, while it waits for help or follows you there: a mark on the place, or an arrow at the screen edge.</summary>
+        private void DrawGoalMarker(SpriteBatch b)
+        {
+            if (!this.config.ShowGoalMarker || !Context.IsWorldReady || !this.exists || this.inside) return;
+            Point? g = this.askingHelp ? this.helpGoal : this.demoGoal;
+            if (g is not Point goal || Game1.player.currentLocation?.NameOrUniqueName != this.golemLoc || Game1.eventUp) return;
+            if (this.arrowArt == null)
+            {
+                // 16x16 arrow pointing right, white (tinted when drawn)
+                var px = new Color[16 * 16];
+                for (int y = 0; y < 16; y++)
+                    for (int x = 0; x < 16; x++)
+                    {
+                        bool shaft = x <= 8 && y >= 6 && y <= 9;
+                        bool head = x >= 7 && Math.Abs(y - 7.5f) <= 15 - x;
+                        px[y * 16 + x] = shaft || head ? Color.White : Color.Transparent;
+                    }
+                this.arrowArt = new Texture2D(Game1.graphics.GraphicsDevice, 16, 16);
+                this.arrowArt.SetData(px);
+            }
+            Color gold = new(255, 210, 60);
+            float bob = (float)Math.Sin(Game1.currentGameTime.TotalGameTime.TotalMilliseconds / 200.0) * 6f;
+            // world center of the goal tile, in UI pixels
+            Vector2 world = new(goal.X * 64 + 32, goal.Y * 64 + 32);
+            Vector2 screen = Utility.ModifyCoordinatesForUIScale(Game1.GlobalToLocal(Game1.viewport, world));
+            int w = Game1.uiViewport.Width, h = Game1.uiViewport.Height, margin = 56;
+            if (screen.X >= 0 && screen.X <= w && screen.Y >= 0 && screen.Y <= h)
+            {
+                // on screen: a pulsing frame on the tile and an arrow bouncing above it, pointing down
+                float s = Game1.options.zoomLevel / Game1.options.uiScale;
+                int size = (int)(64 * s), t = Math.Max(2, (int)(3 * s));
+                var r = new Rectangle((int)(screen.X - size / 2f), (int)(screen.Y - size / 2f), size, size);
+                Color c = gold * (0.6f + 0.4f * (float)Math.Sin(Game1.currentGameTime.TotalGameTime.TotalMilliseconds / 150.0));
+                b.Draw(Game1.staminaRect, new Rectangle(r.X, r.Y, r.Width, t), c);
+                b.Draw(Game1.staminaRect, new Rectangle(r.X, r.Bottom - t, r.Width, t), c);
+                b.Draw(Game1.staminaRect, new Rectangle(r.X, r.Y, t, r.Height), c);
+                b.Draw(Game1.staminaRect, new Rectangle(r.Right - t, r.Y, t, r.Height), c);
+                Vector2 tip = new(screen.X, r.Y - 8 + bob);
+                b.Draw(this.arrowArt, tip + new Vector2(2, 2), null, Color.Black * 0.5f, MathHelper.PiOver2, new Vector2(15, 7.5f), 3f, SpriteEffects.None, 1f);
+                b.Draw(this.arrowArt, tip, null, gold, MathHelper.PiOver2, new Vector2(15, 7.5f), 3f, SpriteEffects.None, 1f);
+                return;
+            }
+            // off screen: an arrow at the edge of the screen pointing at the place
+            Vector2 center = new(w / 2f, h / 2f), dir = screen - center;
+            float k = Math.Min((w / 2f - margin) / Math.Max(1f, Math.Abs(dir.X)), (h / 2f - margin) / Math.Max(1f, Math.Abs(dir.Y)));
+            Vector2 edge = center + dir * k;
+            float angle = (float)Math.Atan2(dir.Y, dir.X);
+            Vector2 push = Vector2.Normalize(dir) * bob;
+            b.Draw(this.arrowArt, edge + push + new Vector2(2, 2), null, Color.Black * 0.5f, angle, new Vector2(8, 7.5f), 4f, SpriteEffects.None, 1f);
+            b.Draw(this.arrowArt, edge + push, null, gold, angle, new Vector2(8, 7.5f), 4f, SpriteEffects.None, 1f);
+        }
+
+        // ---------------------------------------------------------------- asking for help (test 2026-12-08)
+        /// <summary>Lost on the way: it stops where it is, shows it is lost and waits for you to talk to it.</summary>
+        private void AskForHelp(Point goal)
+        {
+            this.askingHelp = true;
+            this.helpGoal = goal;
+            this.walkGoal = null;
+            this.pending = null;
+            this.pendingScripted = false;
+            this.refilling = false;
+            this.anim = "idle";
+            this.Say("confuso", 150);
+            Game1.addHUDMessage(new HUDMessage(this.Helper.Translation.Get("help.hud", new { name = this.GolemName }), HUDMessage.newQuest_type));
+            this.Monitor.Log($"[AJUDA] {this.GolemName} se perdeu em {this.Tile} indo para {goal} e pediu ajuda.", LogLevel.Info);
+        }
+
+        /// <summary>While it waits: stands still and now and then shows the "lost" balloon, turned towards you.</summary>
+        private void WaitForHelp()
+        {
+            if (this.IsWalking) return;
+            this.anim = "idle";
+            if (Game1.player.currentLocation?.NameOrUniqueName == this.golemLoc && Manhattan(Game1.player.TilePoint, this.Tile) <= 8)
+                this.FaceTowards(Game1.player.TilePoint);
+            this.SayQuiet("confuso", 120, Math.Max(1, this.config.HelpBalloonSeconds) * 60);
+        }
+
+        private void AskHelpDialogue()
+        {
+            this.FaceTowards(Game1.player.TilePoint);
+            Response[] answers =
+            {
+                new("follow", this.Helper.Translation.Get("help.follow")),
+                new("later", this.Helper.Translation.Get("help.later")),
+            };
+            Game1.currentLocation.createQuestionDialogue(this.Helper.Translation.Get("help.text", new { name = this.GolemName }), answers, (_, key) =>
+            {
+                if (key != "follow") return;   // "agora não": it keeps waiting
+                this.askingHelp = false;
+                Point goal = this.helpGoal;
+                this.SetFollow(true);
+                this.demoGoal = goal;
+                this.demoPath.Clear();
+                this.demoPath.Add(this.Tile);
+                this.Monitor.Log($"[AJUDA] você vai mostrar o caminho até {goal}; {this.GolemName} segue você.", LogLevel.Info);
+            });
+        }
+
+        /// <summary>Following you after it asked for help: your path is the lesson. When it gets next to the place, it keeps the path.</summary>
+        private void TrackHelpWalk(Farmer p)
+        {
+            if (this.demoGoal is not Point goal) return;
+            if (p.currentLocation?.NameOrUniqueName != this.golemLoc) { this.demoGoal = null; return; }   // you left the map: not a lesson
+            if (this.demoPath[^1] != p.TilePoint) this.demoPath.Add(p.TilePoint);
+            // arrived: it is near the place, or you are at the place and it is right behind you (user 2026-12-08: it stopped a few tiles short of you)
+            bool golemThere = Manhattan(this.Tile, goal) <= 3;
+            bool youThere = Manhattan(p.TilePoint, goal) <= 2 && Manhattan(this.Tile, p.TilePoint) <= 3;
+            if (!golemThere && !youThere) return;
+
+            // the path without the loops (if you walked back and forth, only the way that went forward stays)
+            var clean = new List<Point>();
+            foreach (Point t in this.demoPath.Append(goal))
+            {
+                int k = clean.IndexOf(t);
+                if (k >= 0) clean.RemoveRange(k + 1, clean.Count - k - 1); else clean.Add(t);
+            }
+            this.demoGoal = null;
+            if (clean.Count >= 2)
+            {
+                this.trails.RemoveAll(t => t.Loc == this.golemLoc && t.Pts[0] == clean[0] && t.Pts[^1] == clean[^1]);
+                this.trails.Insert(0, new Trail { Loc = this.golemLoc, Pts = clean });
+                if (this.trails.Count > 6) this.trails.RemoveAt(this.trails.Count - 1);
+                this.SaveData();
+            }
+            this.SetFollow(false);
+            this.Say("aprendeu", 150);
+            Game1.addHUDMessage(new HUDMessage(this.Helper.Translation.Get("help.learned", new { name = this.GolemName }), HUDMessage.achievement_type));
+            this.Monitor.Log($"[AJUDA] {this.GolemName} chegou e guardou o caminho ({clean.Count} casas). Trilhas lembradas: {this.trails.Count}.", LogLevel.Info);
+        }
+
+        /// <summary>
+        /// Where the step net aims when a path you showed helps: back onto the path, then two tiles ahead along it. The net still
+        /// chooses every step. A path helps when it starts within 12 walking tiles of the golem and ends within 12 of the target.
+        /// </summary>
+        private Point TrailAim(GameLocation loc, Point at, Point target)
+        {
+            if (this.trailFor != target)
+            {
+                this.trailFor = target;
+                this.activeTrail = null;
+                if (Manhattan(at, target) > 4 && this.trails.Count > 0)
+                {
+                    var fromAt = this.WalkDistances(loc, at, 12);
+                    if (!fromAt.ContainsKey(target))
+                    {
+                        var toTarget = this.WalkDistances(loc, target, 12);
+                        foreach (Trail t in this.trails)
+                        {
+                            if (t.Loc != loc.NameOrUniqueName || t.Fails >= 2) continue;
+                            var near = Enumerable.Range(0, t.Pts.Count).Where(k => fromAt.ContainsKey(t.Pts[k])).ToList();
+                            var arrive = Enumerable.Range(0, t.Pts.Count).Where(k => toTarget.ContainsKey(t.Pts[k])).ToList();
+                            if (near.Count == 0 || arrive.Count == 0) continue;
+                            int i = near.MinBy(k => fromAt[t.Pts[k]]), j = arrive.MinBy(k => toTarget[t.Pts[k]]);
+                            if (i == j) continue;
+                            this.activeTrail = t; this.trailIdx = i; this.trailEnd = j; this.trailProgress = 0;
+                            // the budget counts the path it means to walk
+                            this.walkBudget = Math.Max(this.walkBudget, 3 * (Math.Abs(j - i) + Manhattan(t.Pts[j], target)) + 16);
+                            this.Monitor.Log($"[TRILHA] {this.GolemName} lembra de um caminho que você mostrou ({Math.Abs(j - i)} casas).", LogLevel.Debug);
+                            break;
+                        }
+                    }
+                }
+            }
+            if (this.activeTrail is not Trail tr) return target;
+            var pts = tr.Pts;
+            int sg = Math.Sign(this.trailEnd - this.trailIdx), start = this.trailIdx;
+            for (int k = this.trailIdx; sg != 0 && k != this.trailEnd + sg; k += sg) if (Manhattan(at, pts[k]) <= 1) this.trailIdx = k;
+            // walking along the path is progress, even where it moves away from the target
+            if (this.trailIdx != start) { this.trailProgress++; this.repeatedSteps = 0; }
+            if (this.trailIdx == this.trailEnd) { tr.Fails = 0; this.activeTrail = null; return target; }
+            if (Manhattan(at, pts[this.trailIdx]) > 1) return pts[this.trailIdx];
+            int m = this.trailIdx;
+            for (int c = 0; c < 2 && m != this.trailEnd; c++) m += sg;
+            return pts[m];
+        }
+
+        private Dictionary<Point, int> WalkDistances(GameLocation loc, Point from, int max)
+        {
+            var d = new Dictionary<Point, int> { [from] = 0 };
+            var queue = new Queue<Point>(); queue.Enqueue(from);
+            while (queue.TryDequeue(out Point a))
+            {
+                if (d[a] >= max) continue;
+                foreach (Point m in Dirs) { var n = new Point(a.X + m.X, a.Y + m.Y); if (!d.ContainsKey(n) && this.Passable(loc, n)) { d[n] = d[a] + 1; queue.Enqueue(n); } }
+            }
+            return d;
         }
 
         private bool Passable(GameLocation loc, Point t)

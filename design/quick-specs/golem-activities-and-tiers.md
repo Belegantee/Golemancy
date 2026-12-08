@@ -68,6 +68,54 @@ Valores numéricos ficam para o GDD de tiers, partindo dos números das ferramen
 | Tamanho máximo da área | pequena → grande | Proposta |
 | Papéis por golem | 1 → vários | **Proposta, a decidir:** um golem de pedra aprende um papel (ex.: lavoura); tiers altos combinam papéis |
 
+## Progressão: cada tier faz melhor tudo o que o anterior fazia (decisões do usuário, 2026-12-08)
+
+**Regra:** um tier novo nunca é pior que o anterior em nada que o anterior já fazia. Além da família nova (tabela acima), ele melhora as atividades antigas e o andar. O pilar "Tiers que importam" continua valendo: a melhoria vem como **capacidade** (área nova, memória nova), e não só como número maior.
+
+### Eficiência nas atividades: igual às ferramentas do jogo
+
+O golem é a ferramenta no nível do tier (corpo-ferramenta), então a área de cada golpe segue os níveis das ferramentas vanilla:
+
+| Tier | Regar (por golpe) | Colher | Água e bolsa |
+|---|---|---|---|
+| Pedra | 1 tile | 1 planta | 8 regas, 10 itens (protótipo) |
+| Cobre | fileira de 3 | a conferir | maior |
+| Ferro | fileira de 5 | a conferir | maior |
+| Ouro | quadrado 3×3 | a conferir | maior |
+| Irídio | a área do regador de irídio | a conferir | a maior |
+
+- **Valores a conferir no código do jogo** (o wiki recusou a leitura automática em 2026-12-08). A coluna de regar é a lembrança dos níveis do regador vanilla e só vale depois da conferência. Colher: conferir se a foice de ouro muda a área em 1.6.
+- **Aberto:** a área maior só vale depois de o golem te ver regar com o regador carregado, ou já vem com o tier? (Decisão do usuário de 2026-12-08: segue as ferramentas; a forma de liberar fica para o GDD de tiers.)
+
+### Andar: memória e visão crescem juntas
+
+A regra de ouro (pilar, decisão do usuário 2026-12-08): **a rede de passo escolhe todo passo**, em todo tier. O tier nunca dá passos no lugar dela; ele muda o que ela enxerga, o que o golem lembra e **para onde ela mira**. A rede é a mesma em todos os tiers (a de fábrica, visão 2). Regras abaixo validadas no simulador `prototypes/golemancy-progressao-tiers-2026-12-08/` (ver o README de lá para os números).
+
+| Tier | Visão (tiles) | O que ele lembra | Estranha um portão novo depois de vê-lo em | O que o jogador vê |
+|---|---|---|---|---|
+| **Pedra** | 2 | Só as **trilhas que você mostrou**: preso atrás de uma cerca em L, ele empaca e chama. Você liga o Seguir e anda com ele até o trabalho; ele guarda o caminho inteiro (não só o portão) e, a partir daí, vai por ele. | 6 dias | Dia 1 empaca; dia 2 faz o trabalho todo. Dá para ver que aprendeu. |
+| **Cobre** | 3 | Também **tateia a cerca sozinho** depois de se perder uma vez (anda reto até a cerca e a segue com a mão direita até ficar mais perto e com o caminho livre) e guarda como trilha o caminho que achou. | 4 dias | Resolve cercas novas sem ajuda, devagar. |
+| **Ferro** | 4 | Lembra o chão que viu e **guarda todo caminho longo que deu certo**; planeja pelo que lembra. Continua acreditando num portão que conhece mesmo vendo-o fechado (perde uma viagem e então tateia). | 3 dias | Ida e volta limpas. |
+| **Ouro** | 6 | Como o Ferro, e **percebe portão fechado**: larga na hora as trilhas que passavam por ele. | 2 dias | Se adapta a mudanças sem perder viagem. |
+| **Irídio** | 8 | Como o Ouro, e **arrisca atalhos**: troca a trilha por um caminho bem mais curto pelo que já viu, e planeja pelo que ainda não viu. | 1 dia (o primeiro dia em que vê) | Anda pela fazenda como você. |
+
+**Ordem para escolher a mira** (a primeira que vale ganha; o tier só libera os itens que tem):
+1. **Portão estranho:** está na trilha de sempre e vê uma passagem aberta fora dela, para o lado do destino. Cada **dia** em que a vê conta uma vez; com dias suficientes (coluna acima), ele experimenta. Se der certo, o caminho novo vira a trilha principal; se se perder, zera a conta.
+2. **Trilha lembrada:** a mais nova que começa e termina a até 12 casas **andando** de onde ele está e do destino. Mira 2 casas adiante nela; se saiu dela, primeiro volta.
+3. **Tatear a cerca** (Cobre em diante): depois de se perder uma vez, ou quando o plano não acha nada.
+4. **Plano pelo que lembra** (Ferro em diante).
+5. **Alvo direto:** se não vê o alvo, mira a borda da visão mais perto dele.
+
+**Regras que o ensaio mostrou serem necessárias (valem para o mod):**
+- **O orçamento do trajeto conta o caminho que ele pretende fazer.** Se o jogador abre um atalho, o menor caminho encolhe; quem ainda segue a trilha de sempre não pode ser dado como perdido por isso. (Sem isso, abrir um atalho fazia o Pedra se perder mais.) Afeta `locomotion.md`, L-F1.
+- **Andar pela trilha é progresso** para o detector de preso, mesmo quando ela se afasta do destino (contornar um U).
+- **Trilha falhou, desconfia das irmãs:** quando ele se perde seguindo uma trilha, todas as trilhas que passam pelos mesmos portões perdem confiança. Duas falhas e ele deixa de usar a trilha.
+- "Perto da trilha" é **andando**, não em linha reta: a trilha que contorna o lado de fora de uma cerca está a 4 casas em linha reta e a 30 andando.
+
+- Motivo da escolha: o ensaio do PR 17 mostrou que só enxergar mais longe não resolve o L longo (`prototypes/golemancy-navegacao-exploracao-2026-12-06/`).
+- Os raios de visão repetem a tabela de `locomotion.md` (2, 3, 4, 6, 8).
+- **Aberto:** o portão novo é notado pelo Cobre em só ~55% das fazendas em 15 dias (visão 3 quase não o alcança); decidir se isso é o desejado ou se o Cobre deve estranhar também o que lembra do caminho. No duplo U sem ajuda, o Ouro e o Irídio ainda ficam um pouco abaixo do Ferro **no primeiro dia** (exploração).
+
 ## O que o contrato do cérebro precisa reservar desde o MVP
 
 Para não invalidar cérebros salvos quando um tier novo chegar, o layout de features e os tipos de ação de **todas** as atividades acima entram reservados já no MVP (zerados até serem liberados):

@@ -10,6 +10,8 @@
 
 A locomoção é como o golem anda: ele escolhe **cada passo** com uma rede pequena, a rede de passo, que nasce com um treino mínimo de fábrica e melhora vendo o mestre andar. Para o jogador, é o golem que dá os primeiros passos desajeitados, tropeça perto de cercas, às vezes se perde e pede ajuda, e com o tempo anda pela trilha como o mestre anda. Existe porque um andar roteirizado (um A\* escondido) quebraria a promessa de que tudo o que o golem faz nasce do que ele aprendeu.
 
+> **Pilar (decisão do usuário, 2026-12-08):** a rede de passo escolhe **todo** passo, sempre. Memória de portões, tatear a cerca, planos e habilidades de tier só mudam **para onde a rede mira** (o alvo ou um ponto intermediário); nunca dão o passo no lugar dela, nem como plano B. Só muda se o usuário disser que desiste disso.
+
 > **Quick reference** — Layer: `Core` · Priority: `MVP` · Key deps: `Brain Decision Contract (3, 14–16), Neural Brain Library (2), Golem Entity (5), Follow Mode (10)`
 
 ## Overview
@@ -291,5 +293,6 @@ Os tipos de evidência são os do contrato: **[Unitário]** em `tests/unit/locom
 | L1 | ~~Como o jogador sinaliza **se** quer ser seguido.~~ **Resolvida em 2026-12-03 (usuário):** falar com o golem (`follow-and-capture.md`, F1); o reconhecimento aprendido ficou para depois do MVP (FC-OQ-7). | game-designer, ai-programmer | — |
 | L2 | Calibrar `trip_slack_pct`, `trip_slack_min`, `stuck_steps`, `max_consecutive_lost` e `lost_wait_ticks` com a taxa de `Lost` real; meta inicial: menos de 1 `Lost` por golem por dia depois de uma semana de jogo (antiga Open Question 20 do contrato). Calibrar também os limiares do AC-L5. | ai-programmer, game-designer | o seguimento do Spike 4 |
 | L3 | Conferir no código do jogo a passabilidade por tipo de objeto (L2) e como o golem se move entre tiles sem atravessar objetos no meio do caminho. | lead-programmer | implementar o sistema 7 |
-| L4 | Obstáculos que se movem (jogador, golens, NPCs, animais): passar por eles (MVP) ou desviar. | game-designer | Vertical Slice |
+| L4 | Obstáculos que se movem (jogador, golens, NPCs, animais): passar por eles (MVP) ou desviar. **Pedido do usuário (2026-12-08):** o golem ocupa espaço como os NPCs do jogo (até o gato): o jogador só passa por ele depois de empurrar um tempinho. É mecânica do jogo. | game-designer | Vertical Slice |
 | L5 | Tamanho da camada escondida da rede de passo por tier (16 em todos no MVP). | ai-programmer | GDD de Tiers (27) |
+| L6 | O orçamento do trajeto (L-F1) usa o menor caminho real. O simulador de tiers (`prototypes/golemancy-progressao-tiers-2026-12-08/`) mostrou que, quando o jogador abre um atalho, o orçamento encolhe e o golem que segue a trilha de sempre é dado como `Lost` no meio dela. Proposta: orçamento pelo caminho que ele pretende fazer (o maior entre o menor caminho e a trilha), e andar pela trilha conta como progresso no detector de preso. | ai-programmer | revisão deste GDD |
