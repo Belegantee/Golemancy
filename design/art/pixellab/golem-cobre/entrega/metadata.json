@@ -1,0 +1,1243 @@
+{
+  "group_id": "7afeed9d-9e61-4b2b-b1cf-71544326e500",
+  "states": [
+    {
+      "character": {
+        "id": "39922dbf-276a-4e1c-a43a-88057f93aa1d",
+        "name": "Idle",
+        "prompt": "Friendly handcrafted copper farm golem apprentice, full body standing facing viewer, cozy rustic farm game pixel art, high top-down camera. Retain the approved stone golem's gentle character and stocky proportions: low rounded dome head nestled between shoulders, little dark dot eyes, a tiny short straight HORIZONTAL mouth line, neutral calm gentle expression, NOT smiling, no curved mouth, no grin, no teeth. Chubby rounded barrel body, short thick arms, short legs, feet on the ground; warm copper with small rivets and subtle green patina at joints, one circular copper-colored core inset on chest with a dark ring, dark and unlit. No clothes, no armor suit, no weapons, no props or spikes, no text. Variation: small handmade rivets.",
+        "size": {
+          "width": 64,
+          "height": 64
+        },
+        "template_id": "mannequin",
+        "directions": 8,
+        "view": "high top-down",
+        "created_at": "2026-12-06T13:23:14.794896+00:00"
+      },
+      "folder": "Idle",
+      "frames": {
+        "rotations": {
+          "south": "Idle/rotations/south.png",
+          "south-east": "Idle/rotations/south-east.png",
+          "east": "Idle/rotations/east.png",
+          "north-east": "Idle/rotations/north-east.png",
+          "north": "Idle/rotations/north.png",
+          "north-west": "Idle/rotations/north-west.png",
+          "west": "Idle/rotations/west.png",
+          "south-west": "Idle/rotations/south-west.png"
+        },
+        "animations": {
+          "Comemorando": {
+            "south": [
+              "Idle/animations/Comemorando/south/frame_000.png",
+              "Idle/animations/Comemorando/south/frame_001.png",
+              "Idle/animations/Comemorando/south/frame_002.png",
+              "Idle/animations/Comemorando/south/frame_003.png",
+              "Idle/animations/Comemorando/south/frame_004.png",
+              "Idle/animations/Comemorando/south/frame_005.png",
+              "Idle/animations/Comemorando/south/frame_006.png",
+              "Idle/animations/Comemorando/south/frame_007.png",
+              "Idle/animations/Comemorando/south/frame_008.png"
+            ]
+          },
+          "Plantando": {
+            "west": [
+              "Idle/animations/Plantando/west/frame_000.png",
+              "Idle/animations/Plantando/west/frame_001.png",
+              "Idle/animations/Plantando/west/frame_002.png",
+              "Idle/animations/Plantando/west/frame_003.png",
+              "Idle/animations/Plantando/west/frame_004.png",
+              "Idle/animations/Plantando/west/frame_005.png",
+              "Idle/animations/Plantando/west/frame_006.png",
+              "Idle/animations/Plantando/west/frame_007.png",
+              "Idle/animations/Plantando/west/frame_008.png"
+            ],
+            "east": [
+              "Idle/animations/Plantando/east/frame_000.png",
+              "Idle/animations/Plantando/east/frame_001.png",
+              "Idle/animations/Plantando/east/frame_002.png",
+              "Idle/animations/Plantando/east/frame_003.png",
+              "Idle/animations/Plantando/east/frame_004.png",
+              "Idle/animations/Plantando/east/frame_005.png",
+              "Idle/animations/Plantando/east/frame_006.png",
+              "Idle/animations/Plantando/east/frame_007.png",
+              "Idle/animations/Plantando/east/frame_008.png"
+            ],
+            "north": [
+              "Idle/animations/Plantando/north/frame_000.png",
+              "Idle/animations/Plantando/north/frame_001.png",
+              "Idle/animations/Plantando/north/frame_002.png",
+              "Idle/animations/Plantando/north/frame_003.png",
+              "Idle/animations/Plantando/north/frame_004.png",
+              "Idle/animations/Plantando/north/frame_005.png",
+              "Idle/animations/Plantando/north/frame_006.png",
+              "Idle/animations/Plantando/north/frame_007.png",
+              "Idle/animations/Plantando/north/frame_008.png"
+            ],
+            "south": [
+              "Idle/animations/Plantando/south/frame_000.png",
+              "Idle/animations/Plantando/south/frame_001.png",
+              "Idle/animations/Plantando/south/frame_002.png",
+              "Idle/animations/Plantando/south/frame_003.png",
+              "Idle/animations/Plantando/south/frame_004.png",
+              "Idle/animations/Plantando/south/frame_005.png",
+              "Idle/animations/Plantando/south/frame_006.png",
+              "Idle/animations/Plantando/south/frame_007.png",
+              "Idle/animations/Plantando/south/frame_008.png"
+            ]
+          },
+          "Travado": {
+            "north": [
+              "Idle/animations/Travado/north/frame_000.png",
+              "Idle/animations/Travado/north/frame_001.png",
+              "Idle/animations/Travado/north/frame_002.png",
+              "Idle/animations/Travado/north/frame_003.png",
+              "Idle/animations/Travado/north/frame_004.png",
+              "Idle/animations/Travado/north/frame_005.png",
+              "Idle/animations/Travado/north/frame_006.png",
+              "Idle/animations/Travado/north/frame_007.png",
+              "Idle/animations/Travado/north/frame_008.png"
+            ],
+            "east": [
+              "Idle/animations/Travado/east/frame_000.png",
+              "Idle/animations/Travado/east/frame_001.png",
+              "Idle/animations/Travado/east/frame_002.png",
+              "Idle/animations/Travado/east/frame_003.png",
+              "Idle/animations/Travado/east/frame_004.png",
+              "Idle/animations/Travado/east/frame_005.png",
+              "Idle/animations/Travado/east/frame_006.png",
+              "Idle/animations/Travado/east/frame_007.png",
+              "Idle/animations/Travado/east/frame_008.png"
+            ],
+            "west": [
+              "Idle/animations/Travado/west/frame_000.png",
+              "Idle/animations/Travado/west/frame_001.png",
+              "Idle/animations/Travado/west/frame_002.png",
+              "Idle/animations/Travado/west/frame_003.png",
+              "Idle/animations/Travado/west/frame_004.png",
+              "Idle/animations/Travado/west/frame_005.png",
+              "Idle/animations/Travado/west/frame_006.png",
+              "Idle/animations/Travado/west/frame_007.png",
+              "Idle/animations/Travado/west/frame_008.png"
+            ],
+            "south": [
+              "Idle/animations/Travado/south/frame_000.png",
+              "Idle/animations/Travado/south/frame_001.png",
+              "Idle/animations/Travado/south/frame_002.png",
+              "Idle/animations/Travado/south/frame_003.png",
+              "Idle/animations/Travado/south/frame_004.png",
+              "Idle/animations/Travado/south/frame_005.png",
+              "Idle/animations/Travado/south/frame_006.png",
+              "Idle/animations/Travado/south/frame_007.png",
+              "Idle/animations/Travado/south/frame_008.png"
+            ]
+          },
+          "Levantando": {
+            "south": [
+              "Idle/animations/Levantando/south/frame_000.png",
+              "Idle/animations/Levantando/south/frame_001.png",
+              "Idle/animations/Levantando/south/frame_002.png",
+              "Idle/animations/Levantando/south/frame_003.png",
+              "Idle/animations/Levantando/south/frame_004.png",
+              "Idle/animations/Levantando/south/frame_005.png",
+              "Idle/animations/Levantando/south/frame_006.png",
+              "Idle/animations/Levantando/south/frame_007.png",
+              "Idle/animations/Levantando/south/frame_008.png"
+            ]
+          },
+          "Mexendo_no_chao": {
+            "south": [
+              "Idle/animations/Mexendo_no_chao/south/frame_000.png",
+              "Idle/animations/Mexendo_no_chao/south/frame_001.png",
+              "Idle/animations/Mexendo_no_chao/south/frame_002.png",
+              "Idle/animations/Mexendo_no_chao/south/frame_003.png",
+              "Idle/animations/Mexendo_no_chao/south/frame_004.png",
+              "Idle/animations/Mexendo_no_chao/south/frame_005.png",
+              "Idle/animations/Mexendo_no_chao/south/frame_006.png",
+              "Idle/animations/Mexendo_no_chao/south/frame_007.png",
+              "Idle/animations/Mexendo_no_chao/south/frame_008.png"
+            ],
+            "east": [
+              "Idle/animations/Mexendo_no_chao/east/frame_000.png",
+              "Idle/animations/Mexendo_no_chao/east/frame_001.png",
+              "Idle/animations/Mexendo_no_chao/east/frame_002.png",
+              "Idle/animations/Mexendo_no_chao/east/frame_003.png",
+              "Idle/animations/Mexendo_no_chao/east/frame_004.png",
+              "Idle/animations/Mexendo_no_chao/east/frame_005.png",
+              "Idle/animations/Mexendo_no_chao/east/frame_006.png",
+              "Idle/animations/Mexendo_no_chao/east/frame_007.png",
+              "Idle/animations/Mexendo_no_chao/east/frame_008.png"
+            ],
+            "west": [
+              "Idle/animations/Mexendo_no_chao/west/frame_000.png",
+              "Idle/animations/Mexendo_no_chao/west/frame_001.png",
+              "Idle/animations/Mexendo_no_chao/west/frame_002.png",
+              "Idle/animations/Mexendo_no_chao/west/frame_003.png",
+              "Idle/animations/Mexendo_no_chao/west/frame_004.png",
+              "Idle/animations/Mexendo_no_chao/west/frame_005.png",
+              "Idle/animations/Mexendo_no_chao/west/frame_006.png",
+              "Idle/animations/Mexendo_no_chao/west/frame_007.png",
+              "Idle/animations/Mexendo_no_chao/west/frame_008.png"
+            ],
+            "north": [
+              "Idle/animations/Mexendo_no_chao/north/frame_000.png",
+              "Idle/animations/Mexendo_no_chao/north/frame_001.png",
+              "Idle/animations/Mexendo_no_chao/north/frame_002.png",
+              "Idle/animations/Mexendo_no_chao/north/frame_003.png",
+              "Idle/animations/Mexendo_no_chao/north/frame_004.png",
+              "Idle/animations/Mexendo_no_chao/north/frame_005.png",
+              "Idle/animations/Mexendo_no_chao/north/frame_006.png",
+              "Idle/animations/Mexendo_no_chao/north/frame_007.png",
+              "Idle/animations/Mexendo_no_chao/north/frame_008.png"
+            ]
+          },
+          "Levantando_transicao": {
+            "south": [
+              "Idle/animations/Levantando_transicao/south/frame_000.png",
+              "Idle/animations/Levantando_transicao/south/frame_001.png",
+              "Idle/animations/Levantando_transicao/south/frame_002.png",
+              "Idle/animations/Levantando_transicao/south/frame_003.png",
+              "Idle/animations/Levantando_transicao/south/frame_004.png",
+              "Idle/animations/Levantando_transicao/south/frame_005.png",
+              "Idle/animations/Levantando_transicao/south/frame_006.png",
+              "Idle/animations/Levantando_transicao/south/frame_007.png",
+              "Idle/animations/Levantando_transicao/south/frame_008.png"
+            ]
+          },
+          "Sentando_para_sul": {
+            "east": [
+              "Idle/animations/Sentando_para_sul/east/frame_000.png",
+              "Idle/animations/Sentando_para_sul/east/frame_001.png",
+              "Idle/animations/Sentando_para_sul/east/frame_002.png",
+              "Idle/animations/Sentando_para_sul/east/frame_003.png",
+              "Idle/animations/Sentando_para_sul/east/frame_004.png",
+              "Idle/animations/Sentando_para_sul/east/frame_005.png",
+              "Idle/animations/Sentando_para_sul/east/frame_006.png",
+              "Idle/animations/Sentando_para_sul/east/frame_007.png",
+              "Idle/animations/Sentando_para_sul/east/frame_008.png"
+            ],
+            "north": [
+              "Idle/animations/Sentando_para_sul/north/frame_000.png",
+              "Idle/animations/Sentando_para_sul/north/frame_001.png",
+              "Idle/animations/Sentando_para_sul/north/frame_002.png",
+              "Idle/animations/Sentando_para_sul/north/frame_003.png",
+              "Idle/animations/Sentando_para_sul/north/frame_004.png",
+              "Idle/animations/Sentando_para_sul/north/frame_005.png",
+              "Idle/animations/Sentando_para_sul/north/frame_006.png",
+              "Idle/animations/Sentando_para_sul/north/frame_007.png",
+              "Idle/animations/Sentando_para_sul/north/frame_008.png"
+            ],
+            "west": [
+              "Idle/animations/Sentando_para_sul/west/frame_000.png",
+              "Idle/animations/Sentando_para_sul/west/frame_001.png",
+              "Idle/animations/Sentando_para_sul/west/frame_002.png",
+              "Idle/animations/Sentando_para_sul/west/frame_003.png",
+              "Idle/animations/Sentando_para_sul/west/frame_004.png",
+              "Idle/animations/Sentando_para_sul/west/frame_005.png",
+              "Idle/animations/Sentando_para_sul/west/frame_006.png",
+              "Idle/animations/Sentando_para_sul/west/frame_007.png",
+              "Idle/animations/Sentando_para_sul/west/frame_008.png"
+            ],
+            "south": [
+              "Idle/animations/Sentando_para_sul/south/frame_000.png",
+              "Idle/animations/Sentando_para_sul/south/frame_001.png",
+              "Idle/animations/Sentando_para_sul/south/frame_002.png",
+              "Idle/animations/Sentando_para_sul/south/frame_003.png",
+              "Idle/animations/Sentando_para_sul/south/frame_004.png",
+              "Idle/animations/Sentando_para_sul/south/frame_005.png",
+              "Idle/animations/Sentando_para_sul/south/frame_006.png",
+              "Idle/animations/Sentando_para_sul/south/frame_007.png",
+              "Idle/animations/Sentando_para_sul/south/frame_008.png"
+            ]
+          },
+          "Pegando_balde_transicao": {
+            "south": [
+              "Idle/animations/Pegando_balde_transicao/south/frame_000.png",
+              "Idle/animations/Pegando_balde_transicao/south/frame_001.png",
+              "Idle/animations/Pegando_balde_transicao/south/frame_002.png",
+              "Idle/animations/Pegando_balde_transicao/south/frame_003.png",
+              "Idle/animations/Pegando_balde_transicao/south/frame_004.png",
+              "Idle/animations/Pegando_balde_transicao/south/frame_005.png",
+              "Idle/animations/Pegando_balde_transicao/south/frame_006.png",
+              "Idle/animations/Pegando_balde_transicao/south/frame_007.png",
+              "Idle/animations/Pegando_balde_transicao/south/frame_008.png"
+            ],
+            "east": [
+              "Idle/animations/Pegando_balde_transicao/east/frame_000.png",
+              "Idle/animations/Pegando_balde_transicao/east/frame_001.png",
+              "Idle/animations/Pegando_balde_transicao/east/frame_002.png",
+              "Idle/animations/Pegando_balde_transicao/east/frame_003.png",
+              "Idle/animations/Pegando_balde_transicao/east/frame_004.png",
+              "Idle/animations/Pegando_balde_transicao/east/frame_005.png",
+              "Idle/animations/Pegando_balde_transicao/east/frame_006.png",
+              "Idle/animations/Pegando_balde_transicao/east/frame_007.png",
+              "Idle/animations/Pegando_balde_transicao/east/frame_008.png"
+            ],
+            "west": [
+              "Idle/animations/Pegando_balde_transicao/west/frame_000.png",
+              "Idle/animations/Pegando_balde_transicao/west/frame_001.png",
+              "Idle/animations/Pegando_balde_transicao/west/frame_002.png",
+              "Idle/animations/Pegando_balde_transicao/west/frame_003.png",
+              "Idle/animations/Pegando_balde_transicao/west/frame_004.png",
+              "Idle/animations/Pegando_balde_transicao/west/frame_005.png",
+              "Idle/animations/Pegando_balde_transicao/west/frame_006.png",
+              "Idle/animations/Pegando_balde_transicao/west/frame_007.png",
+              "Idle/animations/Pegando_balde_transicao/west/frame_008.png"
+            ],
+            "north": [
+              "Idle/animations/Pegando_balde_transicao/north/frame_000.png",
+              "Idle/animations/Pegando_balde_transicao/north/frame_001.png",
+              "Idle/animations/Pegando_balde_transicao/north/frame_002.png",
+              "Idle/animations/Pegando_balde_transicao/north/frame_003.png",
+              "Idle/animations/Pegando_balde_transicao/north/frame_004.png",
+              "Idle/animations/Pegando_balde_transicao/north/frame_005.png",
+              "Idle/animations/Pegando_balde_transicao/north/frame_006.png",
+              "Idle/animations/Pegando_balde_transicao/north/frame_007.png",
+              "Idle/animations/Pegando_balde_transicao/north/frame_008.png"
+            ]
+          },
+          "Cavando": {
+            "east": [
+              "Idle/animations/Cavando/east/frame_000.png",
+              "Idle/animations/Cavando/east/frame_001.png",
+              "Idle/animations/Cavando/east/frame_002.png",
+              "Idle/animations/Cavando/east/frame_003.png",
+              "Idle/animations/Cavando/east/frame_004.png",
+              "Idle/animations/Cavando/east/frame_005.png",
+              "Idle/animations/Cavando/east/frame_006.png",
+              "Idle/animations/Cavando/east/frame_007.png",
+              "Idle/animations/Cavando/east/frame_008.png"
+            ],
+            "south": [
+              "Idle/animations/Cavando/south/frame_000.png",
+              "Idle/animations/Cavando/south/frame_001.png",
+              "Idle/animations/Cavando/south/frame_002.png",
+              "Idle/animations/Cavando/south/frame_003.png",
+              "Idle/animations/Cavando/south/frame_004.png",
+              "Idle/animations/Cavando/south/frame_005.png",
+              "Idle/animations/Cavando/south/frame_006.png",
+              "Idle/animations/Cavando/south/frame_007.png",
+              "Idle/animations/Cavando/south/frame_008.png"
+            ],
+            "north": [
+              "Idle/animations/Cavando/north/frame_000.png",
+              "Idle/animations/Cavando/north/frame_001.png",
+              "Idle/animations/Cavando/north/frame_002.png",
+              "Idle/animations/Cavando/north/frame_003.png",
+              "Idle/animations/Cavando/north/frame_004.png",
+              "Idle/animations/Cavando/north/frame_005.png",
+              "Idle/animations/Cavando/north/frame_006.png",
+              "Idle/animations/Cavando/north/frame_007.png",
+              "Idle/animations/Cavando/north/frame_008.png"
+            ],
+            "west": [
+              "Idle/animations/Cavando/west/frame_000.png",
+              "Idle/animations/Cavando/west/frame_001.png",
+              "Idle/animations/Cavando/west/frame_002.png",
+              "Idle/animations/Cavando/west/frame_003.png",
+              "Idle/animations/Cavando/west/frame_004.png",
+              "Idle/animations/Cavando/west/frame_005.png",
+              "Idle/animations/Cavando/west/frame_006.png",
+              "Idle/animations/Cavando/west/frame_007.png",
+              "Idle/animations/Cavando/west/frame_008.png"
+            ]
+          },
+          "Pensando": {
+            "south": [
+              "Idle/animations/Pensando/south/frame_000.png",
+              "Idle/animations/Pensando/south/frame_001.png",
+              "Idle/animations/Pensando/south/frame_002.png",
+              "Idle/animations/Pensando/south/frame_003.png",
+              "Idle/animations/Pensando/south/frame_004.png",
+              "Idle/animations/Pensando/south/frame_005.png",
+              "Idle/animations/Pensando/south/frame_006.png",
+              "Idle/animations/Pensando/south/frame_007.png",
+              "Idle/animations/Pensando/south/frame_008.png"
+            ]
+          },
+          "Sentado": {
+            "south": [
+              "Idle/animations/Sentado/south/frame_000.png",
+              "Idle/animations/Sentado/south/frame_001.png",
+              "Idle/animations/Sentado/south/frame_002.png",
+              "Idle/animations/Sentado/south/frame_003.png",
+              "Idle/animations/Sentado/south/frame_004.png",
+              "Idle/animations/Sentado/south/frame_005.png",
+              "Idle/animations/Sentado/south/frame_006.png",
+              "Idle/animations/Sentado/south/frame_007.png",
+              "Idle/animations/Sentado/south/frame_008.png"
+            ]
+          },
+          "Pegando_o_balde_do_chao": {
+            "west": [
+              "Idle/animations/Pegando_o_balde_do_chao/west/frame_000.png",
+              "Idle/animations/Pegando_o_balde_do_chao/west/frame_001.png",
+              "Idle/animations/Pegando_o_balde_do_chao/west/frame_002.png",
+              "Idle/animations/Pegando_o_balde_do_chao/west/frame_003.png",
+              "Idle/animations/Pegando_o_balde_do_chao/west/frame_004.png",
+              "Idle/animations/Pegando_o_balde_do_chao/west/frame_005.png",
+              "Idle/animations/Pegando_o_balde_do_chao/west/frame_006.png",
+              "Idle/animations/Pegando_o_balde_do_chao/west/frame_007.png",
+              "Idle/animations/Pegando_o_balde_do_chao/west/frame_008.png"
+            ],
+            "east": [
+              "Idle/animations/Pegando_o_balde_do_chao/east/frame_000.png",
+              "Idle/animations/Pegando_o_balde_do_chao/east/frame_001.png",
+              "Idle/animations/Pegando_o_balde_do_chao/east/frame_002.png",
+              "Idle/animations/Pegando_o_balde_do_chao/east/frame_003.png",
+              "Idle/animations/Pegando_o_balde_do_chao/east/frame_004.png",
+              "Idle/animations/Pegando_o_balde_do_chao/east/frame_005.png",
+              "Idle/animations/Pegando_o_balde_do_chao/east/frame_006.png",
+              "Idle/animations/Pegando_o_balde_do_chao/east/frame_007.png",
+              "Idle/animations/Pegando_o_balde_do_chao/east/frame_008.png"
+            ],
+            "north": [
+              "Idle/animations/Pegando_o_balde_do_chao/north/frame_000.png",
+              "Idle/animations/Pegando_o_balde_do_chao/north/frame_001.png",
+              "Idle/animations/Pegando_o_balde_do_chao/north/frame_002.png",
+              "Idle/animations/Pegando_o_balde_do_chao/north/frame_003.png",
+              "Idle/animations/Pegando_o_balde_do_chao/north/frame_004.png",
+              "Idle/animations/Pegando_o_balde_do_chao/north/frame_005.png",
+              "Idle/animations/Pegando_o_balde_do_chao/north/frame_006.png",
+              "Idle/animations/Pegando_o_balde_do_chao/north/frame_007.png",
+              "Idle/animations/Pegando_o_balde_do_chao/north/frame_008.png"
+            ],
+            "south": [
+              "Idle/animations/Pegando_o_balde_do_chao/south/frame_000.png",
+              "Idle/animations/Pegando_o_balde_do_chao/south/frame_001.png",
+              "Idle/animations/Pegando_o_balde_do_chao/south/frame_002.png",
+              "Idle/animations/Pegando_o_balde_do_chao/south/frame_003.png",
+              "Idle/animations/Pegando_o_balde_do_chao/south/frame_004.png",
+              "Idle/animations/Pegando_o_balde_do_chao/south/frame_005.png",
+              "Idle/animations/Pegando_o_balde_do_chao/south/frame_006.png",
+              "Idle/animations/Pegando_o_balde_do_chao/south/frame_007.png",
+              "Idle/animations/Pegando_o_balde_do_chao/south/frame_008.png"
+            ]
+          },
+          "Parado": {
+            "south": [
+              "Idle/animations/Parado/south/frame_000.png",
+              "Idle/animations/Parado/south/frame_001.png",
+              "Idle/animations/Parado/south/frame_002.png",
+              "Idle/animations/Parado/south/frame_003.png",
+              "Idle/animations/Parado/south/frame_004.png",
+              "Idle/animations/Parado/south/frame_005.png",
+              "Idle/animations/Parado/south/frame_006.png",
+              "Idle/animations/Parado/south/frame_007.png",
+              "Idle/animations/Parado/south/frame_008.png"
+            ],
+            "west": [
+              "Idle/animations/Parado/west/frame_000.png",
+              "Idle/animations/Parado/west/frame_001.png",
+              "Idle/animations/Parado/west/frame_002.png",
+              "Idle/animations/Parado/west/frame_003.png",
+              "Idle/animations/Parado/west/frame_004.png",
+              "Idle/animations/Parado/west/frame_005.png",
+              "Idle/animations/Parado/west/frame_006.png",
+              "Idle/animations/Parado/west/frame_007.png",
+              "Idle/animations/Parado/west/frame_008.png"
+            ],
+            "east": [
+              "Idle/animations/Parado/east/frame_000.png",
+              "Idle/animations/Parado/east/frame_001.png",
+              "Idle/animations/Parado/east/frame_002.png",
+              "Idle/animations/Parado/east/frame_003.png",
+              "Idle/animations/Parado/east/frame_004.png",
+              "Idle/animations/Parado/east/frame_005.png",
+              "Idle/animations/Parado/east/frame_006.png",
+              "Idle/animations/Parado/east/frame_007.png",
+              "Idle/animations/Parado/east/frame_008.png"
+            ],
+            "north": [
+              "Idle/animations/Parado/north/frame_000.png",
+              "Idle/animations/Parado/north/frame_001.png",
+              "Idle/animations/Parado/north/frame_002.png",
+              "Idle/animations/Parado/north/frame_003.png",
+              "Idle/animations/Parado/north/frame_004.png",
+              "Idle/animations/Parado/north/frame_005.png",
+              "Idle/animations/Parado/north/frame_006.png",
+              "Idle/animations/Parado/north/frame_007.png",
+              "Idle/animations/Parado/north/frame_008.png"
+            ]
+          },
+          "Andando": {
+            "east": [
+              "Idle/animations/Andando/east/frame_000.png",
+              "Idle/animations/Andando/east/frame_001.png",
+              "Idle/animations/Andando/east/frame_002.png",
+              "Idle/animations/Andando/east/frame_003.png",
+              "Idle/animations/Andando/east/frame_004.png",
+              "Idle/animations/Andando/east/frame_005.png",
+              "Idle/animations/Andando/east/frame_006.png",
+              "Idle/animations/Andando/east/frame_007.png",
+              "Idle/animations/Andando/east/frame_008.png"
+            ],
+            "west": [
+              "Idle/animations/Andando/west/frame_000.png",
+              "Idle/animations/Andando/west/frame_001.png",
+              "Idle/animations/Andando/west/frame_002.png",
+              "Idle/animations/Andando/west/frame_003.png",
+              "Idle/animations/Andando/west/frame_004.png",
+              "Idle/animations/Andando/west/frame_005.png",
+              "Idle/animations/Andando/west/frame_006.png",
+              "Idle/animations/Andando/west/frame_007.png",
+              "Idle/animations/Andando/west/frame_008.png"
+            ],
+            "south": [
+              "Idle/animations/Andando/south/frame_000.png",
+              "Idle/animations/Andando/south/frame_001.png",
+              "Idle/animations/Andando/south/frame_002.png",
+              "Idle/animations/Andando/south/frame_003.png",
+              "Idle/animations/Andando/south/frame_004.png",
+              "Idle/animations/Andando/south/frame_005.png",
+              "Idle/animations/Andando/south/frame_006.png",
+              "Idle/animations/Andando/south/frame_007.png",
+              "Idle/animations/Andando/south/frame_008.png"
+            ],
+            "north": [
+              "Idle/animations/Andando/north/frame_000.png",
+              "Idle/animations/Andando/north/frame_001.png",
+              "Idle/animations/Andando/north/frame_002.png",
+              "Idle/animations/Andando/north/frame_003.png",
+              "Idle/animations/Andando/north/frame_004.png",
+              "Idle/animations/Andando/north/frame_005.png",
+              "Idle/animations/Andando/north/frame_006.png",
+              "Idle/animations/Andando/north/frame_007.png",
+              "Idle/animations/Andando/north/frame_008.png"
+            ]
+          },
+          "Deitando_para_dormir": {
+            "south": [
+              "Idle/animations/Deitando_para_dormir/south/frame_000.png",
+              "Idle/animations/Deitando_para_dormir/south/frame_001.png",
+              "Idle/animations/Deitando_para_dormir/south/frame_002.png",
+              "Idle/animations/Deitando_para_dormir/south/frame_003.png",
+              "Idle/animations/Deitando_para_dormir/south/frame_004.png",
+              "Idle/animations/Deitando_para_dormir/south/frame_005.png",
+              "Idle/animations/Deitando_para_dormir/south/frame_006.png",
+              "Idle/animations/Deitando_para_dormir/south/frame_007.png",
+              "Idle/animations/Deitando_para_dormir/south/frame_008.png"
+            ]
+          }
+        }
+      },
+      "portrait": {
+        "path": "Idle/portrait.png",
+        "size": 128,
+        "generated_at": "2026-12-08T23:10:11.490451"
+      },
+      "vocal_animation": {
+        "path": "Idle/vocal/grid.png",
+        "moods": [
+          "neutral",
+          "happy",
+          "angry",
+          "sad",
+          "surprised"
+        ],
+        "visemes": [
+          "rest",
+          "closed",
+          "small_open",
+          "medium_open",
+          "wide_open",
+          "round",
+          "teeth"
+        ],
+        "viseme_count": 7,
+        "width": 896,
+        "height": 640,
+        "generated_at": "2026-12-08T23:15:05.083461",
+        "layout": "grid",
+        "columns": "visemes",
+        "rows": "moods"
+      }
+    },
+    {
+      "character": {
+        "id": "359eda64-19bd-4c11-a879-fefe48ea1bdd",
+        "name": "Carregando_itens",
+        "prompt": "Friendly handcrafted copper farm golem apprentice, full body standing facing viewer, cozy rustic farm game pixel art, high top-down camera. Retain the approved stone golem's gentle character and stocky proportions: low rounded dome head nestled between shoulders, little dark dot eyes, a tiny short straight HORIZONTAL mouth line, neutral calm gentle expression, NOT smiling, no curved mouth, no grin, no teeth. Chubby rounded barrel body, short thick arms cradling a small stack of generic wooden crates and sacks, short legs, feet on the ground; warm copper with small rivets and subtle green patina at joints, one circular copper-colored core inset on chest with a dark ring, dark and unlit. No clothes, no armor suit, no weapons, no spikes, no text. Variation: small handmade rivets.",
+        "size": {
+          "width": 64,
+          "height": 64
+        },
+        "template_id": "mannequin",
+        "directions": 8,
+        "view": "high top-down",
+        "created_at": "2026-12-09T01:22:50.971337+00:00"
+      },
+      "folder": "Carregando_itens",
+      "frames": {
+        "rotations": {
+          "south": "Carregando_itens/rotations/south.png",
+          "south-east": "Carregando_itens/rotations/south-east.png",
+          "east": "Carregando_itens/rotations/east.png",
+          "north-east": "Carregando_itens/rotations/north-east.png",
+          "north": "Carregando_itens/rotations/north.png",
+          "north-west": "Carregando_itens/rotations/north-west.png",
+          "west": "Carregando_itens/rotations/west.png",
+          "south-west": "Carregando_itens/rotations/south-west.png"
+        },
+        "animations": {
+          "Andando_carregando": {
+            "south": [
+              "Carregando_itens/animations/Andando_carregando/south/frame_000.png",
+              "Carregando_itens/animations/Andando_carregando/south/frame_001.png",
+              "Carregando_itens/animations/Andando_carregando/south/frame_002.png",
+              "Carregando_itens/animations/Andando_carregando/south/frame_003.png",
+              "Carregando_itens/animations/Andando_carregando/south/frame_004.png",
+              "Carregando_itens/animations/Andando_carregando/south/frame_005.png",
+              "Carregando_itens/animations/Andando_carregando/south/frame_006.png",
+              "Carregando_itens/animations/Andando_carregando/south/frame_007.png",
+              "Carregando_itens/animations/Andando_carregando/south/frame_008.png"
+            ],
+            "east": [
+              "Carregando_itens/animations/Andando_carregando/east/frame_000.png",
+              "Carregando_itens/animations/Andando_carregando/east/frame_001.png",
+              "Carregando_itens/animations/Andando_carregando/east/frame_002.png",
+              "Carregando_itens/animations/Andando_carregando/east/frame_003.png",
+              "Carregando_itens/animations/Andando_carregando/east/frame_004.png",
+              "Carregando_itens/animations/Andando_carregando/east/frame_005.png",
+              "Carregando_itens/animations/Andando_carregando/east/frame_006.png",
+              "Carregando_itens/animations/Andando_carregando/east/frame_007.png",
+              "Carregando_itens/animations/Andando_carregando/east/frame_008.png"
+            ],
+            "west": [
+              "Carregando_itens/animations/Andando_carregando/west/frame_000.png",
+              "Carregando_itens/animations/Andando_carregando/west/frame_001.png",
+              "Carregando_itens/animations/Andando_carregando/west/frame_002.png",
+              "Carregando_itens/animations/Andando_carregando/west/frame_003.png",
+              "Carregando_itens/animations/Andando_carregando/west/frame_004.png",
+              "Carregando_itens/animations/Andando_carregando/west/frame_005.png",
+              "Carregando_itens/animations/Andando_carregando/west/frame_006.png",
+              "Carregando_itens/animations/Andando_carregando/west/frame_007.png",
+              "Carregando_itens/animations/Andando_carregando/west/frame_008.png"
+            ],
+            "north": [
+              "Carregando_itens/animations/Andando_carregando/north/frame_000.png",
+              "Carregando_itens/animations/Andando_carregando/north/frame_001.png",
+              "Carregando_itens/animations/Andando_carregando/north/frame_002.png",
+              "Carregando_itens/animations/Andando_carregando/north/frame_003.png",
+              "Carregando_itens/animations/Andando_carregando/north/frame_004.png",
+              "Carregando_itens/animations/Andando_carregando/north/frame_005.png",
+              "Carregando_itens/animations/Andando_carregando/north/frame_006.png",
+              "Carregando_itens/animations/Andando_carregando/north/frame_007.png",
+              "Carregando_itens/animations/Andando_carregando/north/frame_008.png"
+            ]
+          },
+          "Parado_carregando": {
+            "east": [
+              "Carregando_itens/animations/Parado_carregando/east/frame_000.png",
+              "Carregando_itens/animations/Parado_carregando/east/frame_001.png",
+              "Carregando_itens/animations/Parado_carregando/east/frame_002.png",
+              "Carregando_itens/animations/Parado_carregando/east/frame_003.png",
+              "Carregando_itens/animations/Parado_carregando/east/frame_004.png",
+              "Carregando_itens/animations/Parado_carregando/east/frame_005.png",
+              "Carregando_itens/animations/Parado_carregando/east/frame_006.png",
+              "Carregando_itens/animations/Parado_carregando/east/frame_007.png",
+              "Carregando_itens/animations/Parado_carregando/east/frame_008.png"
+            ],
+            "west": [
+              "Carregando_itens/animations/Parado_carregando/west/frame_000.png",
+              "Carregando_itens/animations/Parado_carregando/west/frame_001.png",
+              "Carregando_itens/animations/Parado_carregando/west/frame_002.png",
+              "Carregando_itens/animations/Parado_carregando/west/frame_003.png",
+              "Carregando_itens/animations/Parado_carregando/west/frame_004.png",
+              "Carregando_itens/animations/Parado_carregando/west/frame_005.png",
+              "Carregando_itens/animations/Parado_carregando/west/frame_006.png",
+              "Carregando_itens/animations/Parado_carregando/west/frame_007.png",
+              "Carregando_itens/animations/Parado_carregando/west/frame_008.png"
+            ],
+            "south": [
+              "Carregando_itens/animations/Parado_carregando/south/frame_000.png",
+              "Carregando_itens/animations/Parado_carregando/south/frame_001.png",
+              "Carregando_itens/animations/Parado_carregando/south/frame_002.png",
+              "Carregando_itens/animations/Parado_carregando/south/frame_003.png",
+              "Carregando_itens/animations/Parado_carregando/south/frame_004.png",
+              "Carregando_itens/animations/Parado_carregando/south/frame_005.png",
+              "Carregando_itens/animations/Parado_carregando/south/frame_006.png",
+              "Carregando_itens/animations/Parado_carregando/south/frame_007.png",
+              "Carregando_itens/animations/Parado_carregando/south/frame_008.png"
+            ],
+            "north": [
+              "Carregando_itens/animations/Parado_carregando/north/frame_000.png",
+              "Carregando_itens/animations/Parado_carregando/north/frame_001.png",
+              "Carregando_itens/animations/Parado_carregando/north/frame_002.png",
+              "Carregando_itens/animations/Parado_carregando/north/frame_003.png",
+              "Carregando_itens/animations/Parado_carregando/north/frame_004.png",
+              "Carregando_itens/animations/Parado_carregando/north/frame_005.png",
+              "Carregando_itens/animations/Parado_carregando/north/frame_006.png",
+              "Carregando_itens/animations/Parado_carregando/north/frame_007.png",
+              "Carregando_itens/animations/Parado_carregando/north/frame_008.png"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "character": {
+        "id": "2b5d4873-db07-41ba-bb1f-e5909900d01f",
+        "name": "Com_balde",
+        "prompt": "Friendly handcrafted copper farm golem apprentice, full body standing facing viewer, cozy rustic farm game pixel art, high top-down camera. Retain the approved stone golem's gentle character and stocky proportions: low rounded dome head nestled between shoulders, little dark dot eyes, a tiny short straight HORIZONTAL mouth line, neutral calm gentle expression, NOT smiling, no curved mouth, no grin, no teeth. Chubby rounded barrel body, short thick arms, short legs, feet on the ground; one hand holding a small wooden bucket with copper hoops and visible water. Warm copper with small rivets and subtle green patina at joints, one circular copper-colored core inset on chest with a dark ring, dark and unlit. No clothes, no armor suit, no weapons, no spikes, no text. Variation: small handmade rivets.",
+        "size": {
+          "width": 64,
+          "height": 64
+        },
+        "template_id": "mannequin",
+        "directions": 8,
+        "view": "high top-down",
+        "created_at": "2026-12-09T01:22:51.401627+00:00"
+      },
+      "folder": "Com_balde",
+      "frames": {
+        "rotations": {
+          "south": "Com_balde/rotations/south.png",
+          "south-east": "Com_balde/rotations/south-east.png",
+          "east": "Com_balde/rotations/east.png",
+          "north-east": "Com_balde/rotations/north-east.png",
+          "north": "Com_balde/rotations/north.png",
+          "north-west": "Com_balde/rotations/north-west.png",
+          "west": "Com_balde/rotations/west.png",
+          "south-west": "Com_balde/rotations/south-west.png"
+        },
+        "animations": {}
+      }
+    },
+    {
+      "character": {
+        "id": "b31ec007-88e7-496f-9d2d-0377c974b9c0",
+        "name": "Com_balde_vazio",
+        "prompt": "Friendly handcrafted copper farm golem apprentice, full body standing facing viewer, cozy rustic farm game pixel art, high top-down camera. Retain the approved stone golem's gentle character and stocky proportions: low rounded dome head nestled between shoulders, little dark dot eyes, a tiny short straight HORIZONTAL mouth line, neutral calm gentle expression, NOT smiling, no curved mouth, no grin, no teeth. Chubby rounded barrel body, short thick arms, short legs, feet on the ground; warm copper with small rivets and subtle green patina at joints, one circular copper-colored core inset on chest with a dark ring, dark and unlit. No clothes, no armor suit, no weapons, no spikes, no text. Held in one hand: a small empty wooden bucket with copper hoops and a visible dry interior. Variation: small handmade rivets.",
+        "size": {
+          "width": 64,
+          "height": 64
+        },
+        "template_id": "mannequin",
+        "directions": 8,
+        "view": "high top-down",
+        "created_at": "2026-12-09T01:22:51.768860+00:00"
+      },
+      "folder": "Com_balde_vazio",
+      "frames": {
+        "rotations": {
+          "south": "Com_balde_vazio/rotations/south.png",
+          "south-east": "Com_balde_vazio/rotations/south-east.png",
+          "east": "Com_balde_vazio/rotations/east.png",
+          "north-east": "Com_balde_vazio/rotations/north-east.png",
+          "north": "Com_balde_vazio/rotations/north.png",
+          "north-west": "Com_balde_vazio/rotations/north-west.png",
+          "west": "Com_balde_vazio/rotations/west.png",
+          "south-west": "Com_balde_vazio/rotations/south-west.png"
+        },
+        "animations": {}
+      }
+    },
+    {
+      "character": {
+        "id": "120da4ab-e414-4d80-b92c-fbf3d5bf7137",
+        "name": "Balde_cheio_revisao",
+        "prompt": "Friendly handcrafted copper farm golem apprentice, full body standing facing viewer, cozy rustic farm game pixel art, high top-down camera. Retain the approved stone golem's gentle character and stocky proportions: low rounded dome head nestled between shoulders, little dark dot eyes, a tiny short straight HORIZONTAL mouth line, neutral calm gentle expression, NOT smiling, no curved mouth, no grin, no teeth. Chubby rounded barrel body, short thick arms, short legs, feet on the ground; a small wooden pail with a curved handle held in its right hand at its side, beside its leg, open top showing bright blue water, copper hoops. Warm copper with small rivets and subtle green patina at joints, one circular copper-colored core inset on chest with a dark ring, dark and unlit. No clothes, no armor suit, no weapons, no spikes, no text. Variation: small handmade rivets.",
+        "size": {
+          "width": 64,
+          "height": 64
+        },
+        "template_id": "mannequin",
+        "directions": 8,
+        "view": "high top-down",
+        "created_at": "2026-12-09T01:25:35.817675+00:00"
+      },
+      "folder": "Balde_cheio_revisao",
+      "frames": {
+        "rotations": {
+          "south": "Balde_cheio_revisao/rotations/south.png",
+          "south-east": "Balde_cheio_revisao/rotations/south-east.png",
+          "east": "Balde_cheio_revisao/rotations/east.png",
+          "north-east": "Balde_cheio_revisao/rotations/north-east.png",
+          "north": "Balde_cheio_revisao/rotations/north.png",
+          "north-west": "Balde_cheio_revisao/rotations/north-west.png",
+          "west": "Balde_cheio_revisao/rotations/west.png",
+          "south-west": "Balde_cheio_revisao/rotations/south-west.png"
+        },
+        "animations": {
+          "Largando_balde_transicao": {
+            "west": [
+              "Balde_cheio_revisao/animations/Largando_balde_transicao/west/frame_000.png",
+              "Balde_cheio_revisao/animations/Largando_balde_transicao/west/frame_001.png",
+              "Balde_cheio_revisao/animations/Largando_balde_transicao/west/frame_002.png",
+              "Balde_cheio_revisao/animations/Largando_balde_transicao/west/frame_003.png",
+              "Balde_cheio_revisao/animations/Largando_balde_transicao/west/frame_004.png",
+              "Balde_cheio_revisao/animations/Largando_balde_transicao/west/frame_005.png",
+              "Balde_cheio_revisao/animations/Largando_balde_transicao/west/frame_006.png",
+              "Balde_cheio_revisao/animations/Largando_balde_transicao/west/frame_007.png",
+              "Balde_cheio_revisao/animations/Largando_balde_transicao/west/frame_008.png"
+            ],
+            "east": [
+              "Balde_cheio_revisao/animations/Largando_balde_transicao/east/frame_000.png",
+              "Balde_cheio_revisao/animations/Largando_balde_transicao/east/frame_001.png",
+              "Balde_cheio_revisao/animations/Largando_balde_transicao/east/frame_002.png",
+              "Balde_cheio_revisao/animations/Largando_balde_transicao/east/frame_003.png",
+              "Balde_cheio_revisao/animations/Largando_balde_transicao/east/frame_004.png",
+              "Balde_cheio_revisao/animations/Largando_balde_transicao/east/frame_005.png",
+              "Balde_cheio_revisao/animations/Largando_balde_transicao/east/frame_006.png",
+              "Balde_cheio_revisao/animations/Largando_balde_transicao/east/frame_007.png",
+              "Balde_cheio_revisao/animations/Largando_balde_transicao/east/frame_008.png"
+            ],
+            "north": [
+              "Balde_cheio_revisao/animations/Largando_balde_transicao/north/frame_000.png",
+              "Balde_cheio_revisao/animations/Largando_balde_transicao/north/frame_001.png",
+              "Balde_cheio_revisao/animations/Largando_balde_transicao/north/frame_002.png",
+              "Balde_cheio_revisao/animations/Largando_balde_transicao/north/frame_003.png",
+              "Balde_cheio_revisao/animations/Largando_balde_transicao/north/frame_004.png",
+              "Balde_cheio_revisao/animations/Largando_balde_transicao/north/frame_005.png",
+              "Balde_cheio_revisao/animations/Largando_balde_transicao/north/frame_006.png",
+              "Balde_cheio_revisao/animations/Largando_balde_transicao/north/frame_007.png",
+              "Balde_cheio_revisao/animations/Largando_balde_transicao/north/frame_008.png"
+            ],
+            "south": [
+              "Balde_cheio_revisao/animations/Largando_balde_transicao/south/frame_000.png",
+              "Balde_cheio_revisao/animations/Largando_balde_transicao/south/frame_001.png",
+              "Balde_cheio_revisao/animations/Largando_balde_transicao/south/frame_002.png",
+              "Balde_cheio_revisao/animations/Largando_balde_transicao/south/frame_003.png",
+              "Balde_cheio_revisao/animations/Largando_balde_transicao/south/frame_004.png",
+              "Balde_cheio_revisao/animations/Largando_balde_transicao/south/frame_005.png",
+              "Balde_cheio_revisao/animations/Largando_balde_transicao/south/frame_006.png",
+              "Balde_cheio_revisao/animations/Largando_balde_transicao/south/frame_007.png",
+              "Balde_cheio_revisao/animations/Largando_balde_transicao/south/frame_008.png"
+            ]
+          },
+          "Enchendo_o_balde": {
+            "east": [
+              "Balde_cheio_revisao/animations/Enchendo_o_balde/east/frame_000.png",
+              "Balde_cheio_revisao/animations/Enchendo_o_balde/east/frame_001.png",
+              "Balde_cheio_revisao/animations/Enchendo_o_balde/east/frame_002.png",
+              "Balde_cheio_revisao/animations/Enchendo_o_balde/east/frame_003.png",
+              "Balde_cheio_revisao/animations/Enchendo_o_balde/east/frame_004.png",
+              "Balde_cheio_revisao/animations/Enchendo_o_balde/east/frame_005.png",
+              "Balde_cheio_revisao/animations/Enchendo_o_balde/east/frame_006.png",
+              "Balde_cheio_revisao/animations/Enchendo_o_balde/east/frame_007.png",
+              "Balde_cheio_revisao/animations/Enchendo_o_balde/east/frame_008.png"
+            ],
+            "west": [
+              "Balde_cheio_revisao/animations/Enchendo_o_balde/west/frame_000.png",
+              "Balde_cheio_revisao/animations/Enchendo_o_balde/west/frame_001.png",
+              "Balde_cheio_revisao/animations/Enchendo_o_balde/west/frame_002.png",
+              "Balde_cheio_revisao/animations/Enchendo_o_balde/west/frame_003.png",
+              "Balde_cheio_revisao/animations/Enchendo_o_balde/west/frame_004.png",
+              "Balde_cheio_revisao/animations/Enchendo_o_balde/west/frame_005.png",
+              "Balde_cheio_revisao/animations/Enchendo_o_balde/west/frame_006.png",
+              "Balde_cheio_revisao/animations/Enchendo_o_balde/west/frame_007.png",
+              "Balde_cheio_revisao/animations/Enchendo_o_balde/west/frame_008.png"
+            ],
+            "south": [
+              "Balde_cheio_revisao/animations/Enchendo_o_balde/south/frame_000.png",
+              "Balde_cheio_revisao/animations/Enchendo_o_balde/south/frame_001.png",
+              "Balde_cheio_revisao/animations/Enchendo_o_balde/south/frame_002.png",
+              "Balde_cheio_revisao/animations/Enchendo_o_balde/south/frame_003.png",
+              "Balde_cheio_revisao/animations/Enchendo_o_balde/south/frame_004.png",
+              "Balde_cheio_revisao/animations/Enchendo_o_balde/south/frame_005.png",
+              "Balde_cheio_revisao/animations/Enchendo_o_balde/south/frame_006.png",
+              "Balde_cheio_revisao/animations/Enchendo_o_balde/south/frame_007.png",
+              "Balde_cheio_revisao/animations/Enchendo_o_balde/south/frame_008.png"
+            ],
+            "north": [
+              "Balde_cheio_revisao/animations/Enchendo_o_balde/north/frame_000.png",
+              "Balde_cheio_revisao/animations/Enchendo_o_balde/north/frame_001.png",
+              "Balde_cheio_revisao/animations/Enchendo_o_balde/north/frame_002.png",
+              "Balde_cheio_revisao/animations/Enchendo_o_balde/north/frame_003.png",
+              "Balde_cheio_revisao/animations/Enchendo_o_balde/north/frame_004.png",
+              "Balde_cheio_revisao/animations/Enchendo_o_balde/north/frame_005.png",
+              "Balde_cheio_revisao/animations/Enchendo_o_balde/north/frame_006.png",
+              "Balde_cheio_revisao/animations/Enchendo_o_balde/north/frame_007.png",
+              "Balde_cheio_revisao/animations/Enchendo_o_balde/north/frame_008.png"
+            ]
+          },
+          "Regando_com_balde": {
+            "south": [
+              "Balde_cheio_revisao/animations/Regando_com_balde/south/frame_000.png",
+              "Balde_cheio_revisao/animations/Regando_com_balde/south/frame_001.png",
+              "Balde_cheio_revisao/animations/Regando_com_balde/south/frame_002.png",
+              "Balde_cheio_revisao/animations/Regando_com_balde/south/frame_003.png",
+              "Balde_cheio_revisao/animations/Regando_com_balde/south/frame_004.png",
+              "Balde_cheio_revisao/animations/Regando_com_balde/south/frame_005.png",
+              "Balde_cheio_revisao/animations/Regando_com_balde/south/frame_006.png",
+              "Balde_cheio_revisao/animations/Regando_com_balde/south/frame_007.png",
+              "Balde_cheio_revisao/animations/Regando_com_balde/south/frame_008.png"
+            ],
+            "east": [
+              "Balde_cheio_revisao/animations/Regando_com_balde/east/frame_000.png",
+              "Balde_cheio_revisao/animations/Regando_com_balde/east/frame_001.png",
+              "Balde_cheio_revisao/animations/Regando_com_balde/east/frame_002.png",
+              "Balde_cheio_revisao/animations/Regando_com_balde/east/frame_003.png",
+              "Balde_cheio_revisao/animations/Regando_com_balde/east/frame_004.png",
+              "Balde_cheio_revisao/animations/Regando_com_balde/east/frame_005.png",
+              "Balde_cheio_revisao/animations/Regando_com_balde/east/frame_006.png",
+              "Balde_cheio_revisao/animations/Regando_com_balde/east/frame_007.png",
+              "Balde_cheio_revisao/animations/Regando_com_balde/east/frame_008.png"
+            ],
+            "north": [
+              "Balde_cheio_revisao/animations/Regando_com_balde/north/frame_000.png",
+              "Balde_cheio_revisao/animations/Regando_com_balde/north/frame_001.png",
+              "Balde_cheio_revisao/animations/Regando_com_balde/north/frame_002.png",
+              "Balde_cheio_revisao/animations/Regando_com_balde/north/frame_003.png",
+              "Balde_cheio_revisao/animations/Regando_com_balde/north/frame_004.png",
+              "Balde_cheio_revisao/animations/Regando_com_balde/north/frame_005.png",
+              "Balde_cheio_revisao/animations/Regando_com_balde/north/frame_006.png",
+              "Balde_cheio_revisao/animations/Regando_com_balde/north/frame_007.png",
+              "Balde_cheio_revisao/animations/Regando_com_balde/north/frame_008.png"
+            ],
+            "west": [
+              "Balde_cheio_revisao/animations/Regando_com_balde/west/frame_000.png",
+              "Balde_cheio_revisao/animations/Regando_com_balde/west/frame_001.png",
+              "Balde_cheio_revisao/animations/Regando_com_balde/west/frame_002.png",
+              "Balde_cheio_revisao/animations/Regando_com_balde/west/frame_003.png",
+              "Balde_cheio_revisao/animations/Regando_com_balde/west/frame_004.png",
+              "Balde_cheio_revisao/animations/Regando_com_balde/west/frame_005.png",
+              "Balde_cheio_revisao/animations/Regando_com_balde/west/frame_006.png",
+              "Balde_cheio_revisao/animations/Regando_com_balde/west/frame_007.png",
+              "Balde_cheio_revisao/animations/Regando_com_balde/west/frame_008.png"
+            ]
+          },
+          "Largando_o_balde": {
+            "east": [
+              "Balde_cheio_revisao/animations/Largando_o_balde/east/frame_000.png",
+              "Balde_cheio_revisao/animations/Largando_o_balde/east/frame_001.png",
+              "Balde_cheio_revisao/animations/Largando_o_balde/east/frame_002.png",
+              "Balde_cheio_revisao/animations/Largando_o_balde/east/frame_003.png",
+              "Balde_cheio_revisao/animations/Largando_o_balde/east/frame_004.png",
+              "Balde_cheio_revisao/animations/Largando_o_balde/east/frame_005.png",
+              "Balde_cheio_revisao/animations/Largando_o_balde/east/frame_006.png",
+              "Balde_cheio_revisao/animations/Largando_o_balde/east/frame_007.png",
+              "Balde_cheio_revisao/animations/Largando_o_balde/east/frame_008.png"
+            ],
+            "south": [
+              "Balde_cheio_revisao/animations/Largando_o_balde/south/frame_000.png",
+              "Balde_cheio_revisao/animations/Largando_o_balde/south/frame_001.png",
+              "Balde_cheio_revisao/animations/Largando_o_balde/south/frame_002.png",
+              "Balde_cheio_revisao/animations/Largando_o_balde/south/frame_003.png",
+              "Balde_cheio_revisao/animations/Largando_o_balde/south/frame_004.png",
+              "Balde_cheio_revisao/animations/Largando_o_balde/south/frame_005.png",
+              "Balde_cheio_revisao/animations/Largando_o_balde/south/frame_006.png",
+              "Balde_cheio_revisao/animations/Largando_o_balde/south/frame_007.png",
+              "Balde_cheio_revisao/animations/Largando_o_balde/south/frame_008.png"
+            ],
+            "west": [
+              "Balde_cheio_revisao/animations/Largando_o_balde/west/frame_000.png",
+              "Balde_cheio_revisao/animations/Largando_o_balde/west/frame_001.png",
+              "Balde_cheio_revisao/animations/Largando_o_balde/west/frame_002.png",
+              "Balde_cheio_revisao/animations/Largando_o_balde/west/frame_003.png",
+              "Balde_cheio_revisao/animations/Largando_o_balde/west/frame_004.png",
+              "Balde_cheio_revisao/animations/Largando_o_balde/west/frame_005.png",
+              "Balde_cheio_revisao/animations/Largando_o_balde/west/frame_006.png",
+              "Balde_cheio_revisao/animations/Largando_o_balde/west/frame_007.png",
+              "Balde_cheio_revisao/animations/Largando_o_balde/west/frame_008.png"
+            ],
+            "north": [
+              "Balde_cheio_revisao/animations/Largando_o_balde/north/frame_000.png",
+              "Balde_cheio_revisao/animations/Largando_o_balde/north/frame_001.png",
+              "Balde_cheio_revisao/animations/Largando_o_balde/north/frame_002.png",
+              "Balde_cheio_revisao/animations/Largando_o_balde/north/frame_003.png",
+              "Balde_cheio_revisao/animations/Largando_o_balde/north/frame_004.png",
+              "Balde_cheio_revisao/animations/Largando_o_balde/north/frame_005.png",
+              "Balde_cheio_revisao/animations/Largando_o_balde/north/frame_006.png",
+              "Balde_cheio_revisao/animations/Largando_o_balde/north/frame_007.png",
+              "Balde_cheio_revisao/animations/Largando_o_balde/north/frame_008.png"
+            ]
+          },
+          "Andando_com_balde": {
+            "west": [
+              "Balde_cheio_revisao/animations/Andando_com_balde/west/frame_000.png",
+              "Balde_cheio_revisao/animations/Andando_com_balde/west/frame_001.png",
+              "Balde_cheio_revisao/animations/Andando_com_balde/west/frame_002.png",
+              "Balde_cheio_revisao/animations/Andando_com_balde/west/frame_003.png",
+              "Balde_cheio_revisao/animations/Andando_com_balde/west/frame_004.png",
+              "Balde_cheio_revisao/animations/Andando_com_balde/west/frame_005.png",
+              "Balde_cheio_revisao/animations/Andando_com_balde/west/frame_006.png",
+              "Balde_cheio_revisao/animations/Andando_com_balde/west/frame_007.png",
+              "Balde_cheio_revisao/animations/Andando_com_balde/west/frame_008.png"
+            ],
+            "east": [
+              "Balde_cheio_revisao/animations/Andando_com_balde/east/frame_000.png",
+              "Balde_cheio_revisao/animations/Andando_com_balde/east/frame_001.png",
+              "Balde_cheio_revisao/animations/Andando_com_balde/east/frame_002.png",
+              "Balde_cheio_revisao/animations/Andando_com_balde/east/frame_003.png",
+              "Balde_cheio_revisao/animations/Andando_com_balde/east/frame_004.png",
+              "Balde_cheio_revisao/animations/Andando_com_balde/east/frame_005.png",
+              "Balde_cheio_revisao/animations/Andando_com_balde/east/frame_006.png",
+              "Balde_cheio_revisao/animations/Andando_com_balde/east/frame_007.png",
+              "Balde_cheio_revisao/animations/Andando_com_balde/east/frame_008.png"
+            ],
+            "north": [
+              "Balde_cheio_revisao/animations/Andando_com_balde/north/frame_000.png",
+              "Balde_cheio_revisao/animations/Andando_com_balde/north/frame_001.png",
+              "Balde_cheio_revisao/animations/Andando_com_balde/north/frame_002.png",
+              "Balde_cheio_revisao/animations/Andando_com_balde/north/frame_003.png",
+              "Balde_cheio_revisao/animations/Andando_com_balde/north/frame_004.png",
+              "Balde_cheio_revisao/animations/Andando_com_balde/north/frame_005.png",
+              "Balde_cheio_revisao/animations/Andando_com_balde/north/frame_006.png",
+              "Balde_cheio_revisao/animations/Andando_com_balde/north/frame_007.png",
+              "Balde_cheio_revisao/animations/Andando_com_balde/north/frame_008.png"
+            ],
+            "south": [
+              "Balde_cheio_revisao/animations/Andando_com_balde/south/frame_000.png",
+              "Balde_cheio_revisao/animations/Andando_com_balde/south/frame_001.png",
+              "Balde_cheio_revisao/animations/Andando_com_balde/south/frame_002.png",
+              "Balde_cheio_revisao/animations/Andando_com_balde/south/frame_003.png",
+              "Balde_cheio_revisao/animations/Andando_com_balde/south/frame_004.png",
+              "Balde_cheio_revisao/animations/Andando_com_balde/south/frame_005.png",
+              "Balde_cheio_revisao/animations/Andando_com_balde/south/frame_006.png",
+              "Balde_cheio_revisao/animations/Andando_com_balde/south/frame_007.png",
+              "Balde_cheio_revisao/animations/Andando_com_balde/south/frame_008.png"
+            ]
+          },
+          "Travado_com_balde": {
+            "west": [
+              "Balde_cheio_revisao/animations/Travado_com_balde/west/frame_000.png",
+              "Balde_cheio_revisao/animations/Travado_com_balde/west/frame_001.png",
+              "Balde_cheio_revisao/animations/Travado_com_balde/west/frame_002.png",
+              "Balde_cheio_revisao/animations/Travado_com_balde/west/frame_003.png",
+              "Balde_cheio_revisao/animations/Travado_com_balde/west/frame_004.png",
+              "Balde_cheio_revisao/animations/Travado_com_balde/west/frame_005.png",
+              "Balde_cheio_revisao/animations/Travado_com_balde/west/frame_006.png",
+              "Balde_cheio_revisao/animations/Travado_com_balde/west/frame_007.png",
+              "Balde_cheio_revisao/animations/Travado_com_balde/west/frame_008.png"
+            ],
+            "north": [
+              "Balde_cheio_revisao/animations/Travado_com_balde/north/frame_000.png",
+              "Balde_cheio_revisao/animations/Travado_com_balde/north/frame_001.png",
+              "Balde_cheio_revisao/animations/Travado_com_balde/north/frame_002.png",
+              "Balde_cheio_revisao/animations/Travado_com_balde/north/frame_003.png",
+              "Balde_cheio_revisao/animations/Travado_com_balde/north/frame_004.png",
+              "Balde_cheio_revisao/animations/Travado_com_balde/north/frame_005.png",
+              "Balde_cheio_revisao/animations/Travado_com_balde/north/frame_006.png",
+              "Balde_cheio_revisao/animations/Travado_com_balde/north/frame_007.png",
+              "Balde_cheio_revisao/animations/Travado_com_balde/north/frame_008.png"
+            ],
+            "east": [
+              "Balde_cheio_revisao/animations/Travado_com_balde/east/frame_000.png",
+              "Balde_cheio_revisao/animations/Travado_com_balde/east/frame_001.png",
+              "Balde_cheio_revisao/animations/Travado_com_balde/east/frame_002.png",
+              "Balde_cheio_revisao/animations/Travado_com_balde/east/frame_003.png",
+              "Balde_cheio_revisao/animations/Travado_com_balde/east/frame_004.png",
+              "Balde_cheio_revisao/animations/Travado_com_balde/east/frame_005.png",
+              "Balde_cheio_revisao/animations/Travado_com_balde/east/frame_006.png",
+              "Balde_cheio_revisao/animations/Travado_com_balde/east/frame_007.png",
+              "Balde_cheio_revisao/animations/Travado_com_balde/east/frame_008.png"
+            ],
+            "south": [
+              "Balde_cheio_revisao/animations/Travado_com_balde/south/frame_000.png",
+              "Balde_cheio_revisao/animations/Travado_com_balde/south/frame_001.png",
+              "Balde_cheio_revisao/animations/Travado_com_balde/south/frame_002.png",
+              "Balde_cheio_revisao/animations/Travado_com_balde/south/frame_003.png",
+              "Balde_cheio_revisao/animations/Travado_com_balde/south/frame_004.png",
+              "Balde_cheio_revisao/animations/Travado_com_balde/south/frame_005.png",
+              "Balde_cheio_revisao/animations/Travado_com_balde/south/frame_006.png",
+              "Balde_cheio_revisao/animations/Travado_com_balde/south/frame_007.png",
+              "Balde_cheio_revisao/animations/Travado_com_balde/south/frame_008.png"
+            ]
+          },
+          "Parado_com_balde": {
+            "south": [
+              "Balde_cheio_revisao/animations/Parado_com_balde/south/frame_000.png",
+              "Balde_cheio_revisao/animations/Parado_com_balde/south/frame_001.png",
+              "Balde_cheio_revisao/animations/Parado_com_balde/south/frame_002.png",
+              "Balde_cheio_revisao/animations/Parado_com_balde/south/frame_003.png",
+              "Balde_cheio_revisao/animations/Parado_com_balde/south/frame_004.png",
+              "Balde_cheio_revisao/animations/Parado_com_balde/south/frame_005.png",
+              "Balde_cheio_revisao/animations/Parado_com_balde/south/frame_006.png",
+              "Balde_cheio_revisao/animations/Parado_com_balde/south/frame_007.png",
+              "Balde_cheio_revisao/animations/Parado_com_balde/south/frame_008.png"
+            ],
+            "north": [
+              "Balde_cheio_revisao/animations/Parado_com_balde/north/frame_000.png",
+              "Balde_cheio_revisao/animations/Parado_com_balde/north/frame_001.png",
+              "Balde_cheio_revisao/animations/Parado_com_balde/north/frame_002.png",
+              "Balde_cheio_revisao/animations/Parado_com_balde/north/frame_003.png",
+              "Balde_cheio_revisao/animations/Parado_com_balde/north/frame_004.png",
+              "Balde_cheio_revisao/animations/Parado_com_balde/north/frame_005.png",
+              "Balde_cheio_revisao/animations/Parado_com_balde/north/frame_006.png",
+              "Balde_cheio_revisao/animations/Parado_com_balde/north/frame_007.png",
+              "Balde_cheio_revisao/animations/Parado_com_balde/north/frame_008.png"
+            ],
+            "east": [
+              "Balde_cheio_revisao/animations/Parado_com_balde/east/frame_000.png",
+              "Balde_cheio_revisao/animations/Parado_com_balde/east/frame_001.png",
+              "Balde_cheio_revisao/animations/Parado_com_balde/east/frame_002.png",
+              "Balde_cheio_revisao/animations/Parado_com_balde/east/frame_003.png",
+              "Balde_cheio_revisao/animations/Parado_com_balde/east/frame_004.png",
+              "Balde_cheio_revisao/animations/Parado_com_balde/east/frame_005.png",
+              "Balde_cheio_revisao/animations/Parado_com_balde/east/frame_006.png",
+              "Balde_cheio_revisao/animations/Parado_com_balde/east/frame_007.png",
+              "Balde_cheio_revisao/animations/Parado_com_balde/east/frame_008.png"
+            ],
+            "west": [
+              "Balde_cheio_revisao/animations/Parado_com_balde/west/frame_000.png",
+              "Balde_cheio_revisao/animations/Parado_com_balde/west/frame_001.png",
+              "Balde_cheio_revisao/animations/Parado_com_balde/west/frame_002.png",
+              "Balde_cheio_revisao/animations/Parado_com_balde/west/frame_003.png",
+              "Balde_cheio_revisao/animations/Parado_com_balde/west/frame_004.png",
+              "Balde_cheio_revisao/animations/Parado_com_balde/west/frame_005.png",
+              "Balde_cheio_revisao/animations/Parado_com_balde/west/frame_006.png",
+              "Balde_cheio_revisao/animations/Parado_com_balde/west/frame_007.png",
+              "Balde_cheio_revisao/animations/Parado_com_balde/west/frame_008.png"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "character": {
+        "id": "404affcd-c012-468c-a2de-b754860daaf1",
+        "name": "Balde_vazio_revisao",
+        "prompt": "Friendly handcrafted copper farm golem apprentice, full body standing facing viewer, cozy rustic farm game pixel art, high top-down camera. Retain the approved stone golem's gentle character and stocky proportions: low rounded dome head nestled between shoulders, little dark dot eyes, a tiny short straight HORIZONTAL mouth line, neutral calm gentle expression, NOT smiling, no curved mouth, no grin, no teeth. Chubby rounded barrel body, short thick arms, short legs, feet on the ground; warm copper with small rivets and subtle green patina at joints, one circular copper-colored core inset on chest with a dark ring, dark and unlit. Right hand grips a small wooden pail by its curved handle, the pail clearly visible beside its leg, open top showing a dark empty dry wooden bottom, with copper hoops. No clothes, no armor suit, no weapons, no spikes, no text. Variation: small handmade rivets.",
+        "size": {
+          "width": 64,
+          "height": 64
+        },
+        "template_id": "mannequin",
+        "directions": 8,
+        "view": "high top-down",
+        "created_at": "2026-12-09T01:25:36.150173+00:00"
+      },
+      "folder": "Balde_vazio_revisao",
+      "frames": {
+        "rotations": {
+          "south": "Balde_vazio_revisao/rotations/south.png",
+          "south-east": "Balde_vazio_revisao/rotations/south-east.png",
+          "east": "Balde_vazio_revisao/rotations/east.png",
+          "north-east": "Balde_vazio_revisao/rotations/north-east.png",
+          "north": "Balde_vazio_revisao/rotations/north.png",
+          "north-west": "Balde_vazio_revisao/rotations/north-west.png",
+          "west": "Balde_vazio_revisao/rotations/west.png",
+          "south-west": "Balde_vazio_revisao/rotations/south-west.png"
+        },
+        "animations": {
+          "Parado_com_balde_vazio": {
+            "west": [
+              "Balde_vazio_revisao/animations/Parado_com_balde_vazio/west/frame_000.png",
+              "Balde_vazio_revisao/animations/Parado_com_balde_vazio/west/frame_001.png",
+              "Balde_vazio_revisao/animations/Parado_com_balde_vazio/west/frame_002.png",
+              "Balde_vazio_revisao/animations/Parado_com_balde_vazio/west/frame_003.png",
+              "Balde_vazio_revisao/animations/Parado_com_balde_vazio/west/frame_004.png",
+              "Balde_vazio_revisao/animations/Parado_com_balde_vazio/west/frame_005.png",
+              "Balde_vazio_revisao/animations/Parado_com_balde_vazio/west/frame_006.png",
+              "Balde_vazio_revisao/animations/Parado_com_balde_vazio/west/frame_007.png",
+              "Balde_vazio_revisao/animations/Parado_com_balde_vazio/west/frame_008.png"
+            ],
+            "south": [
+              "Balde_vazio_revisao/animations/Parado_com_balde_vazio/south/frame_000.png",
+              "Balde_vazio_revisao/animations/Parado_com_balde_vazio/south/frame_001.png",
+              "Balde_vazio_revisao/animations/Parado_com_balde_vazio/south/frame_002.png",
+              "Balde_vazio_revisao/animations/Parado_com_balde_vazio/south/frame_003.png",
+              "Balde_vazio_revisao/animations/Parado_com_balde_vazio/south/frame_004.png",
+              "Balde_vazio_revisao/animations/Parado_com_balde_vazio/south/frame_005.png",
+              "Balde_vazio_revisao/animations/Parado_com_balde_vazio/south/frame_006.png",
+              "Balde_vazio_revisao/animations/Parado_com_balde_vazio/south/frame_007.png",
+              "Balde_vazio_revisao/animations/Parado_com_balde_vazio/south/frame_008.png"
+            ],
+            "north": [
+              "Balde_vazio_revisao/animations/Parado_com_balde_vazio/north/frame_000.png",
+              "Balde_vazio_revisao/animations/Parado_com_balde_vazio/north/frame_001.png",
+              "Balde_vazio_revisao/animations/Parado_com_balde_vazio/north/frame_002.png",
+              "Balde_vazio_revisao/animations/Parado_com_balde_vazio/north/frame_003.png",
+              "Balde_vazio_revisao/animations/Parado_com_balde_vazio/north/frame_004.png",
+              "Balde_vazio_revisao/animations/Parado_com_balde_vazio/north/frame_005.png",
+              "Balde_vazio_revisao/animations/Parado_com_balde_vazio/north/frame_006.png",
+              "Balde_vazio_revisao/animations/Parado_com_balde_vazio/north/frame_007.png",
+              "Balde_vazio_revisao/animations/Parado_com_balde_vazio/north/frame_008.png"
+            ],
+            "east": [
+              "Balde_vazio_revisao/animations/Parado_com_balde_vazio/east/frame_000.png",
+              "Balde_vazio_revisao/animations/Parado_com_balde_vazio/east/frame_001.png",
+              "Balde_vazio_revisao/animations/Parado_com_balde_vazio/east/frame_002.png",
+              "Balde_vazio_revisao/animations/Parado_com_balde_vazio/east/frame_003.png",
+              "Balde_vazio_revisao/animations/Parado_com_balde_vazio/east/frame_004.png",
+              "Balde_vazio_revisao/animations/Parado_com_balde_vazio/east/frame_005.png",
+              "Balde_vazio_revisao/animations/Parado_com_balde_vazio/east/frame_006.png",
+              "Balde_vazio_revisao/animations/Parado_com_balde_vazio/east/frame_007.png",
+              "Balde_vazio_revisao/animations/Parado_com_balde_vazio/east/frame_008.png"
+            ]
+          },
+          "Andando_com_balde_vazio": {
+            "south": [
+              "Balde_vazio_revisao/animations/Andando_com_balde_vazio/south/frame_000.png",
+              "Balde_vazio_revisao/animations/Andando_com_balde_vazio/south/frame_001.png",
+              "Balde_vazio_revisao/animations/Andando_com_balde_vazio/south/frame_002.png",
+              "Balde_vazio_revisao/animations/Andando_com_balde_vazio/south/frame_003.png",
+              "Balde_vazio_revisao/animations/Andando_com_balde_vazio/south/frame_004.png",
+              "Balde_vazio_revisao/animations/Andando_com_balde_vazio/south/frame_005.png",
+              "Balde_vazio_revisao/animations/Andando_com_balde_vazio/south/frame_006.png",
+              "Balde_vazio_revisao/animations/Andando_com_balde_vazio/south/frame_007.png",
+              "Balde_vazio_revisao/animations/Andando_com_balde_vazio/south/frame_008.png"
+            ],
+            "west": [
+              "Balde_vazio_revisao/animations/Andando_com_balde_vazio/west/frame_000.png",
+              "Balde_vazio_revisao/animations/Andando_com_balde_vazio/west/frame_001.png",
+              "Balde_vazio_revisao/animations/Andando_com_balde_vazio/west/frame_002.png",
+              "Balde_vazio_revisao/animations/Andando_com_balde_vazio/west/frame_003.png",
+              "Balde_vazio_revisao/animations/Andando_com_balde_vazio/west/frame_004.png",
+              "Balde_vazio_revisao/animations/Andando_com_balde_vazio/west/frame_005.png",
+              "Balde_vazio_revisao/animations/Andando_com_balde_vazio/west/frame_006.png",
+              "Balde_vazio_revisao/animations/Andando_com_balde_vazio/west/frame_007.png",
+              "Balde_vazio_revisao/animations/Andando_com_balde_vazio/west/frame_008.png"
+            ],
+            "east": [
+              "Balde_vazio_revisao/animations/Andando_com_balde_vazio/east/frame_000.png",
+              "Balde_vazio_revisao/animations/Andando_com_balde_vazio/east/frame_001.png",
+              "Balde_vazio_revisao/animations/Andando_com_balde_vazio/east/frame_002.png",
+              "Balde_vazio_revisao/animations/Andando_com_balde_vazio/east/frame_003.png",
+              "Balde_vazio_revisao/animations/Andando_com_balde_vazio/east/frame_004.png",
+              "Balde_vazio_revisao/animations/Andando_com_balde_vazio/east/frame_005.png",
+              "Balde_vazio_revisao/animations/Andando_com_balde_vazio/east/frame_006.png",
+              "Balde_vazio_revisao/animations/Andando_com_balde_vazio/east/frame_007.png",
+              "Balde_vazio_revisao/animations/Andando_com_balde_vazio/east/frame_008.png"
+            ],
+            "north": [
+              "Balde_vazio_revisao/animations/Andando_com_balde_vazio/north/frame_000.png",
+              "Balde_vazio_revisao/animations/Andando_com_balde_vazio/north/frame_001.png",
+              "Balde_vazio_revisao/animations/Andando_com_balde_vazio/north/frame_002.png",
+              "Balde_vazio_revisao/animations/Andando_com_balde_vazio/north/frame_003.png",
+              "Balde_vazio_revisao/animations/Andando_com_balde_vazio/north/frame_004.png",
+              "Balde_vazio_revisao/animations/Andando_com_balde_vazio/north/frame_005.png",
+              "Balde_vazio_revisao/animations/Andando_com_balde_vazio/north/frame_006.png",
+              "Balde_vazio_revisao/animations/Andando_com_balde_vazio/north/frame_007.png",
+              "Balde_vazio_revisao/animations/Andando_com_balde_vazio/north/frame_008.png"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "character": {
+        "id": "a5bcdf49-e3d9-4811-b62c-c5380d8d814a",
+        "name": "Dormindo_referencia",
+        "prompt": "Friendly handcrafted copper farm golem apprentice, full body standing facing viewer, cozy rustic farm game pixel art, high top-down camera. Retain the approved stone golem's gentle character and stocky proportions: low rounded dome head nestled between shoulders, little closed eyes, a tiny short straight HORIZONTAL mouth line, neutral calm gentle expression, NOT smiling, no curved mouth, no grin, no teeth. Chubby rounded barrel body, short thick arms, short legs, feet on the ground; warm copper with small rivets and subtle green patina at joints, one circular copper-colored core inset on chest with a dark ring, dark and unlit. No clothes, no armor suit, no weapons, no props or spikes, no text. Variation: small handmade rivets.",
+        "size": {
+          "width": 64,
+          "height": 64
+        },
+        "template_id": "mannequin",
+        "directions": 8,
+        "view": "high top-down",
+        "created_at": "2026-12-09T01:28:13.945774+00:00"
+      },
+      "folder": "Dormindo_referencia",
+      "frames": {
+        "rotations": {
+          "south": "Dormindo_referencia/rotations/south.png",
+          "south-east": "Dormindo_referencia/rotations/south-east.png",
+          "east": "Dormindo_referencia/rotations/east.png",
+          "north-east": "Dormindo_referencia/rotations/north-east.png",
+          "north": "Dormindo_referencia/rotations/north.png",
+          "north-west": "Dormindo_referencia/rotations/north-west.png",
+          "west": "Dormindo_referencia/rotations/west.png",
+          "south-west": "Dormindo_referencia/rotations/south-west.png"
+        },
+        "animations": {}
+      }
+    }
+  ],
+  "export_version": "3.1",
+  "export_date": "2026-12-09T01:34:49.189854"
+}

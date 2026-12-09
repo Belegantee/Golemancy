@@ -157,3 +157,5 @@ Transparent or flat light-gray background, no text.
 4. Depois, no Vertical Slice: o conceito da casa no ChatGPT, a casa de pedra, os outros tiers.
 
 Registre a origem de cada arte (gerada no PixelLab ou no ChatGPT, e corrigida à mão) para os créditos na página do mod (art bible 8.1).
+
+> Item 10: arte do cobre em andamento por GPT em `design/art/pixellab/golem-cobre/entrega/`; ainda precisa de correções e aprovação. Ferro e ouro seguem pendentes.
