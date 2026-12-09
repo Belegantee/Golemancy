@@ -31,3 +31,7 @@ O estado `Sentado_descansando` no PixelLab tem o ID `e4795358-a78a-4f8f-96a5-f6c
 ## Revisão do balde cheio (2026-12-09)
 
 As rotações norte, nordeste e oeste de `Balde_cheio_revisao` foram substituídas no PixelLab: norte e nordeste mostram o balde do lado esquerdo da imagem vista de costas; oeste mostra um balde e uma mão livre. As animações geradas antes dessa correção preservam os quadros antigos e precisam ser refeitas ou corrigidas e revisadas antes do uso. A visibilidade da água e a coerência do balde nas demais vistas ainda precisam de conferência.
+
+## Revisão das vistas de balde (2026-12-09)
+
+Corrigidas as rotações norte e nordeste de `Com_balde_vazio` e a rotação nordeste de `Com_balde`: o balde está no lado correspondente à mão usada na vista de frente. As imagens foram conferidas no PixelLab; as demais vistas e transições ainda exigem revisão.
