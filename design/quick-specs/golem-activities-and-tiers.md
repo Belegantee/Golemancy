@@ -119,6 +119,110 @@ A regra de ouro (pilar, decisão do usuário 2026-12-08): **a rede de passo esco
 - Os raios de visão repetem a tabela de `locomotion.md` (2, 3, 4, 6, 8).
 - **Aberto:** o portão novo é notado pelo Cobre em só ~55% das fazendas em 15 dias (visão 3 quase não o alcança); decidir se isso é o desejado ou se o Cobre deve estranhar também o que lembra do caminho. No duplo U sem ajuda, o Ouro e o Irídio ainda ficam um pouco abaixo do Ferro **no primeiro dia** (exploração).
 
+## Como cada golem faz cada coisa (decisões do usuário, 2026-12-08)
+
+### Água por tier: mãos no Pedra, balde do Cobre em diante
+
+| Tier | Carrega em | Regas por carga | Tiles por rega | Tiles por carga |
+|---|---|---|---|---|
+| Pedra | mãos em concha | 8 | 1 | 8 |
+| Cobre | balde | 11 | 3 | 33 |
+| Ferro | balde | 14 | 5 | 70 |
+| Ouro | balde | 17 | 9 | 153 |
+| Irídio | balde | 20 | 18 | 360 |
+
+- **Por que o balde chega no Cobre:** regar uma fileira de 3 com as mãos em concha não se lê; o balde é o que deixa a fileira acontecer, e o Pedra continua o único "desajeitado".
+- **Regas por carga:** a mesma proporção do regador vanilla (40, 55, 70, 85, 100 → 8, 11, 14, 17, 20), contada em regas e não em tiles. **A calibrar com a economia:** do Ouro em diante uma carga molha uma lavoura grande, e aí ele começa a competir com os aspersores.
+- **O balde mora na casinha** (usuário, 2026-12-08):
+  1. Quando vai regar, o golem busca o balde em casa, com a água que sobrou da última vez.
+  2. Carregar o balde é um **estado** (como o "com água" do Pedra), com o seu andar, o seu parado e o seu regar.
+  3. A água acabou: vai encher numa fonte.
+  4. **No meio do serviço, quando precisa das mãos** (colher, guardar no baú), deixa o balde no chão, na beira da lavoura, e pega de volta depois. Sem isso, o serviço "por lavoura" (abaixo) sempre perderia.
+  5. Terminou o serviço do dia: leva o balde de volta para casa; a água que sobrou fica nele.
+  6. Dia de chuva, ou nada para regar: o balde não sai de casa.
+- **O balde não derrama:** colher, sentar e pegar coisas não fazem perder a água. A regra de derramar (nota "Água nas mãos" acima) vale só para o Pedra.
+- **Arte:** o balde entra nas animações de cada tier, como um pedido de arte por tier: o estado **carregando o balde** (andar, parado, regar, encher), **largar e pegar o balde do chão** e o balde parado no chão. É uma exceção escrita no art bible (seção 5.1): balde é recipiente, não ferramenta.
+
+### Organizar o serviço: o Cobre percebe que dá para fazer melhor (usuário, 2026-12-08)
+
+O Pedra copia você até no picotado (pega água, rega 3, joga a água fora, colhe 2, pega água de novo). Do Cobre em diante, o golem **mede** o próprio serviço e descobre sozinho um jeito melhor. É o Pilar 1, "começa em mim, cresce sozinho". A rede continua escolhendo cada planta e cada passo; o que muda é só a **agenda** do dia (qual atividade e qual lavoura vêm antes).
+
+**Os três jeitos:**
+
+| Jeito | Como é | Quando costuma ganhar |
+|---|---|---|
+| O seu | Do jeito que você ensinou, até o picotado | Quando você ensinou bem |
+| Por atividade | Colhe tudo da fazenda, depois rega tudo (ou o contrário) | Lavouras perto umas das outras |
+| Por lavoura | Termina uma lavoura inteira, depois vai para a próxima | Lavouras longe umas das outras |
+
+- **A ordem dentro do bloco vem de você:** se você costuma começar colhendo, ele colhe primeiro.
+- **Lavoura:** um grupo de terra arada colada, aceitando uma casa de folga. O jogo diz qual tile é terra arada, então ele separa as lavouras sozinho, de qualquer formato.
+- **Encher o balde e guardar no baú fazem parte do bloco;** não contam como troca.
+
+**Como ele percebe:**
+1. **Copia** o seu jeito e mede cada dia: passos andados, idas para encher, idas em casa e a hora em que terminou.
+2. **Estranha** quando nota trocas de atividade custando caminhada em dias suficientes (Cobre 4, Ferro 3, Ouro 2, Irídio 1, como o "portão estranho"; a calibrar). No fim do dia, um balão de "pensando".
+3. **Experimenta** um jeito por dia.
+4. **Fica com o mais barato.** Se o vencedor não é o seu: balão "aprendeu" e a mensagem "<nome> descobriu um jeito melhor: …" (i18n). Se o seu era o melhor, volta para ele e esquece a ideia.
+- **Uma lição nova sua reabre a comparação:** ele dá um dia ao seu jeito novo e compara de novo. Não fica teimoso.
+- **Uma medição que não serve** (chuva, dia de festival, lavoura mudou no meio) não conta.
+- **Teste antes do mod (pendente):** no simulador de tiers, três fazendas: o professor bagunceiro, duas lavouras longe e duas lavouras perto. Esperado: melhora na primeira; nas outras, fica com o jeito que for mais barato ali.
+
+### Corpo-ferramenta: tudo com as mãos e o punho
+
+O golem nunca segura ferramenta (concept, "Corpo-ferramenta"; art bible: "ele despeja água das mãos em concha, bate com o punho, cava com as mãos").
+
+| Atividade | Como faz | Tier |
+|---|---|---|
+| A1 Regar | mãos em concha (Pedra), balde (Cobre em diante) | todos |
+| A2 Colher | arranca com as mãos; no Ouro e no Irídio passa o braço e pega algumas plantas a mais em volta (como as foices de ouro e de irídio, seção "Eficiência") | todos |
+| A4 Galhos, ervas e pedrinhas (lazer) | soco e puxão | todos |
+| A5 Arar | cava com as mãos (área da enxada do nível) | Cobre em diante |
+| A6 Plantar | enfia a semente com os dedos | Cobre em diante |
+| A9 Pedras e obstáculos | soco até quebrar | Ferro em diante |
+| A10 Árvores | soco no tronco até cair | Ferro em diante |
+| A14, A15 Minerar | soco nas pedras da mina | Ferro em diante seguindo você; Irídio sozinho |
+| A11, A12 Animais e máquinas | mãos | Ouro em diante |
+| A13 Pescar | mergulha e pega com as mãos (seção "Pesca" abaixo) | Ouro em diante |
+
+**Dureza: segue as ferramentas do jogo** (conferido em `ResourceClump.performToolAction`, Stardew 1.6.15, 2026-12-08):
+
+| Obstáculo | O jogo exige | Golem |
+|---|---|---|
+| Galhos, ervas, pedrinhas | qualquer ferramenta | Pedra (lazer) |
+| Toco grande (600) | machado de cobre (nível 1) | Ferro (a família "força" começa nele) |
+| Tronco grande (602) | machado de aço (nível 2) | Ferro |
+| Pedregulho (672) | picareta de aço (nível 2) | Ferro |
+| Meteorito (622) | picareta de ouro (nível 3) | Ouro |
+| Pedras mais duras da mina | — | Irídio |
+
+- **Golpes:** cada golpe do jogo tira `nível + 1` da vida do obstáculo (básico 1 a irídio 5). O golem usa a mesma conta com o nível do tier (Pedra 1, Cobre 2, Ferro 3, Ouro 4, Irídio 5): socos = vida do obstáculo ÷ (nível + 1). A vida de cada obstáculo: conferir no código antes do GDD.
+- Continua valendo: cada tier faz melhor tudo o que o anterior fazia.
+
+### Pesca (A13, Ouro): mergulho, fundo e minijogo aprendido
+
+**Mergulho, nunca nadar.** O golem de pedra afunda. Ele vai até a beira, pula (respingo), "anda no fundo" alguns tiles e volta com o peixe na mão, ou de mãos vazias e com o balão triste. **Para o jogo ele continua parado na beira:** só o desenho passeia pela água, então não há como ele se perder no mar.
+
+- **Como aparece no fundo:** o próprio golem, com o ciclo de andar mais lento, tingido de azul e meio apagado, desenhado **entre o chão do lago e a "pele" da água** (a camada animada da superfície), para tremer junto com a água. Conferir no código em que etapa do desenho a água entra (SMAPI `RenderingStep`/`RenderedStep`). **Plano B,** se ficar ruim: a sombra escura do golem andando no fundo e anéis fracos e lentos na superfície.
+- **Sem bolhas próprias:** bolhas, no jogo, são o ponto de pesca (`GameLocation.fishSplashPoint`); usá-las confundiria o jogador.
+- **O caminho no fundo** só passa por tiles de água pescáveis (`isTileFishable`, que respeita `NoFishing`), a poucos tiles da beira. Quanto mais longe da terra (`FishingRod.distanceToLand`), melhor o peixe, como no jogo; um golem mais experiente vai mais fundo.
+- **Aprende os pontos de bolhas:** se o golem viu você pescar nas bolhas do jogo, aprende que ali é bom e mergulha ali; quem nunca viu mergulha em qualquer lugar (pilar "ensinado por mim").
+- **O peixe segue o lugar e a estação,** pelos dados de peixe do próprio mapa (mapas de outros mods trazem os seus).
+
+**Onde ele pode pular (detecção pelo mapa, conferida nos mapas `Beach` e `Mountain` em 2026-12-08):**
+- **É água:** a camada `Back` tem a propriedade `Water` **e** o tile não dá para andar. As pontes sobre a água da montanha continuam com `Water`, mas são andáveis.
+- **De onde ele pula:** de um tile de terra cujo `Type` é `Dirt` (terra e areia), `Grass` ou `Stone`, colado na água.
+- **Píer e ponte:** o `Type` é `Wood`. Na praia, as 338 casas de madeira são todas píer ou ponte, inclusive a frente larga da peixaria. **Do píer ele também mergulha** (é o jeito de pescar no mar fundo), mas o ponto de saída e de volta é a beirada do píer.
+- **A ilhazinha do lago da montanha** é `Grass`: terra firme, alcançável pela ponte.
+- **Mapas editados:** quem usa os tilesets do jogo herda `Type` e `Water` sozinho. **Tile sem `Type`:** na dúvida ele não pula e pesca da beirada, com o braço.
+- **Onde ele pesca de verdade:** até o Ouro, só na fazenda (lago, rio da Fazenda Ribeirinha, mar da Fazenda da Praia). Praia da cidade e outros lugares só com o Irídio, que sai sozinho.
+
+**Minijogo aprendido.** A rede do golem escolhe cada instante da barrinha, como escolhe cada passo.
+1. **Aula:** quando você pesca com o golem perto, o mod lê o minijogo do jogo (`BobberBar` tem os campos públicos `bobberPosition`, `bobberInBar`, `buttonPressed`, `difficulty` e `motionType`) e guarda o que você fez a cada instante (segurar ou soltar).
+2. **Jogo do golem:** no fundo, ele joga uma versão simulada da barrinha, com a nossa recriação da física, e a rede decide segurar ou soltar. Peixe difícil continua difícil.
+3. **Animação:** falhou = o peixe escorrega, ele olha as mãos vazias; conseguiu = sobe com o peixe acima da cabeça. Novato segura a antecipação e erra; mestre agarra rápido. Opcional: uma barrinha pequena em cima dele quando você está perto.
+- **Risco a testar no simulador antes do Ouro:** uma rede pequena aprende a barrinha com 5 a 10 pescarias suas?
+
 ## O que o contrato do cérebro precisa reservar desde o MVP
 
 Para não invalidar cérebros salvos quando um tier novo chegar, o layout de features e os tipos de ação de **todas** as atividades acima entram reservados já no MVP (zerados até serem liberados):

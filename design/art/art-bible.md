@@ -319,6 +319,7 @@ Princípio: **o estado do núcleo nunca depende do matiz.** Ele se lê por valor
 - **Jogador:** o fazendeiro vanilla, sem alteração. O mod nunca redesenha o jogador; o golem é que se define em relação a ele (Seção 3.2).
 - **O golem:** arquétipo do **aprendiz de ofício**. Não é servo nem máquina: é alguém que está aprendendo com você. Tudo no desenho deve permitir ler "ainda aprendendo" ou "já domina" (Princípio 1) e nunca "pronto para lutar" (Princípio 3). *Pilares 1 e 2.*
 - **Teste:** quando um traço for ambíguo entre "ferramenta" e "aprendiz" (um braço em forma de regador, por exemplo), escolha o aprendiz. O golem *é* todas as ferramentas, mas por gesto, não por anatomia: ele despeja água das mãos em concha, bate com o punho, cava com as mãos. Sem membros em forma de ferramenta e sem ferramenta na mão. *Pilar 4: magia, não tecnologia.*
+  - **Exceção, o balde (usuário, 2026-12-04 e 2026-12-08):** do Cobre em diante o golem carrega a água num **balde**. Balde é recipiente, não ferramenta: ele continua despejando com o gesto, e não existe regador. O Pedra segue com as mãos em concha. Detalhes em `design/quick-specs/golem-activities-and-tiers.md` ("Água por tier").
 
 ### 5.2 Distinguir figuras de relance
 

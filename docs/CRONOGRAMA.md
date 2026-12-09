@@ -54,6 +54,7 @@ Protótipo descartável: [`prototypes/golemancy-golem-aprendiz-stardew-2026-12-0
 | 1.21 | Obstáculo em L: o golem de pedra empaca e chama; você anda com ele no Seguir e ele guarda o caminho inteiro como trilha (balão "aprendeu" ao usar sozinho); regras validadas no simulador (2026-12-08) | ✅ no jogo (2026-12-08): tenta 2 vezes tateando a cerca só um pouco (12 passos), depois pede ajuda com diálogo e marca do destino; a lição termina quando você pisa no quadrado; testado, achou sozinho um portão a 1 casa | Claude | `ModEntry.cs` (`TryAgain`, `FeelAim`, `AskForHelp`, `TrackHelpWalk`), commits 85f3b45 e 45114db |
 | 1.22 | Aba dos golens no menu do jogo, igual à aba dos animais: um cartão por golem (2026-12-08) | ⬜ bem para depois: quando todos os golens estiverem prontos (Christian); pode virar a porta de entrada do painel por golem (Marco 2, 2.10–2.11) | livre | — |
 | 1.23 | Guardar como trilha também o caminho do "Me siga" comum (hoje só depois de um pedido de ajuda) (2026-12-08) | ⬜ próximo | Claude | `ModEntry.cs` (`TrackHelpWalk`) |
+| 1.24 | Golem de cobre no protótipo: balde, arar, plantar e organizar o serviço (2026-12-08) | ⬜ próximo, depois do 1.23 | Claude | `design/quick-specs/golem-activities-and-tiers.md` |
 
 ## Marco 2: Design do MVP fechado 🟡
 
@@ -69,6 +70,7 @@ Protótipo descartável: [`prototypes/golemancy-golem-aprendiz-stardew-2026-12-0
 | 2.8 | Aprendizado e harness (18, 19) | 🟡 proposta e ensaio offline prontos; falta revisar a proposta (e dar a ela as 8 seções de GDD) | Codex | [Proposta](../design/gdd/learning-pipeline.md) e [prova](../prototypes/golemancy-navegacao-exploracao-2026-12-06/comparacao-pareada/README.md) |
 | 2.8a | Testar alcance e precisão de setas nos cinco tiers (2026-12-07) | ✅ ensaio offline encerrado | Codex | [Resultados](../prototypes/golemancy-navegacao-exploracao-2026-12-06/setas-por-tier/README.md) |
 | 2.8b | Progressão por tier: atividades com a área das ferramentas do jogo; andar com memória e visão crescendo (2026-12-08) | 🟡 direção decidida; andar validado no simulador `prototypes/golemancy-progressao-tiers-2026-12-08/` (falta revisão); valores das ferramentas conferidos no código do jogo (2026-12-08) | Claude | `design/quick-specs/golem-activities-and-tiers.md` (Progressão) |
+| 2.8c | Como cada golem faz cada coisa: água por tier (balde do Cobre em diante), corpo-ferramenta, dureza, pesca com mergulho e minijogo aprendido, e o Cobre organizando o serviço (2026-12-08) | 🟡 direção decidida e anotada; falta o ensaio no simulador do "Cobre organiza o serviço" (professor bagunceiro, lavouras longe e perto) e, antes do Ouro, o da rede aprendendo a barrinha da pesca | Claude | `design/quick-specs/golem-activities-and-tiers.md` ("Como cada golem faz cada coisa") |
 | 2.9 | Área de trabalho (8, 20, 21) | ⬜ | livre | `design/gdd/work-area.md` |
 | 2.10 | Expressão, animação, travado e diálogo do golem (22 a 25) | ⬜ | livre | `design/gdd/golem-feedback.md` |
 | 2.11 | Inspetor do cérebro (26) | ⬜ | livre | `design/quick-specs/brain-inspector.md` |
