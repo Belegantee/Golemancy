@@ -55,6 +55,7 @@ Protótipo descartável: [`prototypes/golemancy-golem-aprendiz-stardew-2026-12-0
 | 1.22 | Aba dos golens no menu do jogo, igual à aba dos animais: um cartão por golem (2026-12-08) | ⬜ bem para depois: quando todos os golens estiverem prontos (Christian); pode virar a porta de entrada do painel por golem (Marco 2, 2.10–2.11) | livre | — |
 | 1.23 | Guardar como trilha também o caminho do "Me siga" comum (hoje só depois de um pedido de ajuda) (2026-12-08) | ⬜ próximo | Claude | `ModEntry.cs` (`TrackHelpWalk`) |
 | 1.24 | Golem de cobre no protótipo: balde, arar, plantar e organizar o serviço (2026-12-08) | ⬜ próximo, depois do 1.23 | Claude | `design/quick-specs/golem-activities-and-tiers.md` |
+| 1.25 | Animações do golem de cobre no PixelLab: 4 estados (sem balde, com balde, balde vazio, carregando), 22 animações e o balde no chão; fazer todas sem perguntar no meio (Christian, 2026-12-08) | ⬜ pedido pronto | GPT | [Pedido](../design/art/pedidos/golem-cobre-animacoes.md) → `design/art/pixellab/golem-cobre/entrega/` |
 
 ## Marco 2: Design do MVP fechado 🟡
 
