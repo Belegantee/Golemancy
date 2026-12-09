@@ -27,3 +27,7 @@ Nenhuma direção foi espelhada. `Sentando_para_sul` começa nas quatro direçõ
 ## Estado sentado (2026-12-08)
 
 O estado `Sentado_descansando` no PixelLab tem o ID `e4795358-a78a-4f8f-96a5-f6ce026a9d18`. Sua vista sul é a pose de referência para sentar e levantar. A animação `Levantando_do_estado` está nesse estado; as novas tentativas de sentar ficam nas pastas `Idle/animations/Sentando_estado_*`. O último quadro dessas tentativas usa a imagem sul do estado, sobre tela transparente sem redução; verificar o ajuste de origem, pois as telas têm tamanhos diferentes. As novas tentativas ainda precisam de revisão de movimento nas quatro direções e no jogo. O metadata.json é da exportação anterior e não inclui estas adições.
+
+## Revisão do balde cheio (2026-12-09)
+
+As rotações norte, nordeste e oeste de `Balde_cheio_revisao` foram substituídas no PixelLab: norte e nordeste mostram o balde do lado esquerdo da imagem vista de costas; oeste mostra um balde e uma mão livre. As animações geradas antes dessa correção preservam os quadros antigos e precisam ser refeitas ou corrigidas e revisadas antes do uso. A visibilidade da água e a coerência do balde nas demais vistas ainda precisam de conferência.
