@@ -16,7 +16,7 @@ Nenhuma direção foi espelhada. `Sentando_para_sul` começa nas quatro direçõ
 ## Verificações pendentes
 
 - `Deitando_para_dormir` não deita: refazer. A pose experimental de dormir também não ficou deitada.
-- Na transição de sentar vista do norte, a virada deforma o corpo; revisar e corrigir as quatro direções.
+- A vista norte de `Sentando_para_sul` foi refeita no PixelLab: o golem gira pelo perfil antes de sentar. Conferir a transição em jogo e revisar as demais direções.
 - Na prévia sul de `Regando_com_balde`, a água aparece como manchas brancas, sem arco legível; refazer e conferir as demais direções.
 - Conferir se o núcleo permanece coerente em todos os quadros, e se há ferramentas ou cores indevidas. Conferir ações, baldes, continuidade das transições, escala e ritmo no jogo.
 - Os estados de balde e carga são gerações independentes. Verificar semelhança do personagem e do balde entre todos os quadros, especialmente cheio e vazio.
