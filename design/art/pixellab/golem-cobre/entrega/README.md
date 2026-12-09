@@ -23,3 +23,7 @@ Nenhuma direção foi espelhada. `Sentando_para_sul` começa nas quatro direçõ
 - A folha de contato usa o Pedra parado para todos os itens, pois nem todas as ações existem nele; não é uma comparação de movimentos equivalentes.
 - Medição inicial de Idle/Parado, primeiro quadro, último pixel opaco (linha começando em zero): rotação 64×64 sul 57, leste 58, norte 56, oeste 58; animação 76×76 sul 63, leste 64, norte 62, oeste 64. A detecção inclui eventual sombra e ainda precisa de conferência visual; os pés não foram alinhados. Outras animações têm telas de tamanhos diferentes, inclusive 84×84, 88×76 e 92×76.
 - Não houve teste no jogo, nem conferência completa de todos os quadros ou aprovação do Christian. O trabalho continua pendente; não usar esta pasta como arte final.
+
+## Estado sentado (2026-12-08)
+
+O estado `Sentado_descansando` no PixelLab tem o ID `e4795358-a78a-4f8f-96a5-f6ce026a9d18`. Sua vista sul é a pose de referência para sentar e levantar. A animação `Levantando_do_estado` está nesse estado; as novas tentativas de sentar ficam nas pastas `Idle/animations/Sentando_estado_*`. O último quadro dessas tentativas usa a imagem sul do estado, sobre tela transparente sem redução; verificar o ajuste de origem, pois as telas têm tamanhos diferentes. As novas tentativas ainda precisam de revisão de movimento nas quatro direções e no jogo. O metadata.json é da exportação anterior e não inclui estas adições.
