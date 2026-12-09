@@ -35,3 +35,7 @@ As rotações norte, nordeste e oeste de `Balde_cheio_revisao` foram substituíd
 ## Revisão das vistas de balde (2026-12-09)
 
 Corrigidas as rotações norte e nordeste de `Com_balde_vazio` e a rotação nordeste de `Com_balde`: o balde está no lado correspondente à mão usada na vista de frente. As imagens foram conferidas no PixelLab; as demais vistas e transições ainda exigem revisão.
+
+## Enchendo o balde (2026-12-09)
+
+Tentativa `Com_balde_vazio/animations/Enchendo_balde_para_cheio_17_quadros` usa o estado vazio como início e `Balde_cheio_revisao` como referência final, com 17 quadros por direção. Sul, leste e norte mostram o movimento completo; a vista oeste ainda tem uma poça grande e deformação no braço. O último quadro gerado é aproximado, não uma cópia garantida do estado cheio; conferir alinhamento e corrigir antes de integrar. O metadata.json não inclui esta tentativa. A exportação antiga de enchimento em `Balde_cheio_revisao` não é a referência para a transição.
