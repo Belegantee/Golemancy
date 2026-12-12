@@ -38,5 +38,15 @@
   "help.text": "{{name}} está perdido e precisa de ajuda para encontrar o caminho.",
   "help.follow": "Me siga, vou te mostrar o caminho.",
   "help.later": "Agora não.",
-  "help.learned": "{{name}} aprendeu o caminho."
+  "help.learned": "{{name}} aprendeu o caminho.",
+  "plot.hud": "{{name}} teve uma ideia. Vá falar com ele.",
+  "plot.text": "{{name}} aponta para o chão marcado de verde. Tem {{count}} sementes de {{seed}} paradas no baú e nenhum lugar arado para elas. Posso plantar aqui?",
+  "plot.yes": "Pode plantar aí.",
+  "plot.move": "Quero escolher outro lugar.",
+  "plot.no": "Aí não.",
+  "plot.later": "Agora não.",
+  "plot.ok": "{{name}} vai arar e plantar os {{tiles}} quadrados, e cuidar como cuida das suas lavouras.",
+  "plot.ok.short": "{{name}} vai arar os {{tiles}} quadrados, mas só tem semente para {{seeds}}. O resto fica arado, esperando semente.",
+  "plot.edit.done": "Pronto, é aqui",
+  "plot.edit.hint": "Clique e arraste para marcar onde {{name}} vai arar e plantar: {{tiles}} quadrados, {{seeds}} sementes. Em vermelho: sem semente (ele ara mesmo assim)."
 }

@@ -14,7 +14,12 @@ using System.Diagnostics;
 
 namespace GolemancyWalkSpike
 {
-    public enum Tl { Grass, Path, Crop, Block, Water }
+    /// <summary>
+    /// What a tile is, as the golem sees it (2026-12-10: it tells apart what is around it). Debris = something it can clear
+    /// itself right now (weeds, twig, small stone; more by tier): walkable, at the cost of clearing it. Fence = built by the
+    /// player, never touched. Hard = trees, stumps, boulders: not for its hands yet. Block = anything else in the way.
+    /// </summary>
+    public enum Tl { Grass, Path, Crop, Block, Water, Debris, Fence, Hard }
     public readonly record struct P(int X, int Y);
 
     public sealed class Map
@@ -23,7 +28,7 @@ namespace GolemancyWalkSpike
         public readonly Tl[,] T = new Tl[W, H];
         public readonly List<P> Pois = new();
         public bool In(int x, int y) => x >= 0 && y >= 0 && x < W && y < H;
-        public bool Pass(int x, int y) => this.In(x, y) && this.T[x, y] <= Tl.Crop;
+        public bool Pass(int x, int y) => this.In(x, y) && (this.T[x, y] <= Tl.Crop || this.T[x, y] == Tl.Debris);
         public bool Pass(P p) => this.Pass(p.X, p.Y);
 
         public static Map Gen(Random r, double clutter = 1.0)
@@ -53,7 +58,7 @@ namespace GolemancyWalkSpike
                 {
                     if (i == gap1 || i == gap2) continue;
                     int x = horiz ? fx + i : fx, y = horiz ? fy : fy + i;
-                    if (m.T[x, y] != Tl.Water) m.T[x, y] = Tl.Block;
+                    if (m.T[x, y] != Tl.Water) m.T[x, y] = Tl.Fence;
                 }
             }
             // rock and tree clusters
@@ -64,7 +69,18 @@ namespace GolemancyWalkSpike
                 for (int i = 0; i < n; i++)
                 {
                     int x = Math.Clamp(bx + r.Next(-1, 2), 0, W - 1), y = Math.Clamp(by + r.Next(-1, 2), 0, H - 1);
-                    if (m.T[x, y] == Tl.Grass) m.T[x, y] = Tl.Block;
+                    if (m.T[x, y] == Tl.Grass) m.T[x, y] = Tl.Hard;
+                }
+            }
+            // debris the golem can clear on its way (weeds, twigs, small stones), alone and in small patches
+            int litter = (int)(r.Next(4, 12) * clutter);
+            for (int b = 0; b < litter; b++)
+            {
+                int bx = r.Next(W), by = r.Next(H), n = r.Next(1, 4);
+                for (int i = 0; i < n; i++)
+                {
+                    int x = Math.Clamp(bx + r.Next(-1, 2), 0, W - 1), y = Math.Clamp(by + r.Next(-1, 2), 0, H - 1);
+                    if (m.T[x, y] == Tl.Grass) m.T[x, y] = Tl.Debris;
                 }
             }
             // points of interest the player walks between (all in the largest connected region)
@@ -120,7 +136,11 @@ namespace GolemancyWalkSpike
             return d;
         }
 
-        public static double Enter(Map m, P p, bool style) => !style ? 1.0 : m.T[p.X, p.Y] switch { Tl.Path => 1.0, Tl.Crop => 4.0, _ => 1.6 };
+        /// <summary>Clearing a tile on the way costs about as much as this many steps (stop, the gesture, go on).</summary>
+        public const double DebrisCost = 3.0;
+
+        public static double Enter(Map m, P p, bool style) =>
+            (!style ? 1.0 : m.T[p.X, p.Y] switch { Tl.Path => 1.0, Tl.Crop => 4.0, _ => 1.6 }) + (m.T[p.X, p.Y] == Tl.Debris ? DebrisCost : 0);
 
         /// <summary>Teacher: indices (0..3 = moves, 4 = stay) that are optimal from p.</summary>
         public static List<int> Best(Map m, double[,] ctg, P p, bool style, bool stayHere)
@@ -148,7 +168,7 @@ namespace GolemancyWalkSpike
 
     public static class Senses
     {
-        public const int F = 19;
+        public const int F = 21;
 
         /// <summary>Shortest-path distances inside the vision window only (the golem's "eyes").</summary>
         public static int[,] Vision(Map m, P at, P target, int r, int? stopRange = null)
@@ -231,6 +251,11 @@ namespace GolemancyWalkSpike
                 f[16] = blocked / 4f;
                 f[17] = playerHeading >= 0 && i == playerHeading ? 1 : 0;
                 f[18] = playerHeading >= 0 && i < 4 && i == (playerHeading + 2) % 4 ? 1 : 0;
+                // what is there (2026-12-10): stepping here means clearing it first; and how much clearable debris is around
+                f[19] = i < 4 && m.T[n.X, n.Y] == Tl.Debris ? 1 : 0;
+                int litter = 0;
+                foreach (P mv in Nav.Moves) { int ax = n.X + mv.X, ay = n.Y + mv.Y; if (m.In(ax, ay) && m.T[ax, ay] == Tl.Debris) litter++; }
+                f[20] = litter / 4f;
                 idx.Add(i); xs.Add(f);
             }
             return (idx, xs);

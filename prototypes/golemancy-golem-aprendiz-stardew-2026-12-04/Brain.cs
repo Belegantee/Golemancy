@@ -10,7 +10,8 @@ using Microsoft.Xna.Framework;
 
 namespace GolemancyApprentice
 {
-    internal enum Act { Water, Harvest, Clear, Refill, Store }
+    // Till, Plant and Forage come with the copper tier (quick spec golem-activities-and-tiers, A5 to A7)
+    internal enum Act { Water, Harvest, Clear, Refill, Store, Till, Plant, Forage }
 
     /// <summary>A candidate action. Tile is the crop, the debris, the water tile or the chest.</summary>
     internal sealed record Cand(Act Act, Point Tile, bool Dry, bool Ready);
@@ -25,13 +26,15 @@ namespace GolemancyApprentice
         public int TimeOfDay;
         public float WaterFrac;            // water in hands (golem) or in the can (teacher), 0..1
         public float BagFrac;              // how full the bag (golem) or inventory (teacher) is, 0..1
+        public float SeedFrac;             // seeds it could plant now (bag and chests it may take from), 0..1
+        public HashSet<Point> Habit;       // tiles where the teacher usually works (copper: watched from afar too), or null
     }
 
     internal static class Features
     {
-        public const int Count = 30;
+        public const int Count = 34;
 
-        public static bool IsTileAct(Act a) => a is Act.Water or Act.Harvest or Act.Clear;
+        public static bool IsTileAct(Act a) => a is Act.Water or Act.Harvest or Act.Clear or Act.Till or Act.Plant or Act.Forage;
 
         public static List<float[]> Extract(View v)
         {
@@ -96,7 +99,11 @@ namespace GolemancyApprentice
                 f[26] = v.WaterFrac <= 0 ? 1 : 0;
                 f[27] = v.BagFrac;
                 f[28] = v.BagFrac >= 1 ? 1 : 0;
-                // 29 reserved (always 0)
+                f[29] = k.Act == Act.Till ? 1 : 0;
+                f[30] = k.Act == Act.Plant ? 1 : 0;
+                f[31] = k.Act == Act.Forage ? 1 : 0;
+                f[32] = v.SeedFrac;
+                f[33] = v.Habit != null && v.Habit.Contains(k.Tile) ? 1 : 0;   // "you usually work here"
                 outList.Add(f);
             }
             return outList;
@@ -110,6 +117,7 @@ namespace GolemancyApprentice
             Act.Clear => true,
             Act.Refill => v.WaterFrac < 1f,
             Act.Store => v.BagFrac > 0f,
+            Act.Till or Act.Plant or Act.Forage => true,   // only offered when they make sense (see BuildView)
             _ => false,
         };
     }
