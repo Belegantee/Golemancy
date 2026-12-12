@@ -14,7 +14,7 @@
 
 | # | Atividade | Como o golem faz (primitiva honesta) | Decisões aprendidas | Equivalente vanilla a não tornar obsoleto cedo | Marco de construção |
 |---|---|---|---|---|---|
-| A1 | Regar | Despeja a água da reserva; enche numa fonte | Qual tile, ordem, quando ir encher | Aspersores | MVP |
+| A1 | Regar | Despeja a água da reserva; enche numa fonte. Também enche o **pote de água do cachorro ou do gato** (todos os tiers; 2026-12-12) | Qual tile, ordem, quando ir encher; o pote só depois de ver você encher | Aspersores | MVP |
 | A2 | Colher | Colhe culturas maduras para o inventário | Qual cultura, ordem, quando parar (bolsa) | Cabanas de Junimo | MVP |
 | A3 | Guardar no baú | Põe o que colheu num baú (**nunca** na caixa de envio: o golem nunca vende, decisão do usuário de 2026-12-01) | Qual baú, quando ir | — | MVP |
 | A4 | Limpar ervas, galhos e pedrinhas (lazer) | Arranca ou quebra detritos pequenos; galho dá madeira, pedrinha dá pedra | **Nenhuma: é lazer, não aprendido** (decisão de 2026-12-04; ver a nota de lazer acima); ignora a área | — | MVP |
@@ -23,10 +23,10 @@
 | A7 | Forragear | Coleta itens silvestres que surgem | Quais pegar, rota | — | Vertical Slice |
 | A8 | Transportar | Leva itens entre baús e locais | Origem, destino, o que levar | Mods como Automate (referência de público, não vanilla) | Vertical Slice |
 | A9 | Quebrar pedras e obstáculos | Bate até quebrar; dureza máxima pelo tier | Quais, ordem, quando desistir | — | Alpha |
-| A10 | Árvores | Planta mudas e derruba árvores numa área de pomar | Onde plantar, quais derrubar e quando | — | Alpha |
+| A10 | Árvores | Planta mudas e derruba árvores numa área de pomar (Cobre em diante; 2026-12-12) | Onde plantar, quais derrubar e quando | — | Alpha |
 | A11 | Cuidar de animais | Alimenta, coleta produtos, cuida (detalhes a conferir no vanilla) | Ordem, prioridade, horário | Auto-alimentador, coletor automático | Alpha |
-| A12 | Máquinas | Coleta produtos e reabastece máquinas | Qual máquina, com que insumo, quando | — (o mod Automate é a comparação do público) | Alpha |
-| A13 | Pescar | Pesca simulada num trecho de água | Onde, quanto tempo, o que guardar | Covos (crab pot) | Alpha |
+| A12 | Máquinas | Coleta produtos e reabastece máquinas; o alcance cresce por tier: baú encostado (Cobre), baú perto (Ferro), fazenda toda (Ouro) | Qual máquina, com que insumo, quando | — (o mod Automate é a comparação do público) | Alpha |
+| A13 | Pescar | Ferro: mergulha e pega com a mão; Ouro e Irídio: vara, com a barrinha aprendida | Onde, quanto tempo, o que guardar | Covos (crab pot) | Alpha |
 | A14 | Minerar seguindo você | Na mina, quebra pedras e carrega; sem combate, se esconde atrás de você | O que quebrar, o que guardar | — | Alpha |
 | A15 | Expedições à mina | Vai sozinho; resultado simulado fora da tela, função do que aprendeu em A14 | Quando ir, quando voltar | — | Alpha |
 | — | Combate | **Excluído** (antipilar) | — | — | Nunca |
@@ -38,10 +38,12 @@
 | Tier | Família liberada | Atividades | Por que aqui |
 |---|---|---|---|
 | **Pedra** (início; construído pela Robin com ingrediente raro obtível cedo) | **Lavoura básica** | A1 regar, A2 colher, A3 guardar no baú, A4 limpar ervas e galhos | Dá para brincar cedo. Lento e de reserva pequena, não compete com os aspersores. |
-| **Cobre** | **Cultivo e coleta** | A5 arar, A6 plantar, A7 forragear; **observa** o que vai em cada baú e guarda as coisas dele no baú certo (A8 só a parte de observar); **observa como você ara** (onde e de que tamanho) sem usar ainda | Fecha o ciclo da lavoura (arar → plantar → regar → colher). **É o golem que começa a aprender observando de longe** (decisão do usuário, 2026-12-11): o Pedra faz o básico e só aprende quando você o chama; o Cobre guarda conhecimento mesmo do que ainda não usa, e o Ferro passa a usar. |
-| **Ferro** | **Força** | A9 quebrar pedras e obstáculos médios, A10 árvores, A14 minerar seguindo você; A5 passa a **estender** a lavoura (regra B3) e **propõe lavoura nova** com sementes do baú, num lugar e tamanho que você pode trocar arrastando (`golem-proposals-and-mood.md`, seção 2a); **A8 transportar** entre baús e organizar, usando o que o Cobre aprendeu sobre cada baú | O primeiro tier "de força": bate em coisas duras. Combina com a silhueta segmentada. Já acumulou conhecimento para aumentar a lavoura sozinho; o Cobre só refaz e completa a que você fez. |
-| **Ouro** | **Cuidado e paciência** | A11 cuidar de animais, A12 máquinas, A13 pescar | Atividades delicadas e de rotina. Combina com o golem liso e refinado. |
-| **Irídio** | **Autonomia** | A15 expedições à mina, obstáculos mais duros | O único que vai sozinho para longe. Fecha a progressão. |
+| **Cobre** | **Cultivo, coleta e o primeiro "Automate"** | A5 arar, A6 plantar, A7 forragear; **A10 derrubar árvores** e tirar tocos (o machado de cobre do jogo é o que tira os tocos grandes); **A12 máquinas com o baú encostado**: pega o insumo do baú colado na máquina (minério e carvão para a fornalha, por exemplo), abastece e guarda o produto pronto no mesmo baú; **observa** o que vai em cada baú e guarda as coisas dele no baú certo (A8 só a parte de observar); **observa como você ara** (onde e de que tamanho) sem usar ainda | Fecha o ciclo da lavoura (arar → plantar → regar → colher) e traz cedo uma versão pequena das máquinas (2026-12-12). **É o golem que começa a aprender observando de longe** (decisão do usuário, 2026-12-11): o Pedra faz o básico e só aprende quando você o chama; o Cobre guarda conhecimento mesmo do que ainda não usa, e o Ferro passa a usar. |
+| **Ferro** | **Força** | A9 quebrar pedras e obstáculos médios (pedregulhos e troncos grandes; o toco grande já é do Cobre), A14 minerar seguindo você; **A13 pescar no fundo** (mergulho, pega com a mão; ver "Pesca"); A5 passa a **estender** a lavoura (regra B3) e **propõe lavoura nova** com sementes do baú, num lugar e tamanho que você pode trocar arrastando (`golem-proposals-and-mood.md`, seção 2a); **A8 transportar** entre baús longe uns dos outros e organizar, usando o que o Cobre aprendeu sobre cada baú; **A12 com o baú perto** da máquina, não só encostado | O primeiro tier "de força": bate em coisas duras e mergulha. Combina com a silhueta segmentada. Já acumulou conhecimento para aumentar a lavoura sozinho; o Cobre só refaz e completa a que você fez. |
+| **Ouro** | **Cuidado e paciência** | A11 cuidar de animais; **A13 pescar com vara**, com a barrinha aprendida vendo você; **A12 máquinas em grande escala**: qualquer baú da fazenda, várias máquinas, decide o que pôr em cada uma | Atividades delicadas e de rotina, que pedem calma (a vara, os animais). Combina com o golem liso e refinado. |
+| **Irídio** | **Autonomia** | A15 expedições à mina, obstáculos mais duros; **pesca com vara também fora da fazenda** | O único que vai sozinho para longe. Fecha a progressão. |
+
+> **Mais cedo e mais esperto (usuário, 2026-12-12):** a ideia é o mod tomar o lugar do Automate, mas mexer nos baús para operar as máquinas só chegava no Ouro, o quarto tier, e o jogador passava quase o jogo inteiro sem isso. Funções do Ferro e do Ouro descem para o Cobre **em escala menor**. As máquinas seguem a própria regra do Automate (baú encostado na máquina) no Cobre, se estendem a um baú perto no Ferro e à fazenda toda no Ouro: a diferença entre os tiers é o **alcance e a escala**, não a família. O Pedra fica como está. Cada atividade continua aprendida vendo você: o Cobre só abastece a fornalha depois de ver você abastecer. A animação de bater (para as árvores) do Cobre vem do usuário, no Aseprite.
 
 > **A3 no MVP (2026-12-01):** guardar no baú usa o tipo `haul`, com uma fonte restrita ao guardar o que está na bolsa. Depois de ver o mestre guardar algo num baú, o golem aprende **qual baú e quando**. Antes disso, só guarda **com a bolsa cheia**, num baú qualquer, para não ficar parado (decisão Q4, `brain-decision-contract.md` regra 6a). O A8 completo (transportar entre baús e organizar por categoria) passa para o **Ferro** (decisão do usuário de 2026-12-10). O **Cobre observa**: quando abre um baú, vê o que tem dentro; quando você guarda algo, conta que aquele tipo (a categoria do jogo: verdura, fruta, recurso...) vai naquele baú; quando você tira de um baú e põe em outro, conta que saiu de um e foi para o outro. Com 2 de certeza, ele "percebeu" (balão curioso, `[BAÚ]` no registro) e passa a guardar **as coisas dele** no baú certo: num baú que não é o daquele tipo, ele deixa o resto e fica com o que vai em outro baú (`[GUARDAR] ... ficou com N que vão em outro baú`), e só oferece à rede os baús em que tem algo para deixar. Ele não mexe no que já está nos baús; isso é o Ferro. A memória vai junto quando ele vira Ferro.
 >
@@ -49,9 +51,11 @@
 >
 > **Água nas mãos (decisão do usuário, 2026-12-04, vista no protótipo jogável):** o golem de pedra carrega água **nas mãos em concha**. Tudo o que precisa das mãos (colher, sentar para descansar, pegar algo) faz ele **derrubar a água** antes, com a animação de esvaziar as mãos; o dia também começa com as mãos vazias. Golens de tiers mais altos vão **carregar um baldinho** ou algo parecido para regar, e aí a água não se perde ao usar as mãos. O tier em que o balde chega e a capacidade dele ficam para o GDD de tiers (sistema 27); o balde precisa de arte própria nas animações desses tiers.
 >
+> **Pote de água do bicho (usuário, 2026-12-12):** o pote do cachorro ou do gato é uma construção do jogo (`PetBowl`) que só guarda se está cheio (`watered`); o regador do jogador enche, e ele esvazia no dia seguinte. Todo golem, do Pedra em diante, trata o pote como mais uma coisa regável: gasta uma rega da água que carrega (mãos ou balde) e não mexe num pote já cheio. É aprendido como o resto do A1: só depois de ver você encher o pote pelo menos uma vez.
+>
 > **Lazer (decisão do usuário, 2026-12-04, vista no protótipo jogável):** atividades de lazer **não são aprendidas** e **não respeitam a área**. Depois de terminar todos os afazeres dentro da área definida, o golem "vê" algo por perto (dentro ou fora da área) e resolve fazer, por conta própria. A primeira é **limpar ervas e galhos (A4)**, que deixa de ser uma atividade ensinada e vira lazer. Ao limpar, o golem pega o recurso dos **galhos** (madeira), que vai para a bolsa e depois para o baú; o **mato** não dá nada. O lazer do golem de pedra também quebra as **pedrinhas comuns** (as que a picareta mais básica do jogo quebra), que dão **pedra**; pedras grandes e veios de minério ficam de fora, e o A9 (Ferro) continua sendo o de obstáculos médios e duros. Ao quebrar, ele toca o **som do próprio jogo** (mato, galho, pedra). **Carga do golem de pedra (decisão do usuário, 2026-12-04):** no máximo **10 itens** no total (e não pilhas): ele carrega tudo nas mãos e nos braços. A carga cresce nos tiers seguintes (tabela "O que escala por tier"). **O que ele junta no lazer, ele mesmo guarda:** quando o lazer acaba, ele leva a madeira e a pedra para o baú mais perto, sem precisar ter aprendido a guardar (guardar a **colheita** continua sendo aprendido). Vale para **tudo que for lazer** daqui para frente. É uma exceção consciente ao Pilar 1 ("toda habilidade nasce de algo que você mostrou"): o trabalho é ensinado; o lazer é do golem. Substitui, para o A4, o "Decisões aprendidas: quais, em que ordem, dentro da área" da tabela, e a ideia do `game-concept.md` de hobbies com efeito virarem atividades ensinadas.
 
-**Teste do Pilar 3 ("capacidade nova, não só velocidade"):** cada tier abre uma família de atividades que o anterior **não pode aprender**. Nenhum tier é só um bônus numérico. Se algum ficar fraco na prática, fundir tiers (quatro fortes valem mais que cinco fracos).
+**Teste do Pilar 3 ("capacidade nova, não só velocidade"):** cada tier abre uma família de atividades que o anterior **não pode aprender**. Nenhum tier é só um bônus numérico. Desde 2026-12-12, uma família pode **começar pequena** num tier e crescer nos seguintes (máquinas, transportar, pesca), desde que cada tier ainda abra pelo menos uma coisa que o anterior não faz. Se algum ficar fraco na prática, fundir tiers (quatro fortes valem mais que cinco fracos).
 
 **Regra do upgrade:** subir de tier mantém o que o golem já aprendeu. As atividades novas começam sem treino: é preciso ensinar.
 
@@ -174,7 +178,7 @@ O Pedra copia você até no picotado (pega água, rega 3, joga a água fora, col
 
 ### Corpo-ferramenta: tudo com as mãos e o punho
 
-O golem nunca segura ferramenta (concept, "Corpo-ferramenta"; art bible: "ele despeja água das mãos em concha, bate com o punho, cava com as mãos").
+O golem nunca segura ferramenta (concept, "Corpo-ferramenta"; art bible: "ele despeja água das mãos em concha, bate com o punho, cava com as mãos"). **Exceção consciente (usuário, 2026-12-12):** o Ouro e o Irídio pescam com **vara**, porque são "inteligentes o bastante para ter a calma de usar uma vara". É a única ferramenta segurada; o resto continua com o corpo. Conferir com o conceito e a art bible quando chegar a arte do Ouro.
 
 | Atividade | Como faz | Tier |
 |---|---|---|
@@ -184,17 +188,18 @@ O golem nunca segura ferramenta (concept, "Corpo-ferramenta"; art bible: "ele de
 | A5 Arar | cava com as mãos (área da enxada do nível) | Cobre em diante |
 | A6 Plantar | enfia a semente com os dedos | Cobre em diante |
 | A9 Pedras e obstáculos | soco até quebrar | Ferro em diante |
-| A10 Árvores | soco no tronco até cair | Ferro em diante |
+| A10 Árvores | soco no tronco até cair | Cobre em diante (2026-12-12) |
 | A14, A15 Minerar | soco nas pedras da mina | Ferro em diante seguindo você; Irídio sozinho |
-| A11, A12 Animais e máquinas | mãos | Ouro em diante |
-| A13 Pescar | mergulha e pega com as mãos (seção "Pesca" abaixo) | Ouro em diante |
+| A12 Máquinas | mãos | Cobre em diante, com o alcance crescendo por tier (2026-12-12) |
+| A11 Animais | mãos | Ouro em diante |
+| A13 Pescar | Ferro: mergulha e pega com as mãos; Ouro e Irídio: **vara de pescar**, a única ferramenta que um golem segura (seção "Pesca" abaixo) | Ferro em diante |
 
 **Dureza: segue as ferramentas do jogo** (conferido em `ResourceClump.performToolAction`, Stardew 1.6.15, 2026-12-08):
 
 | Obstáculo | O jogo exige | Golem |
 |---|---|---|
 | Galhos, ervas, pedrinhas | qualquer ferramenta | Pedra (lazer) |
-| Toco grande (600) | machado de cobre (nível 1) | Ferro (a família "força" começa nele) |
+| Toco grande (600) | machado de cobre (nível 1) | Cobre (2026-12-12: árvores descem para o Cobre) |
 | Tronco grande (602) | machado de aço (nível 2) | Ferro |
 | Pedregulho (672) | picareta de aço (nível 2) | Ferro |
 | Meteorito (622) | picareta de ouro (nível 3) | Ouro |
@@ -203,9 +208,11 @@ O golem nunca segura ferramenta (concept, "Corpo-ferramenta"; art bible: "ele de
 - **Golpes:** cada golpe do jogo tira `nível + 1` da vida do obstáculo (básico 1 a irídio 5). O golem usa a mesma conta com o nível do tier (Pedra 1, Cobre 2, Ferro 3, Ouro 4, Irídio 5): socos = vida do obstáculo ÷ (nível + 1). A vida de cada obstáculo: conferir no código antes do GDD.
 - Continua valendo: cada tier faz melhor tudo o que o anterior fazia.
 
-### Pesca (A13, Ouro): mergulho, fundo e minijogo aprendido
+### Pesca (A13): o Ferro mergulha, o Ouro e o Irídio usam vara
 
-**Mergulho, nunca nadar.** O golem de pedra afunda. Ele vai até a beira, pula (respingo), "anda no fundo" alguns tiles e volta com o peixe na mão, ou de mãos vazias e com o balão triste. **Para o jogo ele continua parado na beira:** só o desenho passeia pela água, então não há como ele se perder no mar.
+**Divisão (usuário, 2026-12-12):** a pesca desce para o **Ferro**, que pesca **no fundo**: o mergulho descrito abaixo, pegando o peixe com a mão, **sem vara e sem barrinha**. A chance de pegar depende da dificuldade do peixe (peixe difícil escapa mais) e da experiência do golem. O **Ouro** e o **Irídio** são "inteligentes o bastante para ter a calma de usar uma vara": ficam na beira, lançam a linha e jogam a **barrinha aprendida** (abaixo, "Minijogo aprendido"); com ela pegam peixes que no fundo escapariam. Os dois jeitos aprendem os pontos de bolhas vendo você pescar.
+
+**Mergulho do Ferro, nunca nadar.** O golem afunda. Ele vai até a beira, pula (respingo), "anda no fundo" alguns tiles e volta com o peixe na mão, ou de mãos vazias e com o balão triste. **Para o jogo ele continua parado na beira:** só o desenho passeia pela água, então não há como ele se perder no mar.
 
 - **Como aparece no fundo:** o próprio golem, com o ciclo de andar mais lento, tingido de azul e meio apagado, desenhado **entre o chão do lago e a "pele" da água** (a camada animada da superfície), para tremer junto com a água. Conferir no código em que etapa do desenho a água entra (SMAPI `RenderingStep`/`RenderedStep`). **Plano B,** se ficar ruim: a sombra escura do golem andando no fundo e anéis fracos e lentos na superfície.
 - **Sem bolhas próprias:** bolhas, no jogo, são o ponto de pesca (`GameLocation.fishSplashPoint`); usá-las confundiria o jogador.
@@ -219,11 +226,11 @@ O golem nunca segura ferramenta (concept, "Corpo-ferramenta"; art bible: "ele de
 - **Píer e ponte:** o `Type` é `Wood`. Na praia, as 338 casas de madeira são todas píer ou ponte, inclusive a frente larga da peixaria. **Do píer ele também mergulha** (é o jeito de pescar no mar fundo), mas o ponto de saída e de volta é a beirada do píer.
 - **A ilhazinha do lago da montanha** é `Grass`: terra firme, alcançável pela ponte.
 - **Mapas editados:** quem usa os tilesets do jogo herda `Type` e `Water` sozinho. **Tile sem `Type`:** na dúvida ele não pula e pesca da beirada, com o braço.
-- **Onde ele pesca de verdade:** até o Ouro, só na fazenda (lago, rio da Fazenda Ribeirinha, mar da Fazenda da Praia). Praia da cidade e outros lugares só com o Irídio, que sai sozinho.
+- **Onde ele pesca de verdade:** Ferro e Ouro, só na fazenda (lago, rio da Fazenda Ribeirinha, mar da Fazenda da Praia). Praia da cidade e outros lugares só com o Irídio, que sai sozinho.
 
-**Minijogo aprendido.** A rede do golem escolhe cada instante da barrinha, como escolhe cada passo.
+**Minijogo aprendido (Ouro e Irídio, com vara).** A rede do golem escolhe cada instante da barrinha, como escolhe cada passo.
 1. **Aula:** quando você pesca com o golem perto, o mod lê o minijogo do jogo (`BobberBar` tem os campos públicos `bobberPosition`, `bobberInBar`, `buttonPressed`, `difficulty` e `motionType`) e guarda o que você fez a cada instante (segurar ou soltar).
-2. **Jogo do golem:** no fundo, ele joga uma versão simulada da barrinha, com a nossa recriação da física, e a rede decide segurar ou soltar. Peixe difícil continua difícil.
+2. **Jogo do golem:** na beira, com a vara, ele joga uma versão simulada da barrinha, com a nossa recriação da física, e a rede decide segurar ou soltar. Peixe difícil continua difícil.
 3. **Animação:** falhou = o peixe escorrega, ele olha as mãos vazias; conseguiu = sobe com o peixe acima da cabeça. Novato segura a antecipação e erra; mestre agarra rápido. Opcional: uma barrinha pequena em cima dele quando você está perto.
 - **Risco a testar no simulador antes do Ouro:** uma rede pequena aprende a barrinha com 5 a 10 pescarias suas?
 

@@ -1,7 +1,7 @@
 # Cronograma — Golemancy
 
 > **O que é:** a lista dos objetivos do projeto, em ordem, com o que já está pronto. Os autores principais são o **Claude** (lidera, trabalha na `main`) e o **GPT/Codex** (trabalha na branch dele). O **Christian** decide e joga.
-> **Atualizado em:** 2026-12-05.
+> **Atualizado em:** 2026-12-12.
 > **Como usar:**
 > - Quem pega um item escreve o nome na coluna **Quem** e muda para 🟡 no mesmo commit ou PR.
 > - Quem termina muda para ✅ e põe a prova em **Onde** (arquivo, PR ou pasta).
@@ -56,6 +56,8 @@ Protótipo descartável: [`prototypes/golemancy-golem-aprendiz-stardew-2026-12-0
 | 1.23 | Guardar como trilha também o caminho do "Me siga" comum (hoje só depois de um pedido de ajuda) (2026-12-08) | ⬜ próximo | Claude | `ModEntry.cs` (`TrackHelpWalk`) |
 | 1.24 | Golem de cobre no protótipo: balde, arar, plantar, forragear e aprender sem ser chamado (caminhos e lugares de costume) (2026-12-08; 2026-12-10) | 🟡 programado, falta testar no jogo; organizar o serviço espera o simulador | Claude | `design/quick-specs/golem-activities-and-tiers.md` |
 | 1.25 | Animações do golem de cobre no PixelLab: 4 estados (sem balde, com balde, balde vazio, carregando), 22 animações e o balde no chão; fazer todas sem perguntar no meio (Christian, 2026-12-08) | ✅ feito no Aseprite (2026-12-10), ligado no mod | GPT | [Pedido](../design/art/pedidos/golem-cobre-animacoes.md) → `design/art/pixellab/golem-cobre/entrega/` |
+| 1.26 | Estudo da Robin em 3 dias (eram 14) e a melhoria pedra → cobre na Robin: obra de 2 dias no menu dela, a casa muda de arte e o golem vira de cobre guardando o que aprendeu (2026-12-12) | 🟡 programado, falta testar no jogo | Claude | `ModEntry.cs` (`StudyDays`, `HouseCopperId`, `UpdateTierFromHouse`) |
+| 1.27 | Cobre com as funções novas (2026-12-12): derrubar árvores e tirar tocos, abastecer máquinas com o baú encostado, pote de água do bicho (todos os tiers); animação "batendo" do Cobre para as árvores | ⬜ especificado; a animação vem do Christian (Aseprite) | Christian (arte), Claude (código) | `design/quick-specs/golem-activities-and-tiers.md` |
 
 ## Marco 2: Design do MVP fechado 🟡
 
@@ -71,7 +73,8 @@ Protótipo descartável: [`prototypes/golemancy-golem-aprendiz-stardew-2026-12-0
 | 2.8 | Aprendizado e harness (18, 19) | 🟡 proposta e ensaio offline prontos; falta revisar a proposta (e dar a ela as 8 seções de GDD) | Codex | [Proposta](../design/gdd/learning-pipeline.md) e [prova](../prototypes/golemancy-navegacao-exploracao-2026-12-06/comparacao-pareada/README.md) |
 | 2.8a | Testar alcance e precisão de setas nos cinco tiers (2026-12-07) | ✅ ensaio offline encerrado | Codex | [Resultados](../prototypes/golemancy-navegacao-exploracao-2026-12-06/setas-por-tier/README.md) |
 | 2.8b | Progressão por tier: atividades com a área das ferramentas do jogo; andar com memória e visão crescendo (2026-12-08) | 🟡 direção decidida; andar validado no simulador `prototypes/golemancy-progressao-tiers-2026-12-08/` (falta revisão); valores das ferramentas conferidos no código do jogo (2026-12-08) | Claude | `design/quick-specs/golem-activities-and-tiers.md` (Progressão) |
-| 2.8c | Como cada golem faz cada coisa: água por tier (balde do Cobre em diante), corpo-ferramenta, dureza, pesca com mergulho e minijogo aprendido, e o Cobre organizando o serviço (2026-12-08) | 🟡 direção decidida e anotada; ensaio do "Cobre organiza o serviço" feito em 2026-12-11 (funciona: com o bagunceiro anda 18 a 33% menos; com professor bom fica com o jeito dele); falta, antes do Ouro, o da rede aprendendo a barrinha da pesca | Claude | `design/quick-specs/golem-activities-and-tiers.md` ("Como cada golem faz cada coisa") |
+| 2.8c | Como cada golem faz cada coisa: água por tier (balde do Cobre em diante), corpo-ferramenta, dureza, pesca com mergulho e minijogo aprendido, e o Cobre organizando o serviço (2026-12-08) | 🟡 direção decidida e anotada; ensaio do "Cobre organiza o serviço" feito em 2026-12-11 (funciona: com o bagunceiro anda 18 a 33% menos; com professor bom fica com o jeito dele); falta, antes do Ouro, o da rede aprendendo a barrinha da pesca (com vara; o Ferro mergulha e não usa a barrinha). **Nova divisão dos tiers (2026-12-12):** árvores e máquinas com baú encostado descem para o Cobre, pesca no fundo para o Ferro, vara para Ouro e Irídio; pote de água do bicho em todos | Claude | `design/quick-specs/golem-activities-and-tiers.md` ("Como cada golem faz cada coisa") |
+| 2.8d | Vários golens numa fazenda grande (usuário, 2026-12-12; Pilar 5, "Os Golens Estão Vivos"): eles se comunicam e **se organizam sozinhos** para dividir o serviço; o mais experiente ensina os mais novos e reparte as tarefas; com a fazenda crescendo, alguns se dedicam a uma coisa só ("este só mexe nas máquinas daqui", "este cuida desta lavoura, aquele da outra parte"). Primeiro um ensaio no simulador, numa fazenda grande, depois no mod | ⬜ depois do Cobre; pede vários golens no mod (Vertical Slice) | livre | — |
 | 2.9 | Área de trabalho (8, 20, 21) | ⬜ | livre | `design/gdd/work-area.md` |
 | 2.10 | Expressão, animação, travado e diálogo do golem (22 a 25) | ⬜ | livre | `design/gdd/golem-feedback.md` |
 | 2.11 | Inspetor do cérebro (26) | ⬜ | livre | `design/quick-specs/brain-inspector.md` |
@@ -98,7 +101,7 @@ Código novo, escrito do zero a partir dos GDDs (o protótipo não é reaproveit
 
 | Marco | O que entra | Onde está o design |
 |---|---|---|
-| Vertical Slice | tiers (27), construir golens na Robin (28, 29), limite de golens ativos (30), multiplayer (31), arar e plantar, transportar, limpar, coletar (32, 33, 42, 43), acessibilidade e boas-vindas (34, 35) | `systems-index.md` |
+| Vertical Slice | tiers (27), construir golens na Robin (28, 29), limite de golens ativos (30), **vários golens que se organizam entre si** (dividem o serviço, o mais experiente ensina os novos, especialização por lugar ou por máquina; item 2.8d), multiplayer (31), arar e plantar, transportar, limpar, coletar (32, 33, 42, 43), acessibilidade e boas-vindas (34, 35) | `systems-index.md` |
 | Alpha | árvores e obstáculos, pesca, mina, animais, máquinas, sons (36 a 40, 44, 45); **propostas com ✔/✖, passeios pelo Vale, ânimo e gostos (46 a 48)**, começando pelo caminho de pedra do golem de Ferro | `design/quick-specs/golem-proposals-and-mood.md` |
 | Full Vision | posse e cópia de cérebros (41) | `systems-index.md` |
 

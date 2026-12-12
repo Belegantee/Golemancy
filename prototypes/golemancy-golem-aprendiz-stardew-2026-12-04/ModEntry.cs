@@ -97,6 +97,8 @@ namespace GolemancyApprentice
         public int LoreTutorialStep { get; set; }
         public int RobinStudyStartedDay { get; set; }
         public bool RobinStudyFinished { get; set; }
+        /// <summary>The tier of the house the last morning ("pedra", "cobre"), so the morning after Robin's upgrade says so once.</summary>
+        public string HouseTierSeen { get; set; } = "pedra";
         /// <summary>Area mode: works only inside the marked area. Off (default) = free mode, the whole farm (user decision 2026-12-06).</summary>
         public bool UseArea { get; set; }
         /// <summary>Paths the player walked with the golem following after it asked for help ("Location|x,y;x,y;..."), newest first, at most 6.</summary>
@@ -217,13 +219,23 @@ namespace GolemancyApprentice
         private const string StudyQuest = "Golemancy.ApprenticePrototype_Study";
         private const string HouseId = "Golemancy.ApprenticePrototype_GolemHouse";
         private const string HouseAsset = "Mods/Golemancy.ApprenticePrototype/GolemHouse";
+        // the copper house: Robin's upgrade of the stone one (quick spec golem-lore-e-economia, "Pedra para cobre")
+        private const string HouseCopperId = "Golemancy.ApprenticePrototype_GolemHouseCopper";
+        private const string HouseCopperAsset = "Mods/Golemancy.ApprenticePrototype/GolemHouseCopper";
+        /// <summary>Set on the host when Robin finishes studying Mara's notes: it opens the upgrade in her construction menu.</summary>
+        private const string StudyDoneMail = "Golemancy.ApprenticePrototype_StudyDone";
+        /// <summary>How long Robin studies the notes, counting the day you hand them over (user 2026-12-12: 14 was too long).</summary>
+        private const int StudyDays = 3;
 
         // tier (quick spec golem-activities-and-tiers): the copper golem carries a bucket (11 waterings, a row of 3 per
-        // watering, like the copper can), carries more, tills and plants (row of 3, like the copper hoe) and forages
+        // watering, like the copper can), carries more, tills and plants (row of 3, like the copper hoe) and forages.
+        // The tier comes from the house (Robin upgrades it); config "Tier" above "pedra" forces it for tests.
+        private string houseTier = "pedra";
+        private string TierNow => string.Equals(this.config.Tier, "pedra", StringComparison.OrdinalIgnoreCase) ? this.houseTier : this.config.Tier;
         /// <summary>Copper, or iron (iron does everything copper does; it reuses the copper art in the prototype).</summary>
-        private bool Cobre => string.Equals(this.config.Tier, "cobre", StringComparison.OrdinalIgnoreCase) || this.Ferro;
+        private bool Cobre => string.Equals(this.TierNow, "cobre", StringComparison.OrdinalIgnoreCase) || this.Ferro;
         /// <summary>Iron: not in the prototype yet; only the small field idea waits for it (quick spec proposals, 2a).</summary>
-        private bool Ferro => string.Equals(this.config.Tier, "ferro", StringComparison.OrdinalIgnoreCase);
+        private bool Ferro => string.Equals(this.TierNow, "ferro", StringComparison.OrdinalIgnoreCase);
         private int WaterMax => this.Cobre ? 11 : 8;        // stone: 8 in cupped hands; copper: 11 in the bucket
         private int BagMax => this.Cobre ? 20 : 10;         // ITEMS it carries (stone: user decision 2026-12-04; copper: "maior")
         private int Reach => this.Cobre ? 3 : 1;
@@ -249,7 +261,7 @@ namespace GolemancyApprentice
         private int stampShowTicks;
 
         // house: a real building (Robin can move it; collision and save come from the game), drawn by us at 2x
-        private Texture2D houseArt;
+        private Texture2D houseArt, houseCopperArt;
         private bool inside, goingHome;
         private int introStage, introTicks; // 1 dormindo, 2 despertando, 3 levantando
         private int homeTries;
@@ -386,6 +398,7 @@ namespace GolemancyApprentice
             helper.Events.Display.RenderedHud += (_, e) => this.DrawHoverName(e.SpriteBatch);
             helper.Events.Display.RenderedActiveMenu += (_, e) => this.DrawNoTouchButton(e.SpriteBatch);
             helper.Events.Content.AssetRequested += this.OnAssetRequested;
+            helper.Events.Display.MenuChanged += this.OnMenuChanged;
             helper.Events.Input.ButtonReleased += this.OnButtonReleased;
             this.Monitor.Log("Golem aprendiz pronto. Clique com o botão direito no golem para falar com ele.", LogLevel.Info);
         }
@@ -404,10 +417,33 @@ namespace GolemancyApprentice
                 e.Edit(asset =>
                 {
                     var dict = asset.AsDictionary<string, BuildingData>().Data;
+                    // Robin's upgrade, like the game's own (Coop -> Big Coop): her menu, the price, the materials and the
+                    // days of work; the morning it ends, the golem is copper and keeps everything it learned
+                    dict[HouseCopperId] = new BuildingData
+                    {
+                        Name = this.Helper.Translation.Get("house.copper.name"),
+                        Description = this.Helper.Translation.Get("house.copper.description"),
+                        Texture = HouseCopperAsset,
+                        Size = new Point(HouseW, HouseH),
+                        Builder = "Robin",
+                        BuildingToUpgrade = HouseId,
+                        BuildCondition = $"PLAYER_HAS_MAIL Host {StudyDoneMail}",
+                        BuildCost = 2000,
+                        BuildDays = 2,
+                        // Robin's menu has room for the price and 3 materials only (a 4th fell out of the box, test 2026-12-12),
+                        // so the wood of the recipe was dropped
+                        BuildMaterials = new List<BuildingMaterial>
+                        {
+                            new() { ItemId = "(O)390", Amount = 100 },  // stone
+                            new() { ItemId = "(O)334", Amount = 5 },    // copper bar
+                            new() { ItemId = "(O)535", Amount = 5 },    // geode
+                        },
+                        FadeWhenBehind = false,
+                    };
                     dict[HouseId] = new BuildingData
                     {
-                        Name = "Casa do golem",
-                        Description = "Onde o seu golem de pedra dorme.",
+                        Name = this.Helper.Translation.Get("house.stone.name"),
+                        Description = this.Helper.Translation.Get("house.stone.description"),
                         Texture = HouseAsset,
                         Size = new Point(HouseW, HouseH),
                         Builder = "Robin",          // Robin is the one who moves it
@@ -417,18 +453,19 @@ namespace GolemancyApprentice
                     };
                 });
             else if (e.NameWithoutLocale.IsEquivalentTo(HouseAsset))
-                e.LoadFrom(this.SmallHouse, AssetLoadPriority.Exclusive);
+                e.LoadFrom(() => this.SmallHouse(this.HouseArt(false)), AssetLoadPriority.Exclusive);
+            else if (e.NameWithoutLocale.IsEquivalentTo(HouseCopperAsset))
+                e.LoadFrom(() => this.SmallHouse(this.HouseArt(true)), AssetLoadPriority.Exclusive);
         }
 
         /// <summary>
         /// The building's own texture: the 2x art halved (64x80), so Robin's menu shows it at the right size. In the
         /// world we draw the full 128x160 art on top at 2x (art bible 3.3a), covering this one exactly.
         /// </summary>
-        private Texture2D SmallHouse()
+        private Texture2D SmallHouse(Texture2D art)
         {
-            this.houseArt ??= this.Helper.ModContent.Load<Texture2D>("assets/house/house.png");
-            int w = this.houseArt.Width, h = this.houseArt.Height;
-            var src = new Color[w * h]; this.houseArt.GetData(src);
+            int w = art.Width, h = art.Height;
+            var src = new Color[w * h]; art.GetData(src);
             var dst = new Color[(w / 2) * (h / 2)];
             for (int y = 0; y < h / 2; y++)
                 for (int x = 0; x < w / 2; x++)
@@ -449,7 +486,37 @@ namespace GolemancyApprentice
             return tex;
         }
 
-        private static Building FindHouse(Farm farm) => farm?.buildings.FirstOrDefault(b => b.buildingType.Value == HouseId);
+        private static Building FindHouse(Farm farm) => farm?.buildings.FirstOrDefault(b => b.buildingType.Value is HouseId or HouseCopperId);
+
+        /// <summary>
+        /// The golem's tier comes from its house: Robin's upgrade finishes overnight, so each morning looks at it. A change
+        /// reloads the golem's art; the first morning as copper says so once. Saves where Robin finished studying before
+        /// the upgrade existed get the flag that opens it in her menu.
+        /// </summary>
+        private void UpdateTierFromHouse()
+        {
+            if (Context.IsMainPlayer && this.data.RobinStudyFinished && !Game1.MasterPlayer.mailReceived.Contains(StudyDoneMail))
+                Game1.MasterPlayer.mailReceived.Add(StudyDoneMail);
+            string before = this.TierNow;
+            Building house = FindHouse(Game1.getFarm());
+            this.houseTier = house?.buildingType.Value == HouseCopperId ? "cobre" : "pedra";
+            if (this.TierNow != before)
+            {
+                this.frames.Clear();
+                this.LoadArt();
+                this.Monitor.Log($"[TIER] o golem agora é {this.TierNow}", LogLevel.Info);
+            }
+            if (this.houseTier == "cobre" && this.data.HouseTierSeen != "cobre" && this.exists)
+            {
+                this.deferred = () => Game1.drawObjectDialogue(this.Helper.Translation.Get("upgrade.copper.done", new { name = this.GolemName }));
+            }
+            this.data.HouseTierSeen = this.houseTier;
+        }
+
+        /// <summary>The 2x art of the stone house or of the copper one (design/art/pixellab/casinha/v2/).</summary>
+        private Texture2D HouseArt(bool copper) => copper
+            ? this.houseCopperArt ??= this.Helper.ModContent.Load<Texture2D>("assets/house/house-copper.png")
+            : this.houseArt ??= this.Helper.ModContent.Load<Texture2D>("assets/house/house.png");
 
         /// <summary>The tile in front of the house door, where the golem comes out in the morning and goes in at night.</summary>
         private static Point HouseDoor(Building b) => new(b.tileX.Value + 1, b.tileY.Value + b.tilesHigh.Value);
@@ -500,11 +567,11 @@ namespace GolemancyApprentice
         private void DrawHouse(SpriteBatch b)
         {
             if (Game1.currentLocation is not Farm farm || FindHouse(farm) is not Building house || house.daysOfConstructionLeft.Value > 0) return;
-            this.houseArt ??= this.Helper.ModContent.Load<Texture2D>("assets/house/house.png");
+            Texture2D art = this.HouseArt(house.buildingType.Value == HouseCopperId);
             float footBottom = (house.tileY.Value + house.tilesHigh.Value) * 64f;
             float bottom = footBottom + ArtDrop;   // the art's base sits on the game's shadow, in the row in front
-            var at = new Vector2(house.tileX.Value * 64f + ArtOffsetX(this.houseArt.Width), bottom - this.houseArt.Height * 2);
-            b.Draw(this.houseArt, Game1.GlobalToLocal(Game1.viewport, at), null, Color.White, 0f, Vector2.Zero, 2f, SpriteEffects.None,
+            var at = new Vector2(house.tileX.Value * 64f + ArtOffsetX(art.Width), bottom - art.Height * 2);
+            b.Draw(art, Game1.GlobalToLocal(Game1.viewport, at), null, Color.White, 0f, Vector2.Zero, 2f, SpriteEffects.None,
                 Math.Clamp((footBottom - 16) / 10000f + 0.0001f, 0f, 1f));
         }
 
@@ -611,6 +678,43 @@ namespace GolemancyApprentice
             else if (this.data.RobinStudyStartedDay > 0 && !this.data.RobinStudyFinished && !Game1.player.hasQuest(StudyQuest)) Game1.player.addQuest(StudyQuest);
         }
 
+        /// <summary>The notes can be handed over now, or Robin's study is over and she has not said so yet.</summary>
+        private bool RobinHasNotesTalk() =>
+            Context.IsMainPlayer && this.data.LoreTutorialStep >= 5 && SDate.Now().DaysSinceStart >= 2 &&
+            (this.data.RobinStudyStartedDay == 0 || (!this.data.RobinStudyFinished && SDate.Now().DaysSinceStart - this.data.RobinStudyStartedDay + 1 >= StudyDays));
+
+        private const string NotesAnswer = "GolemancyNotes";
+
+        /// <summary>
+        /// Robin's counter menu (Loja, Aprimorar Casa, Construir...) gets one more line, "Entregar as cartas de Mara"
+        /// (user 2026-12-12: at the counter the click opens this menu, so the notes could not be handed over). The game's
+        /// box is rebuilt with the extra answer before "Sair"; every other answer goes back to the game as it was.
+        /// </summary>
+        private void OnMenuChanged(object sender, MenuChangedEventArgs e)
+        {
+            if (e.NewMenu is not DialogueBox box || !box.isQuestion || box.responses == null) return;
+            GameLocation loc = Game1.currentLocation;
+            if (loc?.NameOrUniqueName != "ScienceHouse" || loc.lastQuestionKey != "carpenter") return;
+            if (box.responses.Any(r => r.responseKey == NotesAnswer) || !this.RobinHasNotesTalk()) return;
+            var answers = box.responses.ToList();
+            string label = this.Helper.Translation.Get(this.data.RobinStudyStartedDay == 0 ? "robin.counter.give" : "robin.counter.study");
+            answers.Insert(Math.Max(0, answers.Count - 1), new Response(NotesAnswer, label));
+            string question = string.Join(" ", box.dialogues);
+            loc.createQuestionDialogue(question, answers.ToArray(), (who, key) =>
+            {
+                if (key == NotesAnswer)
+                {
+                    NPC robin = loc.characters.FirstOrDefault(n => n.Name == "Robin");
+                    if (robin == null) return;
+                    if (this.data.RobinStudyStartedDay == 0) this.deferred = () => this.BeginRobinScene(robin);
+                    else this.deferred = () => this.TalkToRobinAboutNotes(robin);
+                    return;
+                }
+                loc.lastQuestionKey = "carpenter";
+                loc.answerDialogueAction("carpenter_" + key, new[] { "carpenter" });
+            });
+        }
+
         private void TalkToRobinAboutNotes(NPC robin)
         {
             int elapsed = this.data.RobinStudyStartedDay > 0 ? SDate.Now().DaysSinceStart - this.data.RobinStudyStartedDay + 1 : 0;
@@ -627,20 +731,21 @@ namespace GolemancyApprentice
                     }
                 });
             }
-            else if (elapsed >= 14 && !this.data.RobinStudyFinished)
+            else if (elapsed >= StudyDays && !this.data.RobinStudyFinished)
             {
                 this.data.RobinStudyFinished = true;
+                Game1.MasterPlayer.mailReceived.Add(StudyDoneMail);   // opens the copper upgrade in Robin's menu
                 this.SaveData();
                 if (Game1.player.hasQuest(StudyQuest)) Game1.player.completeQuest(StudyQuest);
                 Game1.drawObjectDialogue(this.Helper.Translation.Get("robin.finished"));
             }
         }
 
-        /// <summary>The day the study ends: 14 days counting the delivery day (delivered on day 2 -> day 15).</summary>
+        /// <summary>The day the study ends: StudyDays counting the delivery day (3 days: delivered on day 2 -> day 4).</summary>
         private string StudyDoneDate()
         {
             if (this.data.RobinStudyStartedDay <= 0) return "?";
-            return SDate.FromDaysSinceStart(this.data.RobinStudyStartedDay + 13).ToLocaleString(withYear: false);
+            return SDate.FromDaysSinceStart(this.data.RobinStudyStartedDay + StudyDays - 1).ToLocaleString(withYear: false);
         }
 
         // Rebuilds the quest text with the right day; a quest already in the journal is re-added to show it.
@@ -1023,7 +1128,7 @@ namespace GolemancyApprentice
             if (!Context.IsPlayerFree) return;
             if (Context.IsMainPlayer && e.Button.IsActionButton() && this.data.LoreTutorialStep >= 5 && SDate.Now().DaysSinceStart >= 2 &&
                 Game1.currentLocation.NameOrUniqueName == "ScienceHouse" &&
-                (this.data.RobinStudyStartedDay == 0 || (!this.data.RobinStudyFinished && SDate.Now().DaysSinceStart - this.data.RobinStudyStartedDay + 1 >= 14)))
+                (this.data.RobinStudyStartedDay == 0 || (!this.data.RobinStudyFinished && SDate.Now().DaysSinceStart - this.data.RobinStudyStartedDay + 1 >= StudyDays)))
             {
                 // like the game: a click on her head (the tile above her feet) also counts
                 Point target = new((int)e.Cursor.GrabTile.X, (int)e.Cursor.GrabTile.Y);
@@ -1084,7 +1189,7 @@ namespace GolemancyApprentice
         /// <summary>Test helper for the personal debug mod: blank brain, no demonstrations, no area (name and story kept).</summary>
         internal void ResetBrain()
         {
-            this.data = new SaveModel { Net = Mlp.Create(Features.Count, 16, 7), GolemExists = this.exists, GolemName = this.data.GolemName, HousePlaced = this.data.HousePlaced, LoreIntroSeen = this.data.LoreIntroSeen, LoreTutorialStep = this.data.LoreTutorialStep, RobinStudyStartedDay = this.data.RobinStudyStartedDay, RobinStudyFinished = this.data.RobinStudyFinished };
+            this.data = new SaveModel { Net = Mlp.Create(Features.Count, 16, 7), GolemExists = this.exists, GolemName = this.data.GolemName, HousePlaced = this.data.HousePlaced, LoreIntroSeen = this.data.LoreIntroSeen, LoreTutorialStep = this.data.LoreTutorialStep, RobinStudyStartedDay = this.data.RobinStudyStartedDay, RobinStudyFinished = this.data.RobinStudyFinished, HouseTierSeen = this.data.HouseTierSeen };
             this.area.Clear();
             this.study.Clear();   // lessons for the old brain
             this.stepPolicy.ResetNet();
@@ -1128,6 +1233,7 @@ namespace GolemancyApprentice
         // ---------------------------------------------------------------- day cycle
         private void OnDayStarted(object sender, DayStartedEventArgs e)
         {
+            this.UpdateTierFromHouse();
             this.teacherLast = this.teacherPrev = this.golemLast = this.golemPrev = null;
             this.demosToday = this.decisionsToday = this.doubtfulToday = 0;
             this.soilLoc = null;
@@ -2379,11 +2485,27 @@ namespace GolemancyApprentice
                     var row = this.PourRow(c.Tile);
                     if (!row.Contains(c.Tile))
                     {
-                        // it tried from too far: the water falls on the ground, short of the tile
-                        this.water--;
-                        this.NoteReachTry(pourFrom, worked: false);
-                        this.waterStand = null; this.waterTry = 0;
-                        break;
+                        if (pourFrom == 0)
+                        {
+                            // standing on the tile itself (log 2026-12-12: the stone golem "tried from 0 tiles" and failed 25
+                            // times, throwing the water away): the water falls at its feet, on the tile
+                            row = new List<Point> { c.Tile };
+                        }
+                        else if (this.waterTry > 0)
+                        {
+                            // a copper try from too far: the water falls on the ground, short of the tile
+                            this.water--;
+                            this.NoteReachTry(pourFrom, worked: false);
+                            this.waterStand = null; this.waterTry = 0;
+                            break;
+                        }
+                        else
+                        {
+                            // not a try, it just stopped in the wrong place: no water thrown away, no lesson; it walks up again
+                            this.Monitor.Log($"[REGA] parou a {pourFrom} casas de {c.Tile}, fora do alcance; chega mais perto.", LogLevel.Trace);
+                            this.waterStand = null; this.waterTry = 0;
+                            return;
+                        }
                     }
                     if (!this.TryGetWaterTarget(loc, c.Tile, out _)) { this.waterStand = null; this.waterTry = 0; return; }
                     var wet = new List<Point>();

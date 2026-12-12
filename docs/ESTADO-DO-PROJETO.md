@@ -32,7 +32,7 @@ Spikes que deram **SIM** (cada pasta tem `README.md`): captura das ações do jo
 
 ## Atualização de 2026-12-06
 
-- **Lore no protótipo:** despertar com animações, tutorial na casa, lembranças, missão e cena da Robin. O usuário aprovou a cena da Robin em jogo; a conclusão após 14 dias e a compatibilidade com mapas modificados ainda precisam de teste.
+- **Lore no protótipo:** despertar com animações, tutorial na casa, lembranças, missão e cena da Robin. O usuário aprovou a cena da Robin em jogo; a conclusão após 3 dias (eram 14), a melhoria pedra → cobre na Robin e a compatibilidade com mapas modificados ainda precisam de teste.
 - **Pausa:** o golem respeita a pausa de janela inativa em jogador único; falta confirmar no jogo.
 - **Cobre:** opção 3 da votação, `Cobre Neutro 04` no PixelLab; vistas estáticas em `design/art/pixellab/golem-cobre/`. O tier e as animações ainda não estão implementados.
 - **Economia e história propostas:** `design/quick-specs/golem-lore-e-economia.md`; receitas e quantidades precisam de calibração.
