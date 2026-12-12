@@ -1,0 +1,14 @@
+{"estado":"Com_balde_vazio","celula":[76,76],"pes_y":64,"linhas":[
+{"linha":0,"animacao":"Parado_com_balde_vazio_sul","quadros":8,"duracoes_ms":[300,150,150,150,300,150,150,150]}
+,{"linha":1,"animacao":"Parado_com_balde_vazio_leste","quadros":8,"duracoes_ms":[300,150,150,150,300,150,150,150]}
+,{"linha":2,"animacao":"Parado_com_balde_vazio_norte","quadros":8,"duracoes_ms":[300,150,150,150,300,150,150,150]}
+,{"linha":3,"animacao":"Parado_com_balde_vazio_oeste","quadros":8,"duracoes_ms":[300,150,150,150,300,150,150,150]}
+,{"linha":4,"animacao":"Andando_com_balde_vazio_sul","quadros":8,"duracoes_ms":[100,100,100,100,100,100,100,100]}
+,{"linha":5,"animacao":"Andando_com_balde_vazio_leste","quadros":9,"duracoes_ms":[100,100,100,100,100,100,100,100,100]}
+,{"linha":6,"animacao":"Andando_com_balde_vazio_norte","quadros":9,"duracoes_ms":[100,100,100,100,100,100,100,100,100]}
+,{"linha":7,"animacao":"Andando_com_balde_vazio_oeste","quadros":9,"duracoes_ms":[100,100,100,100,100,100,100,100,100]}
+,{"linha":8,"animacao":"Enchendo_o_balde_sul","quadros":9,"duracoes_ms":[110,110,110,110,110,110,110,110,110]}
+,{"linha":9,"animacao":"Enchendo_o_balde_leste","quadros":9,"duracoes_ms":[110,110,110,110,110,110,110,110,110]}
+,{"linha":10,"animacao":"Enchendo_o_balde_norte","quadros":9,"duracoes_ms":[110,110,110,110,110,110,110,110,110]}
+,{"linha":11,"animacao":"Enchendo_o_balde_oeste","quadros":9,"duracoes_ms":[110,110,110,110,110,110,110,110,110]}
+]}

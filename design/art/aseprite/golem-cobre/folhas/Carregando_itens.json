@@ -1,0 +1,10 @@
+{"estado":"Carregando_itens","celula":[76,76],"pes_y":64,"linhas":[
+{"linha":0,"animacao":"Andando_carregando_sul","quadros":8,"duracoes_ms":[100,100,100,100,100,100,100,100]}
+,{"linha":1,"animacao":"Andando_carregando_leste","quadros":9,"duracoes_ms":[100,100,100,100,100,100,100,100,100]}
+,{"linha":2,"animacao":"Andando_carregando_norte","quadros":8,"duracoes_ms":[100,100,100,100,100,100,100,100]}
+,{"linha":3,"animacao":"Andando_carregando_oeste","quadros":9,"duracoes_ms":[100,100,100,100,100,100,100,100,100]}
+,{"linha":4,"animacao":"Parado_carregando_sul","quadros":8,"duracoes_ms":[300,150,150,150,300,150,150,150]}
+,{"linha":5,"animacao":"Parado_carregando_leste","quadros":8,"duracoes_ms":[300,150,150,150,300,150,150,150]}
+,{"linha":6,"animacao":"Parado_carregando_norte","quadros":8,"duracoes_ms":[300,150,150,150,300,150,150,150]}
+,{"linha":7,"animacao":"Parado_carregando_oeste","quadros":8,"duracoes_ms":[300,150,150,150,300,150,150,150]}
+]}

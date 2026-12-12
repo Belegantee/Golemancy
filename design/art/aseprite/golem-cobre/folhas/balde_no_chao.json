@@ -1,0 +1,4 @@
+{"estado":"balde_no_chao","celula":[16,16],"pes_y":64,"linhas":[
+{"linha":0,"animacao":"balde_no_chao_cheio","quadros":1,"duracoes_ms":[100]}
+,{"linha":1,"animacao":"balde_no_chao_vazio","quadros":1,"duracoes_ms":[100]}
+]}
