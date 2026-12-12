@@ -331,6 +331,7 @@ internal static class Simulacao
         if (so.Contains('2')) Evolucao(txt, csv);
         if (so.Contains('3')) PortaoNovo(txt, csv);
         if (so.Contains('4')) PedirAjuda(txt, csv);
+        if (so.Contains('5')) { csv.WriteLine("ensaio,fazenda,professor,golem,giro,semente,dia,jeito,passos,passos_troca,trocas,idas_agua,idas_bau,falhas"); Agenda.Ensaio(txt, csv); }
         if (so == "dbg")
         {
             var g = new Golem(Tier.Todos[0]);

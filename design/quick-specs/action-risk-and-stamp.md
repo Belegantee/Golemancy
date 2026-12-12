@@ -50,6 +50,7 @@ No modo livre, a área que o golem aprende ao seguir o jogador continua existind
 - **B1. O que o jogador construiu ou decorou é intocável:** cercas, caminhos, pisos, móveis, espantalhos, construções. Nunca ara sobre caminho ou piso.
 - **B2. O que tem dono claro é preservado:** árvores frutíferas, árvores com extrator de seiva, plantações que ainda não estão maduras, e o que outro jogador plantou.
 - **B3. Arar só em forma arrumada:** encostado em terra já arada, completando ou estendendo retângulos, como o jogador faria. Nunca um buraco solto no meio do gramado.
+  - **Por tier (decisão de 2026-12-10):** o **Cobre** só refaz lavoura que você já fez (terra que voltou a ser grama) e fecha buracos entre fileiras aradas; nunca aumenta a lavoura. **Estender** a lavoura (uma fileira nova colada na beira, quando tem mais sementes do que terra arada) fica para o **Ferro**, que já acumulou conhecimento suficiente para decidir isso.
 - **B4. Ações que não se desfazem têm limite por dia** (quebrar pedras grandes; cortar árvores fora da fazenda, tirando o toco), e só acontecem se o golem viu o jogador fazer. Árvores **dentro** da fazenda nunca são cortadas sem o seu ✔ (decisão de 2026-12-05).
 - **B5. Baús:** guarda em qualquer baú sem carimbo, mas só **tira** um item se viu o jogador usar aquele item naquela tarefa. Um baú esquecido sem carimbo não é esvaziado à toa. Uma **reserva mínima** por item ("nunca deixe menos de 10 madeiras") fica como opção extra para quem quiser.
 

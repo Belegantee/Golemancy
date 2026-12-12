@@ -17,7 +17,7 @@ internal sealed class Fazenda
     public Point Inicio { get; private set; }
     public Point Agua { get; private set; }
     public List<Point> Canteiro { get; } = new();
-    public HashSet<Point> CanteiroSet { get; }
+    public HashSet<Point> CanteiroSet { get; private set; }
     public IReadOnlyCollection<Point> Passagens => this.passagens;
 
     /// <param name="caso">livre; L4, L10, L16 (cerca em L, portão a 4, 10 ou 16 casas); troca10, troca16 (a partir de
@@ -79,6 +79,39 @@ internal sealed class Fazenda
         this.Agua = G(5, 13);
         this.chao[this.Agua] = Tl.Block;
         for (int y = 29; y <= 33; y++) for (int x = 6; x <= 13; x++) { Point p = G(x, y); this.chao[p] = Tl.Crop; this.Canteiro.Add(p); }
+    }
+
+    /// <summary>O baú (ensaio 5). Bloqueia o andar, como no jogo.</summary>
+    public Point Bau { get; private set; }
+
+    /// <summary>As lavouras separadas (ensaio 5): cada uma é um grupo de terra arada colada.</summary>
+    public List<List<Point>> Lavouras { get; } = new();
+
+    private Fazenda() { }
+
+    /// <summary>
+    /// Ensaio 5, "o Cobre organiza o serviço": campo aberto, casa (onde mora o balde), água e baú num canto, e duas
+    /// lavouras de 6x4. <paramref name="longe"/>: a segunda fica 16 casas depois da primeira; senão, 2 casas.
+    /// </summary>
+    public static Fazenda DuasLavouras(bool longe, int giro)
+    {
+        const int L = 45;
+        Point G(int x, int y) { for (int i = 0; i < giro; i++) (x, y) = (L - y, x); return new Point(x, y); }
+        var f = new Fazenda();
+        for (int y = 1; y <= 30; y++) for (int x = 1; x <= 44; x++) f.chao[G(x, y)] = Tl.Grass;
+        f.Inicio = G(4, 4);
+        f.Agua = G(4, 8);
+        f.Bau = G(8, 4);
+        f.chao[f.Agua] = Tl.Block;
+        f.chao[f.Bau] = Tl.Block;
+        foreach (int x0 in new[] { 10, longe ? 32 : 18 })
+        {
+            var lav = new List<Point>();
+            for (int y = 14; y <= 17; y++) for (int x = x0; x < x0 + 6; x++) { Point p = G(x, y); f.chao[p] = Tl.Crop; lav.Add(p); f.Canteiro.Add(p); }
+            f.Lavouras.Add(lav);
+        }
+        f.CanteiroSet = f.Canteiro.ToHashSet();
+        return f;
     }
 
     public Tl Ler(Point p) => this.chao.GetValueOrDefault(p, Tl.Block);

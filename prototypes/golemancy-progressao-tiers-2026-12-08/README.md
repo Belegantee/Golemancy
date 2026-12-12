@@ -32,6 +32,7 @@ dotnet bin/Release/net6.0/Simulacao.dll dias.csv resultados.md
 |---|---|
 | `Fazenda.cs` | As fazendas: `livre`; cerca em L com portão a 4, 10 ou 16 casas (`L4`, `L10`, `L16`); portão que muda de lugar (`troca10`, `troca16`); buraco novo na cerca (`atalho16`); o **duplo U** do desenho do usuário (`duploU`, `duploU+` com pedras, `duploUportao` com portões novos frente a frente no dia 6). Todas em 4 rotações. |
 | `Golem.cs` | Os tiers (tabela `Tier`), a memória (passagens, chão lembrado, trilhas) e o andar (`Andar`), onde fica a ordem da mira; `Socorro` (o que faz quando se perde) e `Seguir` (seguir o jogador que atendeu o pedido). `Passo` é o `StepPolicy` do mod com a visão do tier. |
+| `Agenda.cs` | Ensaio 5: as agendas (o seu, por atividade, por lavoura), um dia de colher e regar com o balde, e o golem que estranha, experimenta e fica com a mais barata. |
 | `Simulacao.cs` | Um dia de rega (`Regar`, com o atendimento do pedido de ajuda) e os quatro ensaios. |
 
 ## As regras do golem (o que o ensaio validou)
@@ -144,6 +145,41 @@ O que deu:
 - **Tatear e depois pedir é pior que pedir direto:** ele tateia, se afasta e pede de um lugar pior; no duplo U são 1,8 pedido no dia 1 e 40% mais tempo do jogador (126 contra 88).
 - **Cobre (comparação):** pedir em vez de tatear dá 40 no dia 1 do duplo U (o atual faz 28), mas custa ao jogador 78 contra 34. Tatear+pedir no L pede metade das vezes (0,35 a 0,53). Para o Cobre, o atual (tateia, guarda o que achou) já basta; pedir só vale como último recurso.
 - **Portão novo (dia 6):** pedir ajuda **não** ajuda o Pedra a achar o portão novo ("não achou" nos 20 dias em todos os jeitos): depois da primeira aula ele não se perde mais, então não pede, e a ajuda nunca mostra o caminho novo. Como no ensaio 3, o caminho novo do Pedra só chega quando **o jogador decide mostrar** (Seguir por conta própria). O Cobre acha no dia 9 em todos os jeitos.
+
+### Ensaio 5: o Cobre organiza o serviço (2026-12-11; 12 fazendas por linha: 4 rotações × 3 sementes, 12 dias)
+
+Rodar: `dotnet bin/Release/net6.0/Simulacao.dll agenda.csv agenda.md 5` (uns 5 minutos). Código em `Agenda.cs`; a fazenda é `Fazenda.DuasLavouras`.
+
+Campo aberto; casa (onde mora o balde), água e baú num canto; duas lavouras de 6x4, a 16 casas uma da outra (longe) ou a 2 (perto). Todo dia metade está madura e tudo está seco. A rede escolhe cada passo; só a agenda muda. Três professores: **bagunceiro** (rega 3, colhe 2 na outra lavoura, rega 3...), **por atividade** (colhe tudo, depois rega tudo) e **por lavoura** (termina uma, vai para a outra). Valores = passos andados por dia.
+
+Regras do golem no ensaio:
+- Copia o professor e mede o dia. **Estranha** um dia quando andou 10 passos ou mais em desperdício de troca: buscar o balde que largou no chão, ou voltar para uma lavoura que já tinha deixado. Com dias estranhos suficientes (Cobre 4, Irídio 1), balão "pensando" e experimenta cada outro jeito **2 dias**.
+- Compara **passos por tarefa feita** (colher uma planta ou regar uma casa), não passos do dia: o número de plantas maduras muda muito de um dia para outro, e um dia cheio parecia um jeito pior.
+- Fica com o mais barato **só se for pelo menos 5% melhor** que a média dos dias do jeito do professor; senão volta ao do professor e esquece.
+- Carrega o balde até onde vai colher e larga ali (a beira da lavoura).
+
+| Fazenda | Professor | Golem | O seu | Por atividade | Por lavoura | Mais barato | Estranhou no dia | Acertou | Ficou com | Melhora |
+|---|---|---|---|---|---|---|---|---|---|---|
+| lavouras longe | bagunceiro | Cobre | 673 | 454 | 472 | por atividade | 4.0 (12/12) | 8/12 | por atividade 8, por lavoura 4 | 33% |
+| lavouras longe | bagunceiro | Irídio | 522 | 353 | 367 | por atividade | 1.0 (12/12) | 8/12 | por atividade 8, por lavoura 4 | 33% |
+| lavouras longe | atividade | Cobre | 474 | 474 | 444 | por lavoura | 4.0 (12/12) | 5/12 | o seu 7, por lavoura 5 | 4% |
+| lavouras longe | atividade | Irídio | 374 | 374 | 334 | por lavoura | 1.0 (12/12) | 9/12 | o seu 3, por lavoura 9 | 11% |
+| lavouras longe | lavoura | Cobre | 444 | 474 | 444 | o seu | não estranhou | 12/12 | o seu 12 | 1% |
+| lavouras longe | lavoura | Irídio | 334 | 374 | 334 | o seu | 5.6 (9/12) | 12/12 | o seu 12 | 2% |
+| lavouras perto | bagunceiro | Cobre | 400 | 328 | 336 | por atividade | 4.0 (12/12) | 8/12 | por atividade 7, por lavoura 5 | 18% |
+| lavouras perto | bagunceiro | Irídio | 304 | 251 | 258 | por atividade | 1.0 (12/12) | 6/12 | o seu 2, por atividade 5, por lavoura 5 | 14% |
+| lavouras perto | atividade | Cobre | 352 | 352 | 343 | por lavoura | 4.0 (12/12) | 6/12 | o seu 9, por lavoura 3 | -1% |
+| lavouras perto | atividade | Irídio | 263 | 263 | 254 | por lavoura | 1.0 (12/12) | 8/12 | o seu 6, por lavoura 6 | 4% |
+| lavouras perto | lavoura | Cobre | 343 | 352 | 343 | o seu | não estranhou | 9/12 | o seu 12 | -4% |
+| lavouras perto | lavoura | Irídio | 254 | 263 | 254 | o seu | 5.6 (9/12) | 12/12 | o seu 10, por atividade 2 | 2% |
+
+**O que deu:**
+1. **Professor bagunceiro: funciona.** O Cobre estranha no 4º dia em todas as fazendas e corta a caminhada em 33% (longe) e 18% (perto). O Irídio, no 1º dia.
+2. **Professor bom: não estraga.** Com o professor por lavoura nas lavouras longe, o Cobre fica com o jeito dele 12 de 12 vezes.
+3. **O mais barato bate com a tabela da quick spec:** por atividade ganha com lavouras perto (por pouco) e por lavoura ganha com lavouras longe (uns 7 a 10%).
+4. **Diferença pequena, decisão no limite.** Com o professor por atividade nas lavouras longe, por lavoura é uns 6% melhor no Cobre e 11% no Irídio. O Irídio troca em 9 de 12 fazendas; o Cobre, em 5 de 12, porque em parte das fazendas a vantagem real fica abaixo da margem de 5%. Ele perde no máximo uns 6% de caminhada nesses casos. Testar 2 dias por jeito e comparar por tarefa tiraram a troca "no cara ou coroa" (antes, um dia de teste chegou a dar 359 passos e o seguinte 505 com o mesmo jeito), mas não mudam isso: é o preço da margem que impede trocas à toa.
+5. Quando os dois jeitos ficam a menos de 5% um do outro (lavouras perto), a margem faz ele ficar com o do professor e não trocar à toa; a diferença ali é de 1 a 3%.
+6. **Rodadas anteriores (descartadas):** contando como troca qualquer caminhada depois de trocar de atividade, ele estranhava todo dia, até com professor bom, e trocava no cara ou coroa. Contando só o balde largado, não percebia o "voltar para a outra lavoura" do professor por atividade.
 
 ## Achados que valem para o mod
 
