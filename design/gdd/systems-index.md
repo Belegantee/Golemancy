@@ -6,6 +6,8 @@
 > **Source Concept**: design/gdd/game-concept.md
 > **Gates**: TD-SYSTEM-BOUNDARY CONCERNS → condições incorporadas neste índice (2026-11-27) · PR-SCOPE OPTIMISTIC → ajustes aplicados por decisão do usuário (2026-11-27) · CD-SYSTEMS CONCERNS → aplicadas por decisão do usuário (2026-11-27); ver nota sob Priority Tiers
 
+> **Decisão do usuário (2026-12-12): o protótipo virou o jogo.** O MVP está implementado e testado em `prototypes/golemancy-golem-aprendiz-stardew-2026-12-04/` (não há reescrita em `src/`), e o Vertical Slice já começou ali (tier Cobre, melhoria da casa na Robin). A coluna Status desta tabela é o estado do **documento** de design, não do código: "Not Started" quer dizer que o GDD não foi escrito, mesmo quando o sistema já funciona no mod. A fase do projeto é **Pre-Production**. O que cada sistema já faz no jogo está em `docs/ESTADO-DO-PROJETO.md` e no README do mod.
+
 ---
 
 ## Overview

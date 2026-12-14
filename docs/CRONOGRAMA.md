@@ -25,9 +25,11 @@
 | 0.9 | Spike 4: andar aprendido (só no harness) | ✅ SIM | Claude | `prototypes/golemancy-walk-spike-2026-12-01/` |
 | 0.10 | Tamanho do sprite no jogo | 🟡 | Claude | `prototypes/golemancy-sprite-scale-2026-12-02/` |
 
-## Marco 1: Primeiro jogável dentro do Stardew 🟡
+## Marco 1: MVP jogável dentro do Stardew ✅ (com itens do Vertical Slice em andamento)
 
-Protótipo descartável: [`prototypes/golemancy-golem-aprendiz-stardew-2026-12-04/`](../prototypes/golemancy-golem-aprendiz-stardew-2026-12-04/README.md).
+O mod: [`prototypes/golemancy-golem-aprendiz-stardew-2026-12-04/`](../prototypes/golemancy-golem-aprendiz-stardew-2026-12-04/README.md).
+
+> **Decisão do usuário (2026-12-12): o protótipo virou o jogo.** Ele não é mais descartável: o MVP (o golem de pedra inteiro, itens 1.1 a 1.21) está pronto e testado nele, e o Vertical Slice já começou nele mesmo (golem de cobre, obra da Robin, itens 1.24 a 1.27). A reescrita do zero em `src/` saiu do plano; o Marco 3 agora é organizar este código como o mod de verdade. A fase do projeto passou de Concept para **Pre-Production** (a fase do Vertical Slice).
 
 | # | Objetivo | Situação | Quem | Onde |
 |---|---|---|---|---|
@@ -86,18 +88,18 @@ Protótipo descartável: [`prototypes/golemancy-golem-aprendiz-stardew-2026-12-0
 
 **Pedido em avaliação (2026-12-05) — painel por golem, MVP (2.10–2.11, sistemas 25–26).** O protótipo já oferece “o que ele já sabe” pelo diálogo. A proposta é abrir “Sobre este golem” pelo mesmo diálogo e mostrar nome, modo, estado ou motivo de bloqueio e atividades observadas, conforme os dados disponíveis. Christian quer visualizar o cérebro do golem durante o jogo. A proposta é mostrar no painel normal, em linguagem simples, o que ele aprendeu e, se esses dados estiverem disponíveis, uma decisão recente e se ele hesitou. O formato gráfico fica em aberto. Pesos, notas, candidatos, cortes e entradas da rede ficam no inspetor técnico do item 2.11, em modo de desenvolvedor. Para verificar no jogo, abrir pelo botão de ação, conferir o golem selecionado antes e depois de uma lição e confirmar que o inspetor técnico só aparece no modo de desenvolvedor.
 
-## Marco 3: MVP de verdade em `src/` ⬜
+## Marco 3: O protótipo vira o mod de verdade ⬜
 
-Código novo, escrito do zero a partir dos GDDs (o protótipo não é reaproveitado).
+Decisão de 2026-12-12: o código do protótipo é aproveitado e organizado aos poucos, sem parar o Vertical Slice. ~~Código novo, escrito do zero em `src/` a partir dos GDDs~~ (cortado: o protótipo virou o jogo).
 
 | # | Objetivo | Situação | Quem | Onde |
 |---|---|---|---|---|
-| 3.1 | Projeto do mod em `src/` (manifest, config, i18n) | ⬜ | livre | — |
-| 3.2 | Biblioteca do cérebro com testes unitários em `tests/` | ⬜ | livre | — |
-| 3.3 | Golem, save, Seguir, captura, cérebro, trabalho sozinho, área, diálogo | ⬜ | livre | — |
-| 3.4 | Jogar e conferir os critérios de aceite dos GDDs | ⬜ | livre | — |
+| 3.1 | Mudar o mod para `src/` (manifest com nome e UniqueID definitivos, tirar o aviso "PROTOTYPE") sem perder os saves de teste | ⬜ | livre | — |
+| 3.2 | Separar a biblioteca do cérebro (`Brain.cs`, `StepPolicy.cs`) e pôr testes unitários em `tests/` | ⬜ | livre | — |
+| 3.3 | Dividir o `ModEntry.cs` (mais de 4.300 linhas) em partes: golem, save, Seguir, captura, trabalho, área, diálogo, Robin | ⬜ | livre | — |
+| 3.4 | Atualizar os GDDs para o que o mod já faz e conferir os critérios de aceite jogando | ⬜ | livre | — |
 
-## Depois do MVP (só a direção; detalhar quando chegar)
+## Depois do MVP (o Vertical Slice já começou no mod; o resto é só a direção)
 
 | Marco | O que entra | Onde está o design |
 |---|---|---|

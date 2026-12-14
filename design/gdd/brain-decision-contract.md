@@ -73,11 +73,14 @@ O estado depois de uma decisão que termina em `wait` (por ser o único legal ou
 | `harvest` | A2 colher | Pedra | tile com cultura madura | sim |
 | `deliver` | — (nunca: o golem nunca vende, regra 6) | — | — | reservado, **nunca liberado** |
 | `wait` | esperar | todos | o próprio golem | sim |
-| `haul` | **A3 guardar no baú** (fonte restrita do MVP, regra 6a); o A8 completo (transportar e organizar) é Cobre | Pedra (só guardar) | baú | sim, restrito |
+| `haul` | **A3 guardar no baú** (fonte restrita do MVP, regra 6a); o Cobre observa os baús e guarda as coisas dele no baú certo; o A8 completo (transportar entre baús e organizar) é Ferro | Pedra (só guardar) | baú | sim, restrito |
 | `clear_debris` | A4 limpar | Pedra | detrito | reservado |
 | `till`, `plant`, `forage` | A5 a A7 | Cobre | tile, item | reservado |
-| `strike_obstacle`, `plant_tree`, `chop_tree`, `mine` | A9, A10, A14 | Ferro | obstáculo, árvore | reservado |
-| `animal_care`, `machine`, `fish` | A11 a A13 | Ouro | animal, máquina, água | reservado |
+| `plant_tree`, `chop_tree` | A10 | Cobre | árvore | reservado |
+| `machine` | A12 (baú encostado no Cobre; baú perto no Ferro; fazenda toda no Ouro) | Cobre | máquina | reservado |
+| `strike_obstacle`, `mine` | A9, A14 | Ferro | obstáculo | reservado |
+| `fish` | A13 (mergulho no Ferro; vara no Ouro e no Irídio) | Ferro | água | reservado |
+| `animal_care` | A11 | Ouro | animal | reservado |
 | `expedition` | A15 | Irídio | destino | reservado |
 
 **5. As travas duras (a máscara).** Cada corte tem **um motivo principal**, de uma lista fechada; vale o primeiro da ordem abaixo. Os motivos são códigos estáveis (nunca texto), e o texto sai na apresentação (ADR-0001).
@@ -137,7 +140,7 @@ O estado depois de uma decisão que termina em `wait` (por ser o único legal ou
 - **Substitui** a regra "vender só o ensinado" (permissões por item do mestre, `TaughtSell`, o motivo `NotTaughtToSell`), que valia até a re-review de 2026-12-01.
 
 **6a. Guardar no baú (A3) e o recurso da bolsa cheia.** O golem guarda o que colhe num baú. Com A3 liberada, ele aprende **qual baú e quando** vendo o mestre; sem A3, um recurso roteirizado guarda só com a bolsa cheia, para ele nunca ficar parado o dia todo (decisão do usuário, Q4).
-- **Tipo:** `haul`, com uma **fonte restrita** no tier Pedra: só guardar o que está na bolsa. A posição de `haul` no layout está em uso (manifesto; o hash não muda, regra 9). O A8 completo (transportar entre baús e **organizar por categoria**) continua no Cobre e amplia esta fonte.
+- **Tipo:** `haul`, com uma **fonte restrita** no tier Pedra: só guardar o que está na bolsa. A posição de `haul` no layout está em uso (manifesto; o hash não muda, regra 9). O Cobre amplia esta fonte só para guardar **as coisas dele** no baú certo, depois de observar o que vai em cada baú; o A8 completo (transportar entre baús e **organizar por categoria**) fica no Ferro (decisões do usuário de 2026-12-10 e 2026-12-12; `design/quick-specs/golem-activities-and-tiers.md`).
 - **Com A3 liberada** (o golem viu alguém pôr itens num baú, regra 5a): a fonte gera candidatos sempre que a bolsa tem pelo menos uma pilha. **Quando** ir (com a bolsa pela metade, cheia, no fim do dia) e **qual** baú são escolhas da rede, aprendidas como as outras.
 - **Sem A3 (o recurso da bolsa cheia):** a fonte só gera candidatos quando a bolsa não tem espaço livre (`bag_full = 1`). Fora disso, a fonte não acha alvo (`NoTargetInArea`), um motivo de falta de trabalho.
 - **O recurso é uma exceção ao Pilar 1 ("toda habilidade nasce de algo que você mostrou") e é roteirizado, escrito como tal** (re-review, item 9; condição C4 do diretor criativo). Antes de A3, a rede escolhe **qual** dos baús candidatos, mas **não aprende nada** que alguém mostrou: ele guarda sem estilo e sem ter visto. O documento não finge o contrário. O que limita a exceção é o consentimento do jogador, abaixo, e o fato de que ela some na prática assim que o jogador mostra onde guardar.
@@ -523,7 +526,7 @@ Movida para o `locomotion.md` (Formula L-F1) em 2026-12-01, com a correção da 
 
 **Degenerações e vida ociosa**
 23. **Laços sem ganho**: nenhum laço dá ganho ilimitado. O pior caso é ir e voltar entre `refill` e `water` sem trabalho, que é desperdício e não vantagem, e a rede aprende a evitar.
-24. **Se o jogador quer vender o que o golem guardou**: ele pega no baú e vende. O golem nunca tira itens de um baú no MVP (o A8, no Cobre, transporta entre baús, mas também nunca para a caixa de envio).
+24. **Se o jogador quer vender o que o golem guardou**: ele pega no baú e vende. O golem nunca tira itens de um baú no MVP (o A8, no Ferro, transporta entre baús, mas também nunca para a caixa de envio).
 25. **Se o golem escolhe `wait` e não há trabalho (`any_work = 0` e nada a guardar)**: o registro marca `NoWork` **mesmo que `refill` seja legal** (encher sem trabalho é escolha aprendida, caso 9, e não trabalho). A apresentação (sistema 22) assume a **vida ociosa** (enfeite, sem efeito no mundo). O contrato não executa nada no mundo nesse tempo, e a próxima decisão vem em `wait_ticks` ou num evento de despertar.
 
 ## Dependencies
@@ -691,7 +694,7 @@ O contrato não tem tela própria. Ele alimenta quatro lugares:
 | a re-review de 2026-12-01 | `design/gdd/reviews/brain-decision-contract-review-log.md` | 11 itens bloqueantes e as condições C1′, C2′, C3, C4 e C5 do diretor criativo | histórico |
 | a terceira revisão de 2026-12-01 | `design/gdd/reviews/brain-decision-contract-review-log.md` | 9 itens bloqueantes; a separação do `locomotion.md` | histórico |
 | a rede de passo, o trajeto, `Lost` e Perdido | `design/gdd/locomotion.md` | L1 a L10, L-F1, AC-L1 a AC-L9 | o dono; este documento só roda o pipeline de passo |
-| guardar no baú pelo `haul` no tier Pedra | `design/quick-specs/golem-activities-and-tiers.md` | A8 Transportar (Cobre) | o quick-spec recebe a nota da fonte restrita do MVP (regra 6a) |
+| guardar no baú pelo `haul` no tier Pedra | `design/quick-specs/golem-activities-and-tiers.md` | A8 Transportar (Ferro; o Cobre só observa os baús) | o quick-spec recebe a nota da fonte restrita do MVP (regra 6a) |
 | baús organizados, novatos e a bronca | `design/ideas-backlog.md` | ideia 4 | o futuro da regra 6a (A8) |
 | a regra visual | `design/art/art-bible.md` | 1.2, 3.4, 5.3, 5.4 | restrição |
 | ordem do ciclo, `HostOnly`, `ModConfig` | `docs/architecture/adr-0001-mod-foundation.md` | Kernel, pipeline da noite | restrição técnica |

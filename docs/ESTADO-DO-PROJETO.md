@@ -38,7 +38,7 @@ Spikes que deram **SIM** (cada pasta tem `README.md`): captura das ações do jo
 - **Economia e história propostas:** `design/quick-specs/golem-lore-e-economia.md`; receitas e quantidades precisam de calibração.
 ## Decisões de design que valem hoje
 
-- **MVP:** só o golem de pedra; o jogador **começa com um golem** e a casa; tudo pelo diálogo com o golem; o golem tem nome. Sem os tiers de cobre para cima. Detalhe em [`design/gdd/game-concept.md`](../design/gdd/game-concept.md) (MVP Definition).
+- **MVP (pronto no mod; decisão de 2026-12-12: o protótipo virou o jogo, e o Vertical Slice já começou nele):** só o golem de pedra; o jogador **começa com um golem** e a casa; tudo pelo diálogo com o golem; o golem tem nome. Sem os tiers de cobre para cima. Detalhe em [`design/gdd/game-concept.md`](../design/gdd/game-concept.md) (MVP Definition).
 - **Pilar 1, "Ensinado por Mim" (começa em mim, cresce sozinho)**, revisado em 2026-12-05: o golem nasce em branco e aprende o básico com você; a partir do Cobre cresce sozinho só por prática, observação do Vale, combinação do que já aprendeu e os seus vereditos. Nenhum caminho cria uma atividade nova.
 - **O golem nunca vende.** **Comprar** só dentro de um plano que o jogador aprovou.
 - **Escala de risco 0 a 5, carimbo "Não mexa" e modo livre** (a área é opcional): [`design/quick-specs/action-risk-and-stamp.md`](../design/quick-specs/action-risk-and-stamp.md). Pedra grande e árvore fora da fazenda (tirando o toco): sem pedir. Árvore dentro da fazenda: só com o ✔ do jogador.

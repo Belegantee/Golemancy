@@ -99,6 +99,8 @@ namespace GolemancyApprentice
         public bool RobinStudyFinished { get; set; }
         /// <summary>The tier of the house the last morning ("pedra", "cobre"), so the morning after Robin's upgrade says so once.</summary>
         public string HouseTierSeen { get; set; } = "pedra";
+        /// <summary>The day (DaysSinceStart) you first showed it a work activity; 0 = never. Leisure starts the day after.</summary>
+        public int FirstWorkDemoDay { get; set; }
         /// <summary>Area mode: works only inside the marked area. Off (default) = free mode, the whole farm (user decision 2026-12-06).</summary>
         public bool UseArea { get; set; }
         /// <summary>Paths the player walked with the golem following after it asked for help ("Location|x,y;x,y;..."), newest first, at most 6.</summary>
@@ -998,6 +1000,8 @@ namespace GolemancyApprentice
         {
             this.data = this.Helper.Data.ReadJsonFile<SaveModel>(this.DataPath) ?? new SaveModel();
             this.data.Net ??= Mlp.Create(Features.Count, 16, 7);
+            // saves from before the leisure rule (2026-12-14): a golem that already learned some work keeps its leisure
+            if (this.data.FirstWorkDemoDay == 0 && this.data.Demos.Any(d => d.Act != nameof(Act.Clear))) this.data.FirstWorkDemoDay = 1;
             if (this.data.Net.F < Features.Count)
             {
                 // features were added: grow the net with zero weights and pad old demonstrations (no learning lost)
@@ -1950,6 +1954,11 @@ namespace GolemancyApprentice
                 label = v.Cands.FindIndex(c => c.Act == act && (act == Act.Refill || c.Tile == tile));
             }
             if (label < 0) { this.Monitor.Log($"[DEMO] {Name(act)} em {tile}: sem candidato correspondente (descartada).", LogLevel.Trace); return; }
+            if (act != Act.Clear && this.data.FirstWorkDemoDay == 0)
+            {
+                this.data.FirstWorkDemoDay = SDate.Now().DaysSinceStart;
+                this.Monitor.Log($"[LAZER] primeira aula de trabalho hoje; o lazer começa amanhã.", LogLevel.Info);
+            }
             var x = Features.Extract(v);
             // did it already know? If its own guess was this same choice, with confidence, there is nothing new to learn:
             // it only keeps one in every few of those (so the night still remembers the easy ones) and does not train now.
@@ -2239,7 +2248,7 @@ namespace GolemancyApprentice
                 }
                 // leisure is a decision too (user decision 2026-12-10): the weeds around go on the table next to storing,
                 // and the net weighs "pick up one more" against "go to the chest now"
-                v.Cands.AddRange(this.LeisureTargets(loc, deb));
+                if (this.LeisureAllowed) v.Cands.AddRange(this.LeisureTargets(loc, deb));
                 leisure = v.Cands.Any(c => c.Act is Act.Clear or Act.Store);
                 if (!leisure)
                 {
@@ -2291,6 +2300,12 @@ namespace GolemancyApprentice
         /// nearby, inside or outside its area. Since 2026-12-10 they are candidates of the net, next to storing, so it weighs
         /// picking up one more against going to the chest; a full bag offers none.
         /// </summary>
+        /// <summary>
+        /// Leisure starts the day after the first day you showed it a work activity (concept, fourth review, 2026-12-14):
+        /// before that the golem was born blank and only follows, watches and rests.
+        /// </summary>
+        private bool LeisureAllowed => this.data.FirstWorkDemoDay > 0 && SDate.Now().DaysSinceStart > this.data.FirstWorkDemoDay;
+
         private List<Cand> LeisureTargets(GameLocation loc, Dictionary<Vector2, string> deb)
         {
             if (this.BagItems() >= this.BagMax || deb.Count == 0) return new List<Cand>();
